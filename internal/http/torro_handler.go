@@ -17,6 +17,9 @@ import (
 // field is resolved here into a plain field plus a "Has*" flag - the
 // template never has to deal with nil pointers or empty slices directly.
 type TorroDetail struct {
+	Brand     string
+	BrandName string
+
 	Id     string
 	Name   string
 	Image  string
@@ -156,6 +159,8 @@ func (h *Handler) getRankAndRelated(ctx context.Context, t *domain.Torro) (int, 
 func newTorroDetail(t *domain.Torro, rank int, className string, related []RelatedTorro) TorroDetail {
 	detail := TorroDetail{
 		Id:              t.Id,
+		Brand:           t.Brand,
+		BrandName:       t.BrandName,
 		Name:            t.Name,
 		Image:           t.Image,
 		Class:           t.Class,

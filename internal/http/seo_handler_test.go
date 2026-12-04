@@ -31,6 +31,12 @@ func (f *fakeTorroRepo) List(ctx context.Context) ([]*domain.Torro, error) {
 func (f *fakeTorroRepo) ListByClass(ctx context.Context, classId string) ([]*domain.Torro, error) {
 	return nil, nil
 }
+func (f *fakeTorroRepo) ListByBrand(ctx context.Context, brandId string) ([]*domain.Torro, error) {
+	return nil, nil
+}
+func (f *fakeTorroRepo) ListByType(ctx context.Context, typeId string) ([]*domain.Torro, error) {
+	return nil, nil
+}
 func (f *fakeTorroRepo) ListFiltered(ctx context.Context, classId string, filter domain.TorroFilter) ([]*domain.Torro, error) {
 	return nil, nil
 }

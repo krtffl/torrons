@@ -2132,6 +2132,22 @@ button.arena-card-action:focus-visible {
     box-shadow: var(--shadow-sticker-badge);
 }
 
+/* Brand kicker above the product name: with every brand in the duel, the
+   brand is half of what the voter is choosing. */
+.torron-brand {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-text-light-dark);
+    margin-top: var(--spacing-sm);
+}
+
+.vote-card .torron-brand + .torron-name {
+    margin-top: 2px;
+}
+
 .vote-card .torron-name {
     font-family: var(--font-family-display);
     font-size: var(--font-size-lg);
@@ -2161,6 +2177,28 @@ button.arena-card-action:focus-visible {
 .vote-card .torron-info-link {
     display: inline-block;
     margin-top: var(--spacing-sm);
+}
+
+/* "No l'he provat": a quiet secondary action. Voting stays the card itself;
+   this only swaps the duel and remembers the answer. */
+.torron-skip {
+    display: inline-block;
+    margin: var(--spacing-sm) 0 0 var(--spacing-md);
+    padding: 0;
+    min-height: 24px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light-dark);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.torron-skip:hover,
+.torron-skip:focus-visible {
+    color: var(--color-competition);
 }
 
 /* Desktop-only context rail (streak + progress ring, ≥1280px) — see the
@@ -7974,5 +8012,218 @@ button.arena-card-action:focus-visible {
        so it doesn't look small on the widest canvas. */
     #wrapped-container {
         max-width: var(--desktop-narrow-width);
+    }
+}
+
+/* Products without a photo use a neutral illustration; never crop it. */
+img[src$="/generic.svg"] {
+    object-fit: contain;
+    background: var(--color-background);
+}
+
+/* ========================================
+   Brand league (/marques, /supermercats, /marques/{id}, /tipus/{id})
+   ======================================== */
+
+.league-asof {
+    display: block;
+    margin-top: var(--spacing-xs);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light-dark);
+}
+
+.league-tabs {
+    display: flex;
+    gap: var(--spacing-xs);
+    overflow-x: auto;
+    padding: 2px 2px var(--spacing-sm);
+    margin: var(--spacing-md) 0;
+    scrollbar-width: thin;
+}
+
+.league-tab {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-card);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.league-tab:hover,
+.league-tab:focus-visible {
+    border-color: var(--color-primary-dark);
+}
+
+.league-tab.is-active {
+    background: var(--color-competition);
+    border-color: var(--color-competition);
+    color: var(--color-competition-contrast);
+}
+
+.league-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--spacing-sm);
+    margin: 0 0 var(--spacing-lg);
+}
+
+.league-facts > div {
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.league-facts dt {
+    font-family: var(--font-family-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-text-light-dark);
+}
+
+.league-facts dd {
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.league-table-wrap {
+    overflow-x: auto;
+    margin: 0 0 var(--spacing-lg);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sticker);
+}
+
+.league-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.league-table th,
+.league-table td {
+    padding: 10px var(--spacing-sm);
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.league-table tbody tr:last-child th,
+.league-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.league-table thead th {
+    font-family: var(--font-family-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-text-light-dark);
+    background: var(--color-background);
+}
+
+.league-table tbody th {
+    font-weight: 600;
+}
+
+.league-table a {
+    color: var(--color-text);
+    text-decoration-color: var(--color-border-dashed);
+    text-underline-offset: 3px;
+}
+
+.league-table a:hover,
+.league-table a:focus-visible {
+    color: var(--color-competition);
+}
+
+.league-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.league-rank {
+    font-family: var(--font-family-display);
+    font-weight: 800;
+    color: var(--color-competition);
+}
+
+.league-sub {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--color-text-light-dark);
+}
+
+.league-lowdata {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--color-text-light-dark);
+}
+
+/* Narrow screens keep rank, name, score and price; duels and €/kg-from
+   columns come back from tablet width up. */
+@media (max-width: 599px) {
+    .league-table .col-wide {
+        display: none;
+    }
+}
+
+@media (min-width: 1024px) {
+    .league-table {
+        font-size: var(--font-size-base);
+    }
+    .league-table th,
+    .league-table td {
+        padding: 12px var(--spacing-md);
+    }
+}
+
+/* League pages are tables to scan, not prose: give them the wide column
+   (same rule shape as the comparativa page) from 1024px up. */
+@media (min-width: 1024px) {
+    #content-page-container.league-page {
+        max-width: min(1150px, 100%);
+    }
+    .league-page .content-subtitle {
+        max-width: 720px;
+    }
+}
+
+/* Mobile: the brand moves under the product name and the provisional pill
+   hides (the methodology note explains it), so rank, product, score and
+   price fit in 390px without horizontal scroll. */
+.league-table .only-narrow {
+    display: none;
+}
+
+@media (max-width: 599px) {
+    .league-table .only-narrow {
+        display: block;
+    }
+    .league-table .league-lowdata {
+        display: none;
+    }
+    .league-table th,
+    .league-table td {
+        padding: 10px 8px;
     }
 }

@@ -60,9 +60,11 @@ func (srv *Server) Run() error {
 	// the resolved RemoteAddr.
 	realIP := newTrustedProxyResolver(srv.trustedProxies)
 
-	r.Use(middleware.Logger)
-	r.Use(middleware.Recoverer)
+	// Request id first so the access log and any panic log carry it; observe
+	// wraps recoverer so a recovered panic is still logged and counted as 500.
 	r.Use(middleware.RequestID)
+	r.Use(observe)
+	r.Use(recoverer)
 	r.Use(realIP.middleware)
 	r.Use(middleware.URLFormat)
 	// 301 "/sobre/" -> "/sobre" instead of 404: trailing-slash typos and
@@ -228,6 +230,7 @@ func (srv *Server) Run() error {
 		r.Use(defaultHTMLContentType)
 
 		r.Get("/healthcheck", srv.handler.handleHealthcheck)
+		r.Get("/version", handleVersion)
 		// Registered WITHOUT the file extension. The global middleware.URLFormat
 		// strips a trailing ".ext" from the routing path before chi matches, so a
 		// route registered as "/robots.txt" never matches GET /robots.txt (it 404s
@@ -264,6 +267,7 @@ func (srv *Server) Run() error {
 		r.Get("/classes/{id}/vote", srv.handler.vote)
 
 		r.With(voteRateLimiter).Post("/pairings/{id}/vote", srv.handler.result)
+		r.With(voteRateLimiter).Post("/pairings/{id}/skip", srv.handler.skip)
 
 		// Product detail page
 		r.Get("/torro/{id}", srv.handler.torroDetail)
@@ -274,6 +278,12 @@ func (srv *Server) Run() error {
 		// Public, indexable community ranking (the SEO/AEO counterpart of
 		// /leaderboard, which defaults to a personalized, noindexed view).
 		r.Get("/ranquing-de-torrons", srv.handler.publicRanking)
+
+		// Multi-brand league: brands, supermarket own-brands, per-type rankings.
+		r.Get("/marques", srv.handler.brandLeague)
+		r.Get("/marques/{id}", srv.handler.brandPage)
+		r.Get("/supermercats", srv.handler.supermarketLeague)
+		r.Get("/tipus/{id}", srv.handler.typePage)
 
 		// User statistics page
 		r.Get("/stats", srv.handler.stats)

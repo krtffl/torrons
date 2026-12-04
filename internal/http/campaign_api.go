@@ -251,7 +251,7 @@ func (h *Handler) handleClassLeaderboard(w http.ResponseWriter, r *http.Request)
 			t."Rating",
 			RANK() OVER (ORDER BY t."Rating" DESC) as rank
 		 FROM "Torrons" t
-		 WHERE t."Class" = $1
+		 WHERE (t."Class" = $1 OR t."Type" = (SELECT "ProductType" FROM "Classes" WHERE "Id" = $1))
 		   AND t."Discontinued" = false
 		 ORDER BY t."Rating" DESC`,
 		classId,

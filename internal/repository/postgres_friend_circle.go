@@ -200,7 +200,7 @@ func (r *postgresFriendCircleRepo) GetCircleLeaderboard(ctx context.Context, cir
 		 INNER JOIN "Torrons" t ON ues."TorronId" = t."Id"
 		 INNER JOIN "FriendCircleMembers" fcm
 		     ON fcm."UserId" = ues."UserId" AND fcm."CircleId" = $1
-		 WHERE t."Class" = $2
+		 WHERE (t."Class" = $2 OR t."Type" = (SELECT "ProductType" FROM "Classes" WHERE "Id" = $2))
 		   AND t."Discontinued" = false
 		 GROUP BY ues."TorronId", t."Name", t."Image"
 		 ORDER BY "AvgRating" DESC`,

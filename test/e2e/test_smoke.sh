@@ -64,3 +64,14 @@ assert_status  R14 "bracket overview class 5"   200 GET /bracket/5
 # --- embed must NOT set a user cookie (cross-origin iframe path) ---
 _embed_setcookie="$(curl_header GET /embed/leaderboard 'set-cookie')"
 if [[ -z "$_embed_setcookie" ]]; then _ok "[R24b] /embed/ sets no user cookie"; else _no "[R24b] /embed/ leaked Set-Cookie: $_embed_setcookie"; fi
+
+section "OBSERVABILITY — version, metrics, structured logs"
+assert_status        OBS01 "version endpoint"            200 GET /version
+assert_body_contains OBS02 "version reports revision"     '"revision"' GET /version
+_m="$(curl -s "http://localhost:${METRICS_PORT:-9464}/metrics")"
+if grep -q '^torro_http_requests_total{' <<<"$_m" && grep -q '^torro_build_info{' <<<"$_m" && grep -q '^go_sql_open_connections{db_name="torrons"}' <<<"$_m" && grep -q '^torro_votes_total{' <<<"$_m"; then
+	_ok "[OBS03] /metrics on the private port exposes HTTP, build and DB pool metrics"
+else
+	_no "[OBS03] /metrics missing expected series"
+fi
+assert_status        OBS04 "metrics not on the public router" 404 GET /metrics

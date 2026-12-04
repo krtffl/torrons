@@ -152,7 +152,11 @@ func (h *Handler) rankingContent(r *http.Request) (RankingContent, error) {
 func (h *Handler) computeRankingContent(r *http.Request) (RankingContent, error) {
 	ctx := r.Context()
 
-	global, errMsg := h.fetchGlobalLeaderboard(r, "global", domain.TorroFilter{})
+	// These pages are the Torrons Vicens ranking (title, meta, JSON-LD say
+	// so): keep other brands and the cross-brand arenas out. The brand
+	// league lives at /marques.
+	vicensOnly := domain.TorroFilter{Brand: "vicens"}
+	global, errMsg := h.fetchGlobalLeaderboard(r, "global", vicensOnly)
 	if errMsg != "" {
 		return RankingContent{}, fmt.Errorf("fetching global standings: %s", errMsg)
 	}
@@ -168,7 +172,10 @@ func (h *Handler) computeRankingContent(r *http.Request) (RankingContent, error)
 
 	categories := make([]RankingCategory, 0, len(classes))
 	for _, class := range classes {
-		entries, errMsg := h.fetchGlobalLeaderboard(r, class.Id, domain.TorroFilter{})
+		if class.IsArena() {
+			continue
+		}
+		entries, errMsg := h.fetchGlobalLeaderboard(r, class.Id, vicensOnly)
 		if errMsg != "" {
 			return RankingContent{}, fmt.Errorf("fetching standings for class %s: %s", class.Id, errMsg)
 		}

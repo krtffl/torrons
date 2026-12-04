@@ -134,7 +134,7 @@ func (r *postgresUserEloSnapshotRepo) GetUserLeaderboard(ctx context.Context, us
 		 FROM "UserEloSnapshots" ues
 		 INNER JOIN "Torrons" t ON ues."TorronId" = t."Id"
 		 WHERE ues."UserId" = $1
-		   AND t."Class" = $2
+		   AND (t."Class" = $2 OR t."Type" = (SELECT "ProductType" FROM "Classes" WHERE "Id" = $2))
 		   AND t."Discontinued" = false` +
 		dietaryFilterSQL(filter, "t.") +
 		` ORDER BY ues."Rating" DESC`

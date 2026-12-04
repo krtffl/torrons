@@ -100,3 +100,7 @@ func (l *logrusLogger) Panicf(format string, args ...interface{}) {
 func (l *logrusLogger) DebugWithFields(fields map[string]interface{}) {
 	l.log.WithFields(fields).Debug()
 }
+
+func (l *logrusLogger) Log(level Level, msg string, fields map[string]interface{}) {
+	l.log.WithFields(fields).Log(getLogrusLevel(level), msg)
+}

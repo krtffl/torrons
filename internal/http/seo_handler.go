@@ -160,6 +160,8 @@ func (h *Handler) sitemapXML(w http.ResponseWriter, r *http.Request) {
 		{"/", "1.0", ""},
 		{"/ranquing-de-torrons", "0.9", votesLastMod},
 		{"/es/ranking-de-turrones", "0.8", votesLastMod},
+		{"/marques", "0.9", votesLastMod},
+		{"/supermercats", "0.9", votesLastMod},
 		{"/millors-torrons-vicens", "0.8", votesLastMod},
 		{"/millor-torro-de-xocolata", "0.7", votesLastMod},
 		{"/torrons-albert-adria", "0.7", votesLastMod},
@@ -182,6 +184,26 @@ func (h *Handler) sitemapXML(w http.ResponseWriter, r *http.Request) {
 
 	for _, t := range torros {
 		fmt.Fprintf(&b, "  <url><loc>%s/torro/%s</loc><priority>0.7</priority></url>\n", siteBaseURL, t.Id)
+	}
+
+	lastmodTag := ""
+	if votesLastMod != "" {
+		lastmodTag = "<lastmod>" + votesLastMod + "</lastmod>"
+	}
+
+	// Brand and per-type ranking pages. Brands come from the repo so a new
+	// catalogue wave is listed without a code change.
+	if h.brandRepo != nil {
+		brands, err := h.brandRepo.List(r.Context())
+		if err != nil {
+			logger.Warn("[Handler - SitemapXML] Couldn't list brands. %v", err)
+		}
+		for _, br := range brands {
+			fmt.Fprintf(&b, "  <url><loc>%s/marques/%s</loc>%s<priority>0.7</priority></url>\n", siteBaseURL, br.Id, lastmodTag)
+		}
+	}
+	for _, id := range arenaTypes {
+		fmt.Fprintf(&b, "  <url><loc>%s/tipus/%s</loc>%s<priority>0.8</priority></url>\n", siteBaseURL, id, lastmodTag)
 	}
 
 	classes, err := h.classRepo.List(r.Context())

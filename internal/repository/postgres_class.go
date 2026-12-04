@@ -20,7 +20,7 @@ func NewClassRepo(db *sql.DB) domain.ClassRepo {
 func (r *postgresClassRepo) List(ctx context.Context) ([]*domain.Class, error) {
 	rows, err := r.db.QueryContext(ctx,
 		`
-        SELECT "Id", "Name", "Description"
+        SELECT "Id", "Name", "Description", "ProductType"
         FROM "Classes"
         ORDER BY "Id" ASC`,
 	)
@@ -37,6 +37,7 @@ func (r *postgresClassRepo) List(ctx context.Context) ([]*domain.Class, error) {
 			&class.Id,
 			&class.Name,
 			&class.Description,
+			&class.ProductType,
 		); err != nil {
 			return nil, handleErrors(err)
 		}
