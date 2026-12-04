@@ -12,7 +12,9 @@ import (
 
 // torroSummaryColumns is the projection used by list queries: enough to
 // render a card or a ranking row.
-const torroSummaryColumns = `"Id", "Name", "Rating", "Image", "Class", "Brand", "Type"`
+const torroSummaryColumns = `"Id", "Name", "Rating", "Image", "Class", "Brand",
+        (SELECT b."Name" FROM "Brands" b WHERE b."Id" = "Torrons"."Brand") AS "BrandName",
+        "Type"`
 
 // torroFullColumns is the projection used for a single product page.
 const torroFullColumns = torroSummaryColumns + `,
@@ -26,7 +28,7 @@ type scanner interface{ Scan(...any) error }
 
 func scanTorroSummary(row scanner) (*domain.Torro, error) {
 	t := &domain.Torro{}
-	if err := row.Scan(&t.Id, &t.Name, &t.Rating, &t.Image, &t.Class, &t.Brand, &t.Type); err != nil {
+	if err := row.Scan(&t.Id, &t.Name, &t.Rating, &t.Image, &t.Class, &t.Brand, &t.BrandName, &t.Type); err != nil {
 		return nil, handleErrors(err)
 	}
 	return t, nil
@@ -35,7 +37,7 @@ func scanTorroSummary(row scanner) (*domain.Torro, error) {
 func scanTorroFull(row scanner) (*domain.Torro, error) {
 	t := &domain.Torro{}
 	if err := row.Scan(
-		&t.Id, &t.Name, &t.Rating, &t.Image, &t.Class, &t.Brand, &t.Type,
+		&t.Id, &t.Name, &t.Rating, &t.Image, &t.Class, &t.Brand, &t.BrandName, &t.Type,
 		&t.Description, &t.Weight, &t.Price, &t.ProductUrl,
 		pq.Array(&t.Allergens), pq.Array(&t.MainIngredients),
 		&t.IsVegan, &t.IsGlutenFree, &t.IsLactoseFree, &t.IsOrganic,
@@ -45,6 +47,13 @@ func scanTorroFull(row scanner) (*domain.Torro, error) {
 		return nil, handleErrors(err)
 	}
 	return t, nil
+}
+
+// inClassSQL matches the products that belong to class $N: its own products,
+// plus, for a brand arena, every product of the arena's type. Legacy classes
+// have no ProductType, so for them this reduces to "Class" = $N.
+func inClassSQL(n int) string {
+	return fmt.Sprintf(`("Class" = $%[1]d OR "Type" = (SELECT "ProductType" FROM "Classes" WHERE "Id" = $%[1]d))`, n)
 }
 
 type postgresTorroRepo struct {
@@ -82,7 +91,7 @@ func (r *postgresTorroRepo) List(ctx context.Context) ([]*domain.Torro, error) {
 
 func (r *postgresTorroRepo) ListByClass(ctx context.Context, classId string) ([]*domain.Torro, error) {
 	return r.listSummaries(ctx,
-		`SELECT `+torroSummaryColumns+` FROM "Torrons" WHERE "Class" = $1`, classId)
+		`SELECT `+torroSummaryColumns+` FROM "Torrons" WHERE `+inClassSQL(1), classId)
 }
 
 func (r *postgresTorroRepo) ListByBrand(ctx context.Context, brandId string) ([]*domain.Torro, error) {
@@ -113,7 +122,7 @@ func (r *postgresTorroRepo) ListFiltered(ctx context.Context, classId string, fi
 
 	if classId != "" {
 		args = append(args, classId)
-		query += fmt.Sprintf(` AND "Class" = $%d`, len(args))
+		query += ` AND ` + inClassSQL(len(args))
 	}
 
 	query += dietaryFilterSQL(filter, "")
@@ -149,7 +158,7 @@ func (r *postgresTorroRepo) TopNByClass(ctx context.Context, classId string, n i
 	return r.listSummaries(ctx, `
         SELECT `+torroSummaryColumns+`
         FROM "Torrons"
-        WHERE "Class" = $1
+        WHERE `+inClassSQL(1)+`
           AND "Discontinued" = false
         ORDER BY "Rating" DESC
         LIMIT $2`,

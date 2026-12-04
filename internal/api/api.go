@@ -266,6 +266,29 @@ func createAllPairs(ctx context.Context, tx *sql.Tx, torroRep domain.TorroRepo, 
 	return created, nil
 }
 
+// seedArenaPairings inserts every missing cross-brand matchup between active
+// products of productType into the arena class, in one statement. Same-brand
+// matchups are left out on purpose: the arena is a brand-vs-brand contest,
+// and a brand's own products already meet in its line classes.
+func seedArenaPairings(ctx context.Context, db *sql.DB, classId, productType string) (int64, error) {
+	res, err := db.ExecContext(ctx, `
+		INSERT INTO "Pairings" ("Id", "Torro1", "Torro2", "Class")
+		SELECT gen_random_uuid()::text, a."Id", b."Id", $1
+		FROM "Torrons" a
+		JOIN "Torrons" b
+		  ON b."Type" = a."Type" AND a."Id" < b."Id" AND a."Brand" <> b."Brand"
+		WHERE a."Type" = $2
+		  AND a."Discontinued" = false
+		  AND b."Discontinued" = false
+		ON CONFLICT (LEAST("Torro1", "Torro2"), GREATEST("Torro1", "Torro2"), "Class") DO NOTHING`,
+		classId, productType,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
 func CheckPairingsCreated(
 	db *sql.DB,
 	pairingRep domain.PairingRepo,
@@ -279,6 +302,18 @@ func CheckPairingsCreated(
 	}
 
 	for _, c := range classes {
+		if c.IsArena() {
+			// Arena pairings are derived from product types, so they are
+			// topped up on every boot: a newly added product of the type
+			// gets its matchups without any manual step. Idempotent.
+			created, err := seedArenaPairings(ctx, db, c.Id, *c.ProductType)
+			if err != nil {
+				return fmt.Errorf("seed arena %s: %w", c.Id, err)
+			}
+			logger.Info("[API - New] - %s - %d new arena pairings", c.Name, created)
+			continue
+		}
+
 		count, err := pairingRep.CountClass(ctx, c.Id)
 		if err != nil {
 			return err

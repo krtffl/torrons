@@ -15,8 +15,9 @@ type Torro struct {
 
 	// Multi-brand catalogue (added in migration 000021). Brand is a slug into
 	// "Brands"; Type a slug into "ProductTypes" (nil only before backfill).
-	Brand string  `db:"Brand" json:"brand"`
-	Type  *string `db:"Type"  json:"type,omitempty"`
+	Brand     string  `db:"Brand"     json:"brand"`
+	BrandName string  `db:"BrandName" json:"brand_name"`
+	Type      *string `db:"Type"  json:"type,omitempty"`
 
 	// Extended product information (added in migration 000011)
 	Description     *string  `db:"Description"     json:"description,omitempty"`

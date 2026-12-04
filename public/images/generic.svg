@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Torró (imatge genèrica)">
+  <rect width="400" height="300" fill="#FBF2E3"/>
+  <g transform="translate(70 95) skewX(-12)">
+    <rect x="12" y="18" width="270" height="110" rx="10" fill="#B96F26" opacity=".25"/>
+    <rect width="270" height="110" rx="10" fill="#EFC26E"/>
+    <rect width="270" height="22" rx="10" fill="#F6D99B"/>
+    <g fill="#E0923F" opacity=".75">
+      <ellipse cx="45" cy="58" rx="16" ry="9"/><ellipse cx="105" cy="78" rx="16" ry="9"/>
+      <ellipse cx="160" cy="52" rx="16" ry="9"/><ellipse cx="215" cy="82" rx="16" ry="9"/>
+      <ellipse cx="80" cy="96" rx="12" ry="7"/><ellipse cx="190" cy="98" rx="12" ry="7"/>
+      <ellipse cx="240" cy="48" rx="12" ry="7"/>
+    </g>
+  </g>
+</svg>

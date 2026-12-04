@@ -123,13 +123,14 @@
      hx-swap="outerHTML"
      tabindex="0"
      role="button"
-     aria-label="Vota per {{ .Name }}"
+     aria-label="Vota per {{ .Name }}, de {{ .BrandName }}"
      aria-describedby="voting-instructions">
     <div class="vote-card-media">
-        <img class="torron-image" src="/public/images/{{ .Image }}" alt="{{ .Name }}">
+        <img class="torron-image" src="/public/images/{{ .Image }}" alt="{{ .Name }} ({{ .BrandName }})">
         {{ if .IsNew2025 }}<span class="vote-badge-new">NOU</span>{{ end }}
     </div>
     <div class="vote-card-body">
+        <div class="torron-brand">{{ .BrandName }}</div>
         <div class="torron-name">
            {{ .Name }}
         </div>

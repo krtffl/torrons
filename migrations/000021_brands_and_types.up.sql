@@ -72,7 +72,7 @@ ALTER TABLE "Torrons"
     ADD COLUMN IF NOT EXISTS "Ean"         VARCHAR(14),
     -- Protected geographical indication the product is certified under.
     ADD COLUMN IF NOT EXISTS "Igp"         VARCHAR(16)
-        CONSTRAINT ck_torrons_igp CHECK ("Igp" IS NULL OR "Igp" IN ('xixona', 'agramunt')),
+        CONSTRAINT ck_torrons_igp CHECK ("Igp" IS NULL OR "Igp" IN ('xixona', 'alacant', 'agramunt')),
     -- Where the facts on this row came from (brand or retailer product page).
     ADD COLUMN IF NOT EXISTS "SourceUrl"   VARCHAR(500),
     ADD COLUMN IF NOT EXISTS "ImageCredit" VARCHAR(200);

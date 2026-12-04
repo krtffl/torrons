@@ -2132,6 +2132,22 @@ button.arena-card-action:focus-visible {
     box-shadow: var(--shadow-sticker-badge);
 }
 
+/* Brand kicker above the product name: with every brand in the duel, the
+   brand is half of what the voter is choosing. */
+.torron-brand {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-text-light-dark);
+    margin-top: var(--spacing-sm);
+}
+
+.vote-card .torron-brand + .torron-name {
+    margin-top: 2px;
+}
+
 .vote-card .torron-name {
     font-family: var(--font-family-display);
     font-size: var(--font-size-lg);
@@ -7975,4 +7991,10 @@ button.arena-card-action:focus-visible {
     #wrapped-container {
         max-width: var(--desktop-narrow-width);
     }
+}
+
+/* Products without a photo use a neutral illustration; never crop it. */
+img[src$="/generic.svg"] {
+    object-fit: contain;
+    background: var(--color-background);
 }

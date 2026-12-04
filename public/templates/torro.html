@@ -4,14 +4,14 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ .Torro.Name }}{{ if .Torro.HasClassName }} ({{ .Torro.ClassName }}){{ end }}: fitxa del producte, puntuació ELO i posició al rànquing comunitari. Vota'l en duels al Torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
+    <meta name="description" content="{{ .Torro.Name }} de {{ .Torro.BrandName }}{{ if .Torro.HasClassName }} ({{ .Torro.ClassName }}){{ end }}: fitxa del producte, puntuació ELO i posició al rànquing comunitari. Vota'l en duels al Torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://torro.cat/torro/{{ .Torro.Id }}">
 
     <!-- Product entity for this torró. Deliberately WITHOUT aggregateRating:
          our ELO score isn't a review-scale rating, and self-collected scores
          on ranked content risk Google's review-snippet policies. The brand is
-         the product's maker (Torrons Vicens), which is accurate and distinct
+         the product's brand (from "Brands"), which is accurate and distinct
          from this site's publisher (the independent Torrorèndum project). -->
     <script type="application/ld+json">
     {
@@ -25,7 +25,7 @@
       {{ if .Torro.HasClassName }}"category": "{{ .Torro.ClassName }}",{{ end }}
       "brand": {
         "@type": "Brand",
-        "name": "Torrons Vicens"
+        "name": "{{ .Torro.BrandName }}"
       }
     }
     </script>
@@ -72,7 +72,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&display=swap">
     <script src="/public/js/htmx.min.js" defer></script>
     <script src="/public/js/json-enc.js" defer></script>
-    <title>{{ .Torro.Name }} - Torrorèndum {{ seasonYear }}</title>
+    <title>{{ .Torro.Name }} · {{ .Torro.BrandName }} - Torrorèndum {{ seasonYear }}</title>
   </head>
   <body hx-indicator="#loading-indicator">
       <!-- Global loading indicator -->
@@ -107,7 +107,7 @@
       <div class="torro-detail-layout">
         <div class="torro-detail-photo-col">
         <div class="torro-photo-wrap">
-            <img class="torro-photo" src="/public/images/{{ .Torro.Image }}" alt="{{ .Torro.Name }}">
+            <img class="torro-photo" src="/public/images/{{ .Torro.Image }}" alt="{{ .Torro.Name }} ({{ .Torro.BrandName }})">
             {{ if .Torro.HasRank }}
             <span class="torro-rank-chip" aria-label="Posició número {{ .Torro.Rank }} al rànquing de la categoria">#{{ .Torro.Rank }}</span>
             {{ end }}
@@ -116,6 +116,7 @@
         <div class="torro-detail-content-col">
 
         <div class="torro-detail-heading">
+            <div class="torron-brand">{{ .Torro.BrandName }}</div>
             <h1 class="torro-detail-title">{{ .Torro.Name }}</h1>
             {{ if .Torro.HasDescription }}
             <p class="torro-description">{{ .Torro.Description }}</p>
