@@ -1,0 +1,15 @@
+DROP TABLE IF EXISTS "Tastings";
+DROP TABLE IF EXISTS "ProductPrices";
+DROP INDEX IF EXISTS idx_torrons_ean;
+DROP INDEX IF EXISTS idx_torrons_type;
+DROP INDEX IF EXISTS idx_torrons_brand;
+ALTER TABLE "Torrons"
+    DROP COLUMN IF EXISTS "ImageCredit",
+    DROP COLUMN IF EXISTS "SourceUrl",
+    DROP COLUMN IF EXISTS "Igp",
+    DROP COLUMN IF EXISTS "Ean",
+    DROP COLUMN IF EXISTS "WeightGrams",
+    DROP COLUMN IF EXISTS "Type",
+    DROP COLUMN IF EXISTS "Brand";
+DROP TABLE IF EXISTS "ProductTypes";
+DROP TABLE IF EXISTS "Brands";

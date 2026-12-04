@@ -10,6 +10,43 @@ import (
 	"github.com/lib/pq"
 )
 
+// torroSummaryColumns is the projection used by list queries: enough to
+// render a card or a ranking row.
+const torroSummaryColumns = `"Id", "Name", "Rating", "Image", "Class", "Brand", "Type"`
+
+// torroFullColumns is the projection used for a single product page.
+const torroFullColumns = torroSummaryColumns + `,
+        "Description", "Weight", "Price", "ProductUrl",
+        "Allergens", "MainIngredients",
+        "IsVegan", "IsGlutenFree", "IsLactoseFree", "IsOrganic",
+        "IntensityLevel", "IsNew2025", "Discontinued", "YearAdded",
+        "WeightGrams", "Ean", "Igp", "SourceUrl", "ImageCredit"`
+
+type scanner interface{ Scan(...any) error }
+
+func scanTorroSummary(row scanner) (*domain.Torro, error) {
+	t := &domain.Torro{}
+	if err := row.Scan(&t.Id, &t.Name, &t.Rating, &t.Image, &t.Class, &t.Brand, &t.Type); err != nil {
+		return nil, handleErrors(err)
+	}
+	return t, nil
+}
+
+func scanTorroFull(row scanner) (*domain.Torro, error) {
+	t := &domain.Torro{}
+	if err := row.Scan(
+		&t.Id, &t.Name, &t.Rating, &t.Image, &t.Class, &t.Brand, &t.Type,
+		&t.Description, &t.Weight, &t.Price, &t.ProductUrl,
+		pq.Array(&t.Allergens), pq.Array(&t.MainIngredients),
+		&t.IsVegan, &t.IsGlutenFree, &t.IsLactoseFree, &t.IsOrganic,
+		&t.IntensityLevel, &t.IsNew2025, &t.Discontinued, &t.YearAdded,
+		&t.WeightGrams, &t.Ean, &t.Igp, &t.SourceUrl, &t.ImageCredit,
+	); err != nil {
+		return nil, handleErrors(err)
+	}
+	return t, nil
+}
+
 type postgresTorroRepo struct {
 	db *sql.DB
 }
@@ -20,107 +57,47 @@ func NewTorroRepo(db *sql.DB) domain.TorroRepo {
 	}
 }
 
-func (r *postgresTorroRepo) List(ctx context.Context) ([]*domain.Torro, error) {
-	rows, err := r.db.QueryContext(ctx,
-		`
-        SELECT "Id", "Name", "Rating", "Image", "Class"
-        FROM "Torrons"`,
-	)
+// listSummaries runs a summary-projection query and scans every row.
+func (r *postgresTorroRepo) listSummaries(ctx context.Context, query string, args ...any) ([]*domain.Torro, error) {
+	rows, err := r.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, handleErrors(err)
 	}
-
 	defer rows.Close()
+
 	var torrons []*domain.Torro
-
 	for rows.Next() {
-		torro := &domain.Torro{}
-		if err := rows.Scan(
-			&torro.Id,
-			&torro.Name,
-			&torro.Rating,
-			&torro.Image,
-			&torro.Class,
-		); err != nil {
-			return nil, handleErrors(err)
+		t, err := scanTorroSummary(rows)
+		if err != nil {
+			return nil, err
 		}
-		torrons = append(torrons, torro)
+		torrons = append(torrons, t)
 	}
+	return torrons, handleErrors(rows.Err())
+}
 
-	return torrons, nil
+func (r *postgresTorroRepo) List(ctx context.Context) ([]*domain.Torro, error) {
+	return r.listSummaries(ctx, `SELECT `+torroSummaryColumns+` FROM "Torrons"`)
 }
 
 func (r *postgresTorroRepo) ListByClass(ctx context.Context, classId string) ([]*domain.Torro, error) {
-	rows, err := r.db.QueryContext(ctx,
-		`
-        SELECT "Id", "Name", "Rating", "Image", "Class"
-        FROM "Torrons"
-        WHERE "Class" = $1`,
-		classId,
-	)
-	if err != nil {
-		return nil, handleErrors(err)
-	}
+	return r.listSummaries(ctx,
+		`SELECT `+torroSummaryColumns+` FROM "Torrons" WHERE "Class" = $1`, classId)
+}
 
-	defer rows.Close()
-	var torrons []*domain.Torro
+func (r *postgresTorroRepo) ListByBrand(ctx context.Context, brandId string) ([]*domain.Torro, error) {
+	return r.listSummaries(ctx,
+		`SELECT `+torroSummaryColumns+` FROM "Torrons" WHERE "Brand" = $1 ORDER BY "Rating" DESC`, brandId)
+}
 
-	for rows.Next() {
-		torro := &domain.Torro{}
-		if err := rows.Scan(
-			&torro.Id,
-			&torro.Name,
-			&torro.Rating,
-			&torro.Image,
-			&torro.Class,
-		); err != nil {
-			return nil, handleErrors(err)
-		}
-		torrons = append(torrons, torro)
-	}
-
-	return torrons, nil
+func (r *postgresTorroRepo) ListByType(ctx context.Context, typeId string) ([]*domain.Torro, error) {
+	return r.listSummaries(ctx,
+		`SELECT `+torroSummaryColumns+` FROM "Torrons" WHERE "Type" = $1 ORDER BY "Rating" DESC`, typeId)
 }
 
 func (r *postgresTorroRepo) Get(ctx context.Context, id string) (*domain.Torro, error) {
-	row := r.db.QueryRowContext(ctx,
-		`
-        SELECT "Id", "Name", "Rating", "Image", "Class",
-               "Description", "Weight", "Price", "ProductUrl",
-               "Allergens", "MainIngredients",
-               "IsVegan", "IsGlutenFree", "IsLactoseFree", "IsOrganic",
-               "IntensityLevel", "IsNew2025", "Discontinued", "YearAdded"
-        FROM "Torrons"
-        WHERE "Id" = $1`,
-		id,
-	)
-
-	torro := &domain.Torro{}
-	err := row.Scan(
-		&torro.Id,
-		&torro.Name,
-		&torro.Rating,
-		&torro.Image,
-		&torro.Class,
-		&torro.Description,
-		&torro.Weight,
-		&torro.Price,
-		&torro.ProductUrl,
-		pq.Array(&torro.Allergens),
-		pq.Array(&torro.MainIngredients),
-		&torro.IsVegan,
-		&torro.IsGlutenFree,
-		&torro.IsLactoseFree,
-		&torro.IsOrganic,
-		&torro.IntensityLevel,
-		&torro.IsNew2025,
-		&torro.Discontinued,
-		&torro.YearAdded,
-	)
-	if err != nil {
-		return nil, handleErrors(err)
-	}
-	return torro, nil
+	return scanTorroFull(r.db.QueryRowContext(ctx,
+		`SELECT `+torroFullColumns+` FROM "Torrons" WHERE "Id" = $1`, id))
 }
 
 // ListFiltered lists torrons optionally scoped to a class and filtered by
@@ -129,10 +106,10 @@ func (r *postgresTorroRepo) Get(ctx context.Context, id string) (*domain.Torro, 
 // positional ranking.
 func (r *postgresTorroRepo) ListFiltered(ctx context.Context, classId string, filter domain.TorroFilter) ([]*domain.Torro, error) {
 	query := `
-        SELECT "Id", "Name", "Rating", "Image", "Class"
+        SELECT ` + torroSummaryColumns + `
         FROM "Torrons"
         WHERE 1 = 1`
-	var args []interface{}
+	var args []any
 
 	if classId != "" {
 		args = append(args, classId)
@@ -143,29 +120,7 @@ func (r *postgresTorroRepo) ListFiltered(ctx context.Context, classId string, fi
 	query += `
         ORDER BY "Rating" DESC`
 
-	rows, err := r.db.QueryContext(ctx, query, args...)
-	if err != nil {
-		return nil, handleErrors(err)
-	}
-
-	defer rows.Close()
-	var torrons []*domain.Torro
-
-	for rows.Next() {
-		torro := &domain.Torro{}
-		if err := rows.Scan(
-			&torro.Id,
-			&torro.Name,
-			&torro.Rating,
-			&torro.Image,
-			&torro.Class,
-		); err != nil {
-			return nil, handleErrors(err)
-		}
-		torrons = append(torrons, torro)
-	}
-
-	return torrons, nil
+	return r.listSummaries(ctx, query, args...)
 }
 
 // dietaryFilterSQL builds SQL "AND" conditions for the given dietary filter
@@ -191,83 +146,22 @@ func dietaryFilterSQL(filter domain.TorroFilter, alias string) string {
 // TopNByClass returns the top N active torrons in a class ordered by
 // Rating descending, for seeding a Phase 2 bracket.
 func (r *postgresTorroRepo) TopNByClass(ctx context.Context, classId string, n int) ([]*domain.Torro, error) {
-	rows, err := r.db.QueryContext(ctx,
-		`
-        SELECT "Id", "Name", "Rating", "Image", "Class"
+	return r.listSummaries(ctx, `
+        SELECT `+torroSummaryColumns+`
         FROM "Torrons"
         WHERE "Class" = $1
           AND "Discontinued" = false
         ORDER BY "Rating" DESC
         LIMIT $2`,
-		classId,
-		n,
+		classId, n,
 	)
-	if err != nil {
-		return nil, handleErrors(err)
-	}
-
-	defer rows.Close()
-	var torrons []*domain.Torro
-
-	for rows.Next() {
-		torro := &domain.Torro{}
-		if err := rows.Scan(
-			&torro.Id,
-			&torro.Name,
-			&torro.Rating,
-			&torro.Image,
-			&torro.Class,
-		); err != nil {
-			return nil, handleErrors(err)
-		}
-		torrons = append(torrons, torro)
-	}
-
-	return torrons, nil
 }
 
-func (r *postgresTorroRepo) Update(ctx context.Context, id string, rating float64) (
-	*domain.Torro, error,
-) {
-	updatedTorro := &domain.Torro{}
-
-	err := r.db.QueryRowContext(ctx,
-		`
-        UPDATE "Torrons" SET
-        "Rating" = $2
-        WHERE "Id" = $1
-        RETURNING "Id", "Name", "Rating", "Image", "Class",
-                  "Description", "Weight", "Price", "ProductUrl",
-                  "Allergens", "MainIngredients",
-                  "IsVegan", "IsGlutenFree", "IsLactoseFree", "IsOrganic",
-                  "IntensityLevel", "IsNew2025", "Discontinued", "YearAdded"`,
-		id,
-		rating,
-	).Scan(
-		&updatedTorro.Id,
-		&updatedTorro.Name,
-		&updatedTorro.Rating,
-		&updatedTorro.Image,
-		&updatedTorro.Class,
-		&updatedTorro.Description,
-		&updatedTorro.Weight,
-		&updatedTorro.Price,
-		&updatedTorro.ProductUrl,
-		pq.Array(&updatedTorro.Allergens),
-		pq.Array(&updatedTorro.MainIngredients),
-		&updatedTorro.IsVegan,
-		&updatedTorro.IsGlutenFree,
-		&updatedTorro.IsLactoseFree,
-		&updatedTorro.IsOrganic,
-		&updatedTorro.IntensityLevel,
-		&updatedTorro.IsNew2025,
-		&updatedTorro.Discontinued,
-		&updatedTorro.YearAdded,
-	)
-	if err != nil {
-		return nil, handleErrors(err)
-	}
-	return updatedTorro, nil
+func (r *postgresTorroRepo) Update(ctx context.Context, id string, rating float64) (*domain.Torro, error) {
+	return scanTorroFull(r.db.QueryRowContext(ctx,
+		`UPDATE "Torrons" SET "Rating" = $2 WHERE "Id" = $1 RETURNING `+torroFullColumns,
+		id, rating,
+	))
 }
 
 // Transaction methods
@@ -279,67 +173,13 @@ func (r *postgresTorroRepo) Update(ctx context.Context, id string, rating float6
 // other's rating update (lost update). Callers must acquire these locks in a
 // deterministic order (sorted by id) to avoid deadlocks.
 func (r *postgresTorroRepo) GetTx(tx *sql.Tx, ctx context.Context, id string) (*domain.Torro, error) {
-	row := tx.QueryRowContext(ctx,
-		`
-        SELECT "Id", "Name", "Rating", "Image", "Class"
-        FROM "Torrons"
-        WHERE "Id" = $1
-        FOR UPDATE`,
-		id,
-	)
-
-	torro := &domain.Torro{}
-	err := row.Scan(
-		&torro.Id,
-		&torro.Name,
-		&torro.Rating,
-		&torro.Image,
-		&torro.Class,
-	)
-	if err != nil {
-		return nil, handleErrors(err)
-	}
-	return torro, nil
+	return scanTorroSummary(tx.QueryRowContext(ctx,
+		`SELECT `+torroSummaryColumns+` FROM "Torrons" WHERE "Id" = $1 FOR UPDATE`, id))
 }
 
 func (r *postgresTorroRepo) UpdateTx(tx *sql.Tx, ctx context.Context, id string, rating float64) (*domain.Torro, error) {
-	updatedTorro := &domain.Torro{}
-
-	err := tx.QueryRowContext(ctx,
-		`
-        UPDATE "Torrons" SET
-        "Rating" = $2
-        WHERE "Id" = $1
-        RETURNING "Id", "Name", "Rating", "Image", "Class",
-                  "Description", "Weight", "Price", "ProductUrl",
-                  "Allergens", "MainIngredients",
-                  "IsVegan", "IsGlutenFree", "IsLactoseFree", "IsOrganic",
-                  "IntensityLevel", "IsNew2025", "Discontinued", "YearAdded"`,
-		id,
-		rating,
-	).Scan(
-		&updatedTorro.Id,
-		&updatedTorro.Name,
-		&updatedTorro.Rating,
-		&updatedTorro.Image,
-		&updatedTorro.Class,
-		&updatedTorro.Description,
-		&updatedTorro.Weight,
-		&updatedTorro.Price,
-		&updatedTorro.ProductUrl,
-		pq.Array(&updatedTorro.Allergens),
-		pq.Array(&updatedTorro.MainIngredients),
-		&updatedTorro.IsVegan,
-		&updatedTorro.IsGlutenFree,
-		&updatedTorro.IsLactoseFree,
-		&updatedTorro.IsOrganic,
-		&updatedTorro.IntensityLevel,
-		&updatedTorro.IsNew2025,
-		&updatedTorro.Discontinued,
-		&updatedTorro.YearAdded,
-	)
-	if err != nil {
-		return nil, handleErrors(err)
-	}
-	return updatedTorro, nil
+	return scanTorroFull(tx.QueryRowContext(ctx,
+		`UPDATE "Torrons" SET "Rating" = $2 WHERE "Id" = $1 RETURNING `+torroFullColumns,
+		id, rating,
+	))
 }

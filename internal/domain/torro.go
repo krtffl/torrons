@@ -13,6 +13,11 @@ type Torro struct {
 	Class   string  `db:"Class"  json:"class"`
 	Pairing string  `db:"-"      json:"-"`
 
+	// Multi-brand catalogue (added in migration 000021). Brand is a slug into
+	// "Brands"; Type a slug into "ProductTypes" (nil only before backfill).
+	Brand string  `db:"Brand" json:"brand"`
+	Type  *string `db:"Type"  json:"type,omitempty"`
+
 	// Extended product information (added in migration 000011)
 	Description     *string  `db:"Description"     json:"description,omitempty"`
 	Weight          *string  `db:"Weight"          json:"weight,omitempty"`
@@ -28,6 +33,12 @@ type Torro struct {
 	IsNew2025       bool     `db:"IsNew2025"       json:"is_new_2025"`
 	Discontinued    bool     `db:"Discontinued"    json:"discontinued"`
 	YearAdded       int      `db:"YearAdded"       json:"year_added"`
+
+	WeightGrams *int    `db:"WeightGrams" json:"weight_grams,omitempty"`
+	Ean         *string `db:"Ean"         json:"ean,omitempty"`
+	Igp         *string `db:"Igp"         json:"igp,omitempty"`
+	SourceUrl   *string `db:"SourceUrl"   json:"source_url,omitempty"`
+	ImageCredit *string `db:"ImageCredit" json:"image_credit,omitempty"`
 }
 
 // TorroFilter holds optional dietary attribute filters used when listing
@@ -53,6 +64,12 @@ type TorroRepo interface {
 	// classes. Results are ordered by rating (descending).
 	ListFiltered(ctx context.Context, classId string, filter TorroFilter) ([]*Torro, error)
 	Update(ctx context.Context, id string, rating float64) (*Torro, error)
+
+	// ListByBrand and ListByType return a brand's or a product type's
+	// products, ordered by rating (descending). Discontinued products are
+	// included; callers filter if needed.
+	ListByBrand(ctx context.Context, brandId string) ([]*Torro, error)
+	ListByType(ctx context.Context, typeId string) ([]*Torro, error)
 
 	// TopNByClass returns the top N active (non-discontinued) torrons in a
 	// class ordered by Rating descending. Used to seed a Phase 2 bracket

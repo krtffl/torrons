@@ -32,3 +32,36 @@ if grep -qi 'duplicate key value violates unique constraint "idx_pairings_unique
 else
 	_no "[DATA03] swapped-order duplicate was NOT rejected (output: ${_insert_err:0:200})"
 fi
+
+section "DATA MODEL — Brands and product types (migration 000021)"
+
+_q() { PSQL -t -A -c "$1" | tr -d '[:space:]'; }
+
+if [[ "$(_q "SELECT count(*) FROM \"Brands\" WHERE \"Id\"='vicens'")" == "1" ]]; then
+	_ok "[DATA10] brand 'vicens' seeded"
+else
+	_no "[DATA10] brand 'vicens' missing"
+fi
+
+_unbranded="$(_q 'SELECT count(*) FROM "Torrons" WHERE "Brand" IS NULL OR "Type" IS NULL')"
+if [[ "$_unbranded" == "0" ]]; then
+	_ok "[DATA11] every product has a brand and a type after backfill"
+else
+	_no "[DATA11] $_unbranded product(s) missing brand or type"
+fi
+
+# The classic Vicens tou must land in the like-for-like 'tou' type, not the
+# catch-all, or cross-brand tou duels would never include it.
+if [[ "$(_q "SELECT \"Type\" FROM \"Torrons\" WHERE \"Name\"='Tou ametlla'")" == "tou" ]]; then
+	_ok "[DATA12] 'Tou ametlla' backfilled to type 'tou'"
+else
+	_no "[DATA12] 'Tou ametlla' not typed 'tou'"
+fi
+
+# An own-brand row without its retailer is rejected at the DB level.
+_err="$(PSQL -t -A -c "INSERT INTO \"Brands\"(\"Id\",\"Name\",\"Kind\") VALUES ('e2e-own','E2E','own_brand')" 2>&1)"
+if grep -q 'ck_brands_own_brand_retailer' <<<"$_err"; then
+	_ok "[DATA13] own-brand without retailer rejected"
+else
+	_no "[DATA13] own-brand without retailer was NOT rejected (output: ${_err:0:200})"
+fi
