@@ -1,0 +1,175 @@
+package http
+
+import (
+	"context"
+	"sort"
+	"sync"
+	"time"
+
+	"github.com/krtffl/torro/internal/domain"
+)
+
+// lowDataDuels is the duel count under which a standing is shown with a
+// "poques dades" caveat: below it a rating mostly reflects the 1500 start.
+const lowDataDuels = 20
+
+// BrandRow is one brand in the league table.
+type BrandRow struct {
+	Rank     int
+	Brand    *domain.Brand
+	Score    float64 // mean rating of the brand's comparable products
+	Compared int     // products in like-for-like types (the score's basis)
+	Duels    int
+	Best     *domain.ProductStanding
+	// CheapestEurPerKg is the lowest known €/kg among comparable products.
+	CheapestEurPerKg float64
+}
+
+// LowData reports whether the brand's score rests on too few duels.
+func (b BrandRow) LowData() bool { return b.Duels < lowDataDuels }
+
+// ProductRow is one product in a type ranking or a brand's product list.
+type ProductRow struct {
+	Rank int
+	*domain.ProductStanding
+}
+
+// LowData reports whether the product's rating rests on too few duels.
+func (p ProductRow) LowData() bool { return p.Duels < lowDataDuels }
+
+// buildBrandLeague ranks brands by the mean rating of their products in
+// like-for-like types. Creative one-offs ("especialitat") are left out of the
+// score so a brand isn't rewarded or punished for flavours nobody else makes.
+// kind filters the league ("" = every brand). Brands with no comparable
+// product are left out.
+func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand, kind domain.BrandKind) []BrandRow {
+	byId := make(map[string]*BrandRow, len(brands))
+	var rows []*BrandRow
+	for _, b := range brands {
+		if kind != "" && b.Kind != kind {
+			continue
+		}
+		row := &BrandRow{Brand: b}
+		byId[b.Id] = row
+		rows = append(rows, row)
+	}
+
+	sums := map[string]float64{}
+	for _, p := range products {
+		row, ok := byId[p.Brand]
+		if !ok || p.Type == "" || p.Type == domain.ProductTypeSpecialty {
+			continue
+		}
+		row.Compared++
+		row.Duels += p.Duels
+		sums[p.Brand] += p.Rating
+		if row.Best == nil || p.Rating > row.Best.Rating {
+			row.Best = p
+		}
+		if e := p.EurPerKg(); e > 0 && (row.CheapestEurPerKg == 0 || e < row.CheapestEurPerKg) {
+			row.CheapestEurPerKg = e
+		}
+	}
+
+	out := make([]BrandRow, 0, len(rows))
+	for _, r := range rows {
+		if r.Compared == 0 {
+			continue
+		}
+		r.Score = sums[r.Brand.Id] / float64(r.Compared)
+		out = append(out, *r)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].Score != out[j].Score {
+			return out[i].Score > out[j].Score
+		}
+		return out[i].Brand.Name < out[j].Brand.Name
+	})
+	for i := range out {
+		out[i].Rank = i + 1
+	}
+	return out
+}
+
+// filterProducts returns the products matching keep, ranked in their
+// existing (rating) order.
+func filterProducts(products []*domain.ProductStanding, keep func(*domain.ProductStanding) bool) []ProductRow {
+	var out []ProductRow
+	for _, p := range products {
+		if keep(p) {
+			out = append(out, ProductRow{Rank: len(out) + 1, ProductStanding: p})
+		}
+	}
+	return out
+}
+
+// leagueSnapshot is everything the brand pages render from, cached briefly:
+// ProductStandings scans Results, and these pages are public and crawlable.
+type leagueSnapshot struct {
+	Products []*domain.ProductStanding
+	Brands   []*domain.Brand
+	Types    []*domain.ProductType
+	At       time.Time
+}
+
+const leagueCacheTTL = 60 * time.Second
+
+var leagueCache struct {
+	mu   sync.Mutex
+	snap *leagueSnapshot
+}
+
+// leagueData returns a snapshot no older than leagueCacheTTL. On a refresh
+// error it serves the previous snapshot if there is one.
+func (h *Handler) leagueData(ctx context.Context) (*leagueSnapshot, error) {
+	leagueCache.mu.Lock()
+	defer leagueCache.mu.Unlock()
+
+	if s := leagueCache.snap; s != nil && time.Since(s.At) < leagueCacheTTL {
+		return s, nil
+	}
+
+	snap, err := h.loadLeague(ctx)
+	if err != nil {
+		if leagueCache.snap != nil {
+			return leagueCache.snap, nil
+		}
+		return nil, err
+	}
+	leagueCache.snap = snap
+	return snap, nil
+}
+
+func (h *Handler) loadLeague(ctx context.Context) (*leagueSnapshot, error) {
+	products, err := h.leagueRepo.ProductStandings(ctx)
+	if err != nil {
+		return nil, err
+	}
+	brands, err := h.brandRepo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	types, err := h.productTypeRepo.List(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &leagueSnapshot{Products: products, Brands: brands, Types: types, At: time.Now()}, nil
+}
+
+func (s *leagueSnapshot) brand(id string) *domain.Brand {
+	for _, b := range s.Brands {
+		if b.Id == id {
+			return b
+		}
+	}
+	return nil
+}
+
+func (s *leagueSnapshot) productType(id string) *domain.ProductType {
+	for _, t := range s.Types {
+		if t.Id == id {
+			return t
+		}
+	}
+	return nil
+}

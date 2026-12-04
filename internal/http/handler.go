@@ -23,6 +23,13 @@ import (
 var templateFuncs = template.FuncMap{
 	"seasonYear":     seasonYear,
 	"lastSeasonYear": lastSeasonYear,
+	"eur":            eur,
+}
+
+// eur formats an amount with two decimals and a Catalan decimal comma
+// ("2,95").
+func eur(v float64) string {
+	return strings.Replace(fmt.Sprintf("%.2f", v), ".", ",", 1)
 }
 
 // seasonYear returns the year that names the current torró season, used by
@@ -111,6 +118,7 @@ type Handler struct {
 	brandRepo        domain.BrandRepo
 	productTypeRepo  domain.ProductTypeRepo
 	tastingRepo      domain.TastingRepo
+	leagueRepo       domain.LeagueRepo
 	adminToken       string
 }
 
@@ -133,6 +141,7 @@ func NewHandler(
 	brandRepo domain.BrandRepo,
 	productTypeRepo domain.ProductTypeRepo,
 	tastingRepo domain.TastingRepo,
+	leagueRepo domain.LeagueRepo,
 	adminToken string,
 ) *Handler {
 	tmpls, err := template.New("").Funcs(templateFuncs).ParseFS(torrons.Public, "public/templates/*.html")
@@ -160,6 +169,7 @@ func NewHandler(
 		brandRepo:        brandRepo,
 		productTypeRepo:  productTypeRepo,
 		tastingRepo:      tastingRepo,
+		leagueRepo:       leagueRepo,
 		adminToken:       adminToken,
 	}
 }

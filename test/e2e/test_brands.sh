@@ -33,3 +33,29 @@ assert_status B10 "skip on unknown pairing"               404 POST "/pairings/00
 # Product page carries the real brand, in the page and in Product schema.
 _hb="$(PSQL -t -A -c 'SELECT "Id" FROM "Torrons" WHERE "Brand"=$$hacendado$$ AND "Type"=$$tou$$' | tr -d '[:space:]')"
 assert_body_contains B11 "product page brand schema" '"name": "Hacendado"' GET "/torro/${_hb}"
+
+section "BRANDS — league, supermarket, brand and type pages"
+assert_status        B20 "brand league"                 200 GET /marques
+assert_body_contains B21 "league lists an own-brand"     "Hacendado" GET /marques
+assert_status        B22 "supermarket league"           200 GET /supermercats
+assert_body_contains B23 "supermarket league shows €/kg" "€/kg" GET /supermercats
+assert_status        B24 "brand page"                   200 GET /marques/hacendado
+assert_body_contains B25 "brand page names manufacturer" "Antiu Xixona" GET /marques/hacendado
+assert_status        B26 "type page"                    200 GET /tipus/tou
+assert_status        B27 "unknown brand -> 404"         404 GET /marques/no-such-brand
+assert_status        B28 "specialty has no type page"   404 GET /tipus/especialitat
+assert_body_contains B29 "sitemap lists brand pages"     "/marques/hacendado" GET /sitemap.xml
+assert_body_contains B30 "sitemap lists type pages"      "/tipus/tou" GET /sitemap.xml
+
+# With no votes the lead must not crown anyone.
+assert_body_contains B31 "no winner claimed without votes" "Encara no hi ha prou duels" GET /tipus/guirlatxe
+
+# JSON-LD on the league pages must parse.
+_bad=0
+for _u in /marques /supermercats /marques/vicens /tipus/dur; do
+	if ! curl_body GET "$_u" | python3 -c '
+import sys, re, json
+for m in re.findall(r"<script type=\"application/ld\+json\">(.*?)</script>", sys.stdin.read(), re.S):
+    json.loads(m)' 2>/dev/null; then _bad=$((_bad + 1)); fi
+done
+if [[ "$_bad" == "0" ]]; then _ok "[B32] league JSON-LD parses on 4 pages"; else _no "[B32] $_bad page(s) with invalid JSON-LD"; fi

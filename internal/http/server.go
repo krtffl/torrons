@@ -276,6 +276,12 @@ func (srv *Server) Run() error {
 		// /leaderboard, which defaults to a personalized, noindexed view).
 		r.Get("/ranquing-de-torrons", srv.handler.publicRanking)
 
+		// Multi-brand league: brands, supermarket own-brands, per-type rankings.
+		r.Get("/marques", srv.handler.brandLeague)
+		r.Get("/marques/{id}", srv.handler.brandPage)
+		r.Get("/supermercats", srv.handler.supermarketLeague)
+		r.Get("/tipus/{id}", srv.handler.typePage)
+
 		// User statistics page
 		r.Get("/stats", srv.handler.stats)
 
