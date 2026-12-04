@@ -38,3 +38,11 @@ func TestObserveAndRecoverer(t *testing.T) {
 		t.Errorf("distinct ids must share one route label, got %v", got)
 	}
 }
+
+func TestMetricMethodBoundsCardinality(t *testing.T) {
+	for in, want := range map[string]string{"GET": "GET", "POST": "POST", "FOO1": "other", "get": "other", "": "other"} {
+		if got := metricMethod(in); got != want {
+			t.Errorf("metricMethod(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

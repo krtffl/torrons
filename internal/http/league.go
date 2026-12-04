@@ -57,7 +57,9 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 	sums := map[string]float64{}
 	for _, p := range products {
 		row, ok := byId[p.Brand]
-		if !ok || p.Type == "" || p.Type == domain.ProductTypeSpecialty {
+		// Like-for-like only: a type counts toward a brand's score only if
+		// it has a cross-brand arena, so every counted product has met rivals.
+		if !ok || !isArenaType(p.Type) {
 			continue
 		}
 		row.Compared++
@@ -129,10 +131,17 @@ func (h *Handler) leagueData(ctx context.Context) (*leagueSnapshot, error) {
 		return s, nil
 	}
 
-	snap, err := h.loadLeague(ctx)
+	// Detached from the request (a cancelled client must not fail the shared
+	// refresh) but bounded, since the lock is held while it runs.
+	loadCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	snap, err := h.loadLeague(loadCtx)
 	if err != nil {
-		if leagueCache.snap != nil {
-			return leagueCache.snap, nil
+		if s := leagueCache.snap; s != nil {
+			// Back off: serve the stale copy and retry in ~10s instead of
+			// re-running the full scan on every queued request.
+			s.At = time.Now().Add(-leagueCacheTTL + 10*time.Second)
+			return s, nil
 		}
 		return nil, err
 	}

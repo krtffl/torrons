@@ -59,3 +59,12 @@ for m in re.findall(r"<script type=\"application/ld\+json\">(.*?)</script>", sys
     json.loads(m)' 2>/dev/null; then _bad=$((_bad + 1)); fi
 done
 if [[ "$_bad" == "0" ]]; then _ok "[B32] league JSON-LD parses on 4 pages"; else _no "[B32] $_bad page(s) with invalid JSON-LD"; fi
+
+# B33: the Vicens ranking pages stay Vicens-only (no own-brand products, no
+# "Duel de marques" arena categories leaking in from ListFiltered).
+_body="$(curl -s "$BASE_URL/millors-torrons-vicens")"
+if grep -qiE 'Hacendado|Favorina|Duel de marques' <<<"$_body"; then
+  _no "[B33] /millors-torrons-vicens lists other brands or arena categories"
+else
+  _ok "[B33] /millors-torrons-vicens is Vicens-only"
+fi

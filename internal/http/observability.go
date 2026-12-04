@@ -33,8 +33,9 @@ func observe(next http.Handler) http.Handler {
 		route := routePattern(r)
 		elapsed := time.Since(start)
 
-		metrics.HTTPRequests.WithLabelValues(route, r.Method, strconv.Itoa(status)).Inc()
-		metrics.HTTPDuration.WithLabelValues(route, r.Method).Observe(elapsed.Seconds())
+		method := metricMethod(r.Method)
+		metrics.HTTPRequests.WithLabelValues(route, method, strconv.Itoa(status)).Inc()
+		metrics.HTTPDuration.WithLabelValues(route, method).Observe(elapsed.Seconds())
 
 		fields := map[string]interface{}{
 			"request_id":  middleware.GetReqID(r.Context()),
@@ -97,4 +98,15 @@ func recoverer(next http.Handler) http.Handler {
 		}()
 		next.ServeHTTP(w, r)
 	})
+}
+
+// metricMethod bounds the method label: net/http accepts any token as a
+// method, so raw values would let any client mint new series.
+func metricMethod(m string) string {
+	switch m {
+	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut,
+		http.MethodPatch, http.MethodDelete, http.MethodOptions:
+		return m
+	}
+	return "other"
 }

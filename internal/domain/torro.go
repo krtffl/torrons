@@ -49,6 +49,9 @@ type TorroFilter struct {
 	IsGlutenFree  bool
 	IsLactoseFree bool
 	IsOrganic     bool
+	// Brand, when set, restricts to one brand id (e.g. "vicens"). Not a
+	// dietary flag, so IsEmpty ignores it.
+	Brand string
 }
 
 // IsEmpty reports whether no filter flags are set.

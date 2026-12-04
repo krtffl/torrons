@@ -125,6 +125,11 @@ func (r *postgresTorroRepo) ListFiltered(ctx context.Context, classId string, fi
 		query += ` AND ` + inClassSQL(len(args))
 	}
 
+	if filter.Brand != "" {
+		args = append(args, filter.Brand)
+		query += fmt.Sprintf(` AND "Brand" = $%d`, len(args))
+	}
+
 	query += dietaryFilterSQL(filter, "")
 	query += `
         ORDER BY "Rating" DESC`

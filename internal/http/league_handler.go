@@ -16,6 +16,15 @@ import (
 // arena classes of migration 000022.
 var arenaTypes = []string{"tou", "dur", "rovell-cremat", "xocolata-crocant", "guirlatxe"}
 
+func isArenaType(t string) bool {
+	for _, a := range arenaTypes {
+		if a == t {
+			return true
+		}
+	}
+	return false
+}
+
 // TypeLink is a cross-link to one type ranking.
 type TypeLink struct {
 	Id     string

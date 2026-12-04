@@ -61,3 +61,15 @@ func TestProductStandingEurPerKg(t *testing.T) {
 		t.Errorf("no price must report HasPrice false")
 	}
 }
+
+func TestBrandLeagueCountsOnlyArenaTypes(t *testing.T) {
+	brands := []*domain.Brand{{Id: "a", Name: "A", Kind: domain.BrandKindMaker}}
+	products := []*domain.ProductStanding{
+		{Id: "1", Brand: "a", Type: "tou", Rating: 1500, Duels: 30},
+		{Id: "2", Brand: "a", Type: "trufa", Rating: 1900, Duels: 30},
+	}
+	rows := buildBrandLeague(products, brands, "")
+	if len(rows) != 1 || rows[0].Compared != 1 {
+		t.Fatalf("want 1 compared product (tou only), got %+v", rows)
+	}
+}
