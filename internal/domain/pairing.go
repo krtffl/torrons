@@ -22,6 +22,12 @@ type PairingRepo interface {
 	// did nothing"). Falls back to any pairing if the class has only one.
 	GetRandomExcluding(ctx context.Context, classId, excludeId string) (*Pairing, error)
 
+	// GetRandomForUser draws a random pairing of the class, skipping
+	// excludeId (if non-empty) and any matchup with a product the user has
+	// said they haven't tried. If that leaves nothing, it falls back to
+	// GetRandomExcluding so the voter is never stuck without a duel.
+	GetRandomForUser(ctx context.Context, classId, excludeId, userId string) (*Pairing, error)
+
 	// GetDeterministic returns the same pairing for a given (classId, seed)
 	// pair every time it's called, mirroring GetRandom's offset-based query
 	// but with a caller-supplied seed instead of crypto/rand. Used to pick a

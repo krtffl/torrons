@@ -108,6 +108,9 @@ type Handler struct {
 	pressStatsRepo   domain.PressStatsRepo
 	wrappedStatsRepo domain.WrappedStatsRepo
 	personaRepo      domain.PersonaRepo
+	brandRepo        domain.BrandRepo
+	productTypeRepo  domain.ProductTypeRepo
+	tastingRepo      domain.TastingRepo
 	adminToken       string
 }
 
@@ -127,6 +130,9 @@ func NewHandler(
 	pressStatsRepo domain.PressStatsRepo,
 	wrappedStatsRepo domain.WrappedStatsRepo,
 	personaRepo domain.PersonaRepo,
+	brandRepo domain.BrandRepo,
+	productTypeRepo domain.ProductTypeRepo,
+	tastingRepo domain.TastingRepo,
 	adminToken string,
 ) *Handler {
 	tmpls, err := template.New("").Funcs(templateFuncs).ParseFS(torrons.Public, "public/templates/*.html")
@@ -151,6 +157,9 @@ func NewHandler(
 		pressStatsRepo:   pressStatsRepo,
 		wrappedStatsRepo: wrappedStatsRepo,
 		personaRepo:      personaRepo,
+		brandRepo:        brandRepo,
+		productTypeRepo:  productTypeRepo,
+		tastingRepo:      tastingRepo,
 		adminToken:       adminToken,
 	}
 }
@@ -215,7 +224,7 @@ func (h *Handler) vote(w http.ResponseWriter, r *http.Request) {
 
 	classId := chi.URLParam(r, "id")
 
-	p, err := h.pairingRepo.GetRandom(r.Context(), classId)
+	p, err := h.pairingRepo.GetRandomForUser(r.Context(), classId, "", GetUserIDFromContext(r.Context()))
 	if err != nil {
 		logger.Error("[Handler - Vote] Couldn't get random pairing. %v", err)
 		// A nonexistent class (or one with no pairings) surfaces as a
@@ -548,23 +557,30 @@ func (h *Handler) result(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	newP, err := h.pairingRepo.GetRandomExcluding(r.Context(), p.Class, pairingId)
+	h.renderNextDuel(w, r, p.Class, pairingId)
+}
+
+// renderNextDuel serves the next duel of a class as the pairing.html partial,
+// never repeating excludePairingId and skipping products the voter said they
+// haven't tried. Shared by the vote and "haven't tried it" paths.
+func (h *Handler) renderNextDuel(w http.ResponseWriter, r *http.Request, classId, excludePairingId string) {
+	newP, err := h.pairingRepo.GetRandomForUser(r.Context(), classId, excludePairingId, GetUserIDFromContext(r.Context()))
 	if err != nil {
-		logger.Error("[Handler - Result] Couldn't get random pairing. %v", err)
+		logger.Error("[Handler - NextDuel] Couldn't get random pairing. %v", err)
 		render.Render(w, r, domain.ErrInternal(err))
 		return
 	}
 
 	newt1, err := h.torroRepo.Get(r.Context(), newP.Torro1)
 	if err != nil {
-		logger.Error("[Handler - Result] Couldn't get torro. %v", err)
+		logger.Error("[Handler - NextDuel] Couldn't get torro. %v", err)
 		render.Render(w, r, domain.ErrInternal(err))
 		return
 	}
 
 	newt2, err := h.torroRepo.Get(r.Context(), newP.Torro2)
 	if err != nil {
-		logger.Error("[Handler - Result] Couldn't get torro. %v", err)
+		logger.Error("[Handler - NextDuel] Couldn't get torro. %v", err)
 		render.Render(w, r, domain.ErrInternal(err))
 		return
 	}
@@ -580,16 +596,40 @@ func (h *Handler) result(w http.ResponseWriter, r *http.Request) {
 		Torrons: []*domain.Torro{newt1, newt2},
 		HX:      isHX(r),
 	}); err != nil {
-		logger.Error("[Handler - Result] Couldn't execute template. %v", err)
-		w.WriteHeader(http.StatusInternalServerError)
-		if execErr := h.template.ExecuteTemplate(w, "error.html", Content{}); execErr != nil {
-			logger.Error("[Handler - Result] Failed to render error page. %v", execErr)
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		}
+		logger.Error("[Handler - NextDuel] Couldn't execute template. %v", err)
+		h.renderErrorPage(w)
 		return
 	}
 
 	buf.WriteTo(w)
+}
+
+// skip handles POST /pairings/{id}/skip?id={torroId}: the voter hasn't tried
+// that product. It is remembered (so the product leaves their duels) and the
+// next duel is served in place, like after a vote. No rating changes.
+func (h *Handler) skip(w http.ResponseWriter, r *http.Request) {
+	pairingId := chi.URLParam(r, "id")
+	torroId := r.URL.Query().Get("id")
+
+	p, err := h.pairingRepo.Get(r.Context(), pairingId)
+	if err != nil {
+		render.Render(w, r, domain.ErrFromRepo(err))
+		return
+	}
+	if torroId != p.Torro1 && torroId != p.Torro2 {
+		render.Render(w, r, domain.ErrBadRequest(fmt.Errorf("torró %q is not part of pairing %s", torroId, pairingId)))
+		return
+	}
+
+	if userId := GetUserIDFromContext(r.Context()); userId != "" {
+		if err := h.tastingRepo.Set(r.Context(), userId, torroId, false); err != nil {
+			// Not fatal: the voter still gets a new duel, the product may
+			// just come back later.
+			logger.Error("[Handler - Skip] Couldn't record tasting. %v", err)
+		}
+	}
+
+	h.renderNextDuel(w, r, p.Class, pairingId)
 }
 
 // renderErrorPage writes the branded 500 page. Shared by handlers whose

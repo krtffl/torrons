@@ -59,6 +59,9 @@ func New(c *config.Config, runMigrations bool) *Torrons {
 	pressStatsRepo := repository.NewPressStatsRepo(db)
 	wrappedStatsRepo := repository.NewWrappedStatsRepo(db)
 	personaRepo := repository.NewPersonaRepo(db)
+	brandRepo := repository.NewBrandRepo(db)
+	productTypeRepo := repository.NewProductTypeRepo(db)
+	tastingRepo := repository.NewTastingRepo(db)
 
 	if err := CheckPairingsCreated(db, paringRepo, torroRepo, classRepo); err != nil {
 		logger.Fatal("[API - New] - "+
@@ -81,6 +84,9 @@ func New(c *config.Config, runMigrations bool) *Torrons {
 		pressStatsRepo,
 		wrappedStatsRepo,
 		personaRepo,
+		brandRepo,
+		productTypeRepo,
+		tastingRepo,
 		c.AdminToken,
 	)
 

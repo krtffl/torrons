@@ -153,6 +153,15 @@
             <svg class="icon-info" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><line x1="8" y1="7.2" x2="8" y2="11.3"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor" stroke="none"/></svg>
             més info
         </a>
+        <button type="button" class="torron-skip"
+                hx-post="/pairings/{{ .Pairing }}/skip?id={{ .Id }}"
+                hx-target=".torron-comparison"
+                hx-swap="outerHTML"
+                aria-label="No he provat {{ .Name }} de {{ .BrandName }}: canvia de duel"
+                onclick="event.stopPropagation();"
+                onkeydown="event.stopPropagation();">
+            No l'he provat
+        </button>
     </div>
 </div>
 {{ end }}

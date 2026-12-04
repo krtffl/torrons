@@ -2179,6 +2179,28 @@ button.arena-card-action:focus-visible {
     margin-top: var(--spacing-sm);
 }
 
+/* "No l'he provat": a quiet secondary action. Voting stays the card itself;
+   this only swaps the duel and remembers the answer. */
+.torron-skip {
+    display: inline-block;
+    margin: var(--spacing-sm) 0 0 var(--spacing-md);
+    padding: 0;
+    min-height: 24px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-light-dark);
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.torron-skip:hover,
+.torron-skip:focus-visible {
+    color: var(--color-competition);
+}
+
 /* Desktop-only context rail (streak + progress ring, ≥1280px) — see the
    @media (min-width: 1280px) block near the end of this file. Hidden here
    so it doesn't render as an unstyled block below that breakpoint. */

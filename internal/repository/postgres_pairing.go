@@ -216,6 +216,54 @@ func (r *postgresPairingRepo) GetRandomExcluding(ctx context.Context, classId, e
 	return pairing, nil
 }
 
+// untriedFilterSQL drops pairings with a product that user $3 marked as
+// untried.
+const untriedFilterSQL = `
+          AND NOT EXISTS (
+              SELECT 1 FROM "Tastings" t
+              WHERE t."UserId" = $3 AND NOT t."Tried"
+                AND t."Torro" IN (p."Torro1", p."Torro2"))`
+
+func (r *postgresPairingRepo) GetRandomForUser(ctx context.Context, classId, excludeId, userId string) (*domain.Pairing, error) {
+	if userId == "" {
+		if excludeId == "" {
+			return r.GetRandom(ctx, classId)
+		}
+		return r.GetRandomExcluding(ctx, classId, excludeId)
+	}
+
+	where := `
+        FROM "Pairings" p
+        WHERE p."Class" = $1 AND p."Id" <> $2` + untriedFilterSQL
+
+	var count int
+	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*)`+where, classId, excludeId, userId).Scan(&count); err != nil {
+		return nil, handleErrors(err)
+	}
+	if count == 0 {
+		if excludeId == "" {
+			return r.GetRandom(ctx, classId)
+		}
+		return r.GetRandomExcluding(ctx, classId, excludeId)
+	}
+
+	offsetBig, err := rand.Int(rand.Reader, big.NewInt(int64(count)))
+	if err != nil {
+		return nil, handleErrors(err)
+	}
+
+	pairing := &domain.Pairing{}
+	if err := r.db.QueryRowContext(ctx,
+		`SELECT p."Id", p."Torro1", p."Torro2", p."Class"`+where+`
+        ORDER BY p."Id"
+        LIMIT 1 OFFSET $4`,
+		classId, excludeId, userId, offsetBig.Int64(),
+	).Scan(&pairing.Id, &pairing.Torro1, &pairing.Torro2, &pairing.Class); err != nil {
+		return nil, handleErrors(err)
+	}
+	return pairing, nil
+}
+
 // GetDeterministic returns the same pairing for a given (classId, seed) pair
 // every time, mirroring GetRandom's offset-based query but using a caller
 // supplied seed instead of crypto/rand. An explicit ORDER BY is required

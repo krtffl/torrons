@@ -264,6 +264,7 @@ func (srv *Server) Run() error {
 		r.Get("/classes/{id}/vote", srv.handler.vote)
 
 		r.With(voteRateLimiter).Post("/pairings/{id}/vote", srv.handler.result)
+		r.With(voteRateLimiter).Post("/pairings/{id}/skip", srv.handler.skip)
 
 		// Product detail page
 		r.Get("/torro/{id}", srv.handler.torroDetail)
