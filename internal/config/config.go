@@ -77,6 +77,10 @@ type Config struct {
 	// that excludes your clients to effectively trust no forwarding headers.
 	TrustedProxies []string `mapstructure:"trusted_proxies" yaml:"trusted_proxies"`
 
+	// MetricsPort is the private listener for Prometheus /metrics. It is a
+	// separate port so the public router never exposes it; 0 disables it.
+	MetricsPort uint `mapstructure:"metrics_port" yaml:"metrics_port"`
+
 	// Database contains the configuration to connect to the
 	// database instance
 	Database Database `mapstructure:"database" yaml:"database"`
@@ -157,6 +161,13 @@ func overrideWithEnvVars(config *Config) {
 	}
 	if token := secretEnv("ADMIN_TOKEN"); token != "" {
 		config.AdminToken = token
+	}
+	if mp := os.Getenv("METRICS_PORT"); mp != "" {
+		if v, err := strconv.ParseUint(mp, 10, 16); err == nil {
+			config.MetricsPort = uint(v)
+		} else {
+			log.Printf("[Config - Load] - Ignoring invalid METRICS_PORT %q: %v", mp, err)
+		}
 	}
 	if key := secretEnv("INDEXNOW_KEY"); key != "" {
 		config.IndexNowKey = key

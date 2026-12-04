@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	stdhttp "net/http"
 	"time"
 
 	"github.com/golang-migrate/migrate/v4"
@@ -20,6 +21,7 @@ import (
 	"github.com/krtffl/torro/internal/domain"
 	"github.com/krtffl/torro/internal/http"
 	"github.com/krtffl/torro/internal/logger"
+	"github.com/krtffl/torro/internal/metrics"
 	"github.com/krtffl/torro/internal/repository"
 )
 
@@ -45,6 +47,8 @@ func New(c *config.Config, runMigrations bool) *Torrons {
 	// - Reduces GC pressure by reusing buffers
 	// - Typical size for applications with moderate concurrent requests
 	bpool := bpool.NewBufferPool(64)
+
+	metrics.RegisterDB(db)
 
 	paringRepo := repository.NewPairingRepo(db)
 	torroRepo := repository.NewTorroRepo(db)
@@ -108,6 +112,9 @@ func New(c *config.Config, runMigrations bool) *Torrons {
 
 func (t *Torrons) Run() {
 	go func() { t.eCh <- t.srv.Run() }()
+	if t.cfg.MetricsPort > 0 {
+		go t.serveMetrics()
+	}
 	func() {
 		for err := range t.eCh {
 			if err != nil {
@@ -115,6 +122,22 @@ func (t *Torrons) Run() {
 			}
 		}
 	}()
+}
+
+// serveMetrics runs the private Prometheus listener. A failure here is
+// logged, not fatal: losing metrics must never take the site down.
+func (t *Torrons) serveMetrics() {
+	mux := stdhttp.NewServeMux()
+	mux.Handle("/metrics", metrics.Handler())
+	srv := &stdhttp.Server{
+		Addr:              fmt.Sprintf(":%d", t.cfg.MetricsPort),
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+	logger.Info("[API - Metrics] Serving /metrics on port %d", t.cfg.MetricsPort)
+	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, stdhttp.ErrServerClosed) {
+		logger.Error("[API - Metrics] Metrics listener stopped. %v", err)
+	}
 }
 
 func (t *Torrons) Shutdown() {

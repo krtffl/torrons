@@ -2,6 +2,7 @@
 # Global server configuration
 ##############################################################
 port: "3000"
+metrics_port: 9464 # private Prometheus /metrics listener; 0 disables. Env: METRICS_PORT
 
 ##############################################################
 # Database

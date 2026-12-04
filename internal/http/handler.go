@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	torrons "github.com/krtffl/torro"
 	"github.com/krtffl/torro/internal/domain"
 	"github.com/krtffl/torro/internal/logger"
+	"github.com/krtffl/torro/internal/metrics"
 )
 
 // templateFuncs is the shared FuncMap attached to every template parse
@@ -545,6 +547,7 @@ func (h *Handler) result(w http.ResponseWriter, r *http.Request) {
 		render.Render(w, r, domain.ErrInternal(err))
 		return
 	}
+	metrics.Votes.WithLabelValues(strconv.FormatBool(strings.HasPrefix(p.Class, "arena-"))).Inc()
 
 	// Advent duels are once-per-day: instead of serving a fresh random
 	// pairing like the normal voting flow, show the "come back tomorrow"
@@ -632,6 +635,7 @@ func (h *Handler) skip(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if userId := GetUserIDFromContext(r.Context()); userId != "" {
+		metrics.Skips.Inc()
 		if err := h.tastingRepo.Set(r.Context(), userId, torroId, false); err != nil {
 			// Not fatal: the voter still gets a new duel, the product may
 			// just come back later.

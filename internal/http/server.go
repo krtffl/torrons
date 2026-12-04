@@ -60,9 +60,11 @@ func (srv *Server) Run() error {
 	// the resolved RemoteAddr.
 	realIP := newTrustedProxyResolver(srv.trustedProxies)
 
-	r.Use(middleware.Logger)
-	r.Use(middleware.Recoverer)
+	// Request id first so the access log and any panic log carry it; observe
+	// wraps recoverer so a recovered panic is still logged and counted as 500.
 	r.Use(middleware.RequestID)
+	r.Use(observe)
+	r.Use(recoverer)
 	r.Use(realIP.middleware)
 	r.Use(middleware.URLFormat)
 	// 301 "/sobre/" -> "/sobre" instead of 404: trailing-slash typos and
@@ -228,6 +230,7 @@ func (srv *Server) Run() error {
 		r.Use(defaultHTMLContentType)
 
 		r.Get("/healthcheck", srv.handler.handleHealthcheck)
+		r.Get("/version", handleVersion)
 		// Registered WITHOUT the file extension. The global middleware.URLFormat
 		// strips a trailing ".ext" from the routing path before chi matches, so a
 		// route registered as "/robots.txt" never matches GET /robots.txt (it 404s

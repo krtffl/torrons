@@ -52,6 +52,11 @@ type Logger interface {
 	Panicf(format string, args ...interface{})
 
 	DebugWithFields(fields map[string]interface{})
+
+	// Log writes one structured entry at level with the given fields, so
+	// Loki can filter on them (route, status, request_id) instead of
+	// parsing free text.
+	Log(level Level, msg string, fields map[string]interface{})
 }
 
 // Configuration contains all parameters for the logger.
@@ -128,6 +133,15 @@ func Fatal(format string, args ...interface{}) {
 func Panic(format string, args ...interface{}) {
 	log.Panicf(format, args...)
 }
+
+// InfoFields logs msg at info level with structured fields.
+func InfoFields(msg string, fields map[string]interface{}) { log.Log(InfoLevel, msg, fields) }
+
+// WarnFields logs msg at warn level with structured fields.
+func WarnFields(msg string, fields map[string]interface{}) { log.Log(WarnLevel, msg, fields) }
+
+// ErrorFields logs msg at error level with structured fields.
+func ErrorFields(msg string, fields map[string]interface{}) { log.Log(ErrorLevel, msg, fields) }
 
 // DebugWithFields adds a struct of fields to the log entry.
 func DebugWithFields(fields map[string]interface{}) Logger {

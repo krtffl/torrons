@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/render"
 
 	"github.com/krtffl/torro/internal/logger"
+	"github.com/krtffl/torro/version"
 )
 
 // Healthcheck
@@ -37,4 +38,15 @@ func (h *Handler) handleHealthcheck(w http.ResponseWriter, r *http.Request) {
 	}
 
 	render.Render(w, r, &HealtcheckResponse{42})
+}
+
+// handleVersion reports which build is live, so "is this change deployed?"
+// is one request instead of guesswork. Not secret: it is the public release.
+func handleVersion(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	render.JSON(w, r, map[string]string{
+		"version":  version.Version,
+		"revision": version.Revision,
+		"built":    version.Built,
+	})
 }

@@ -104,7 +104,7 @@ boot_server() {
 	port="$(sed -E 's|.*:([0-9]+)/.*|\1|' <<<"$DB_URL")"
 	env -C "$ROOT" \
 		DB_HOST="$host" DB_PORT="$port" DB_USER=myUser DB_PASSWORD=myPassword \
-		DB_NAME=databaseName DB_SSL_MODE=disable PORT="$APP_PORT" \
+		DB_NAME=databaseName DB_SSL_MODE=disable PORT="$APP_PORT" METRICS_PORT="${METRICS_PORT:-9464}" \
 		LOGGER_LEVEL=error LOGGER_PATH= ADMIN_TOKEN="$ADMIN_TOKEN" \
 		"$SERVER_BIN" >"$SERVER_LOG" 2>&1 &
 	SERVER_PID=$!
