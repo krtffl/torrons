@@ -67,6 +67,11 @@ func (srv *Server) Run() error {
 	r.Use(recoverer)
 	r.Use(realIP.middleware)
 	r.Use(middleware.URLFormat)
+	// HEAD falls through to the GET handler when no HEAD route exists, so
+	// uptime checkers and crawlers that probe with HEAD get 200 instead of
+	// 405 (net/http drops the body). After URLFormat so it matches the same
+	// dotless routing path the GET routes are registered under.
+	r.Use(middleware.GetHead)
 	// 301 "/sobre/" -> "/sobre" instead of 404: trailing-slash typos and
 	// externally-mangled links keep their link equity. Registered after
 	// URLFormat so "/sobre.html/" also resolves. Must NOT cover /public/*:
@@ -318,6 +323,11 @@ func (srv *Server) Run() error {
 		r.Get("/friends", srv.handler.friendsIndex)
 		r.Post("/friends/create", srv.handler.friendsCreate)
 		r.Get("/friends/join/{inviteCode}", srv.handler.friendsJoin)
+		// Joining happens on GET, so HEAD must not fall through to it via
+		// GetHead: link-preview bots and uptime checkers would join circles.
+		r.Head("/friends/join/{inviteCode}", func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusOK)
+		})
 		r.Get("/friends/{circleId}", srv.handler.friendsLeaderboard)
 
 		// Embeddable leaderboard widget, designed to be loaded cross-origin
