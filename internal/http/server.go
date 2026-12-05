@@ -323,6 +323,11 @@ func (srv *Server) Run() error {
 		r.Get("/friends", srv.handler.friendsIndex)
 		r.Post("/friends/create", srv.handler.friendsCreate)
 		r.Get("/friends/join/{inviteCode}", srv.handler.friendsJoin)
+		// Joining happens on GET, so HEAD must not fall through to it via
+		// GetHead: link-preview bots and uptime checkers would join circles.
+		r.Head("/friends/join/{inviteCode}", func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusOK)
+		})
 		r.Get("/friends/{circleId}", srv.handler.friendsLeaderboard)
 
 		// Embeddable leaderboard widget, designed to be loaded cross-origin
