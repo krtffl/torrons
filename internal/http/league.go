@@ -120,6 +120,8 @@ type leagueSnapshot struct {
 	Brands   []*domain.Brand
 	Types    []*domain.ProductType
 	At       time.Time
+	// Duels is the number of results the fit used.
+	Duels int
 }
 
 const leagueCacheTTL = 60 * time.Second
@@ -181,7 +183,11 @@ func (h *Handler) loadLeagueUntil(ctx context.Context, until *time.Time) (*leagu
 	if err != nil {
 		return nil, err
 	}
-	return &leagueSnapshot{Products: products, Brands: brands, Types: types, At: time.Now()}, nil
+	duels := 0
+	for _, o := range outcomes {
+		duels += o.N
+	}
+	return &leagueSnapshot{Products: products, Brands: brands, Types: types, At: time.Now(), Duels: duels}, nil
 }
 
 func (s *leagueSnapshot) brand(id string) *domain.Brand {

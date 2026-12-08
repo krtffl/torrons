@@ -290,6 +290,13 @@ func (srv *Server) Run() error {
 		r.Get("/supermercats", srv.handler.supermarketLeague)
 		r.Get("/tipus/{id}", srv.handler.typePage)
 
+		// Seasonal editions ("Rànquing torrons Nadal 2026"), live until the
+		// night of Reis, then frozen.
+		for _, ed := range editions {
+			r.Get(ed.PathCa, srv.handler.editionHandler(ed, "ca"))
+			r.Get(ed.PathEs, srv.handler.editionHandler(ed, "es"))
+		}
+
 		// User statistics page
 		r.Get("/stats", srv.handler.stats)
 

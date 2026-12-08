@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/krtffl/torro/internal/logger"
 )
@@ -152,11 +153,12 @@ func (h *Handler) sitemapXML(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
 	b.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` + "\n")
 
-	staticPages := []struct {
+	type sitemapPage struct {
 		path     string
 		priority string
 		lastmod  string
-	}{
+	}
+	staticPages := []sitemapPage{
 		{"/", "1.0", ""},
 		{"/ranquing-de-torrons", "0.9", votesLastMod},
 		{"/es/ranking-de-turrones", "0.8", votesLastMod},
@@ -173,6 +175,15 @@ func (h *Handler) sitemapXML(w http.ResponseWriter, r *http.Request) {
 		{"/es/turron-de-agramunt", "0.6", ""},
 		{"/torro-agramunt-vs-xixona", "0.6", ""},
 		{"/tipus-de-torrons", "0.6", ""},
+	}
+	for _, ed := range editions {
+		lastmod := votesLastMod
+		if time.Now().After(ed.Cutoff) {
+			lastmod = ed.Cutoff.UTC().Format("2006-01-02")
+		}
+		staticPages = append(staticPages,
+			sitemapPage{ed.PathCa, "0.9", lastmod},
+			sitemapPage{ed.PathEs, "0.9", lastmod})
 	}
 	for _, p := range staticPages {
 		if p.lastmod != "" {

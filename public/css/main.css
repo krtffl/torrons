@@ -8236,3 +8236,50 @@ img[src$="/generic.svg"] {
     color: var(--color-text-light-dark);
     white-space: nowrap;
 }
+
+/* Seasonal edition ("Rànquing torrons Nadal 2026"): league tables plus a
+   podium per type. Reuses the league table; only the section rhythm and
+   the podium list are new. */
+.edition-h2 {
+    margin: var(--spacing-xl) 0 var(--spacing-sm);
+}
+
+.edition-lang {
+    margin-top: var(--spacing-sm);
+    font-size: 14px;
+}
+
+.edition-more {
+    margin: var(--spacing-sm) 0 0;
+    font-size: 14px;
+}
+
+.edition-podium {
+    margin: 0;
+    padding-left: 1.5em;
+}
+
+.edition-podium li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-surface);
+}
+
+.edition-podium .league-sub {
+    display: inline;
+}
+
+.edition-podium-score {
+    float: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.edition-podium a {
+    color: var(--color-text);
+    text-decoration-color: var(--color-border-dashed);
+    text-underline-offset: 3px;
+}
+
+.edition-lang a,
+.edition-more a {
+    color: var(--color-primary-dark);
+}
