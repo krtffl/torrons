@@ -1,6 +1,11 @@
 package domain
 
-import "context"
+import (
+	"context"
+	"time"
+
+	"github.com/krtffl/torro/internal/rating"
+)
 
 // ProductStanding is one active product with everything the brand league,
 // brand pages and type rankings need: its rating, how many duels it has
@@ -14,8 +19,14 @@ type ProductStanding struct {
 	BrandKind BrandKind
 	Retailer  *string // own-brand's retailer
 	Type      string
-	Rating    float64
-	Duels     int
+	// Rating is the published strength: the Bradley-Terry fit once the
+	// league is loaded, ELO straight from the database before that.
+	Rating float64
+	// RatingLow and RatingHigh bound the 95% interval around Rating.
+	RatingLow  float64
+	RatingHigh float64
+	RatingSE   float64
+	Duels      int
 
 	PriceCents       *int
 	PriceWeightGrams *int
@@ -42,7 +53,13 @@ func (p *ProductStanding) Price() float64 {
 	return float64(*p.PriceCents) / 100
 }
 
+// Margin is the half-width of the 95% interval, for "± N" labels.
+func (p *ProductStanding) Margin() float64 { return (p.RatingHigh - p.RatingLow) / 2 }
+
 type LeagueRepo interface {
 	// ProductStandings returns every active product, best rated first.
 	ProductStandings(ctx context.Context) ([]*ProductStanding, error)
+	// Outcomes aggregates results before until (nil = all) into
+	// winner/loser counts for the Bradley-Terry fit.
+	Outcomes(ctx context.Context, until *time.Time) ([]rating.Outcome, error)
 }

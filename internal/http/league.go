@@ -2,11 +2,13 @@ package http
 
 import (
 	"context"
+	"math"
 	"sort"
 	"sync"
 	"time"
 
 	"github.com/krtffl/torro/internal/domain"
+	"github.com/krtffl/torro/internal/rating"
 )
 
 // lowDataDuels is the duel count under which a standing is shown with a
@@ -15,10 +17,12 @@ const lowDataDuels = 20
 
 // BrandRow is one brand in the league table.
 type BrandRow struct {
-	Rank     int
-	Brand    *domain.Brand
-	Score    float64 // mean rating of the brand's comparable products
-	Compared int     // products in like-for-like types (the score's basis)
+	Rank  int
+	Brand *domain.Brand
+	Score float64 // mean rating of the brand's comparable products
+	// Margin is the half-width of the score's 95% interval.
+	Margin   float64
+	Compared int // products in like-for-like types (the score's basis)
 	Duels    int
 	Best     *domain.ProductStanding
 	// CheapestEurPerKg is the lowest known €/kg among comparable products.
@@ -55,6 +59,7 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 	}
 
 	sums := map[string]float64{}
+	vars := map[string]float64{}
 	for _, p := range products {
 		row, ok := byId[p.Brand]
 		// Like-for-like only: a type counts toward a brand's score only if
@@ -65,6 +70,7 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		row.Compared++
 		row.Duels += p.Duels
 		sums[p.Brand] += p.Rating
+		vars[p.Brand] += p.RatingSE * p.RatingSE
 		if row.Best == nil || p.Rating > row.Best.Rating {
 			row.Best = p
 		}
@@ -79,6 +85,8 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 			continue
 		}
 		r.Score = sums[r.Brand.Id] / float64(r.Compared)
+		// Standard error of a mean of independent estimates.
+		r.Margin = 1.96 * math.Sqrt(vars[r.Brand.Id]) / float64(r.Compared)
 		out = append(out, *r)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
@@ -150,10 +158,21 @@ func (h *Handler) leagueData(ctx context.Context) (*leagueSnapshot, error) {
 }
 
 func (h *Handler) loadLeague(ctx context.Context) (*leagueSnapshot, error) {
+	return h.loadLeagueUntil(ctx, nil)
+}
+
+// loadLeagueUntil loads the league fitted on results before until (nil =
+// all results, the live league).
+func (h *Handler) loadLeagueUntil(ctx context.Context, until *time.Time) (*leagueSnapshot, error) {
 	products, err := h.leagueRepo.ProductStandings(ctx)
 	if err != nil {
 		return nil, err
 	}
+	outcomes, err := h.leagueRepo.Outcomes(ctx, until)
+	if err != nil {
+		return nil, err
+	}
+	applyFit(products, outcomes)
 	brands, err := h.brandRepo.List(ctx)
 	if err != nil {
 		return nil, err
@@ -181,4 +200,40 @@ func (s *leagueSnapshot) productType(id string) *domain.ProductType {
 		}
 	}
 	return nil
+}
+
+// applyFit replaces each product's ELO with its Bradley-Terry estimate and
+// re-sorts best first. ELO depends on vote order and drifts with streaks;
+// the fit uses every result at once and comes with an interval.
+func applyFit(products []*domain.ProductStanding, outcomes []rating.Outcome) {
+	ids := make([]string, len(products))
+	for i, p := range products {
+		ids[i] = p.Id
+	}
+	est := rating.Fit(ids, outcomes)
+	for _, p := range products {
+		e := est[p.Id]
+		p.Rating, p.RatingLow, p.RatingHigh, p.RatingSE = e.Rating, e.Low, e.High, e.SE
+		p.Duels = e.Games
+	}
+	sort.SliceStable(products, func(i, j int) bool {
+		if products[i].Rating != products[j].Rating {
+			return products[i].Rating > products[j].Rating
+		}
+		return products[i].Name < products[j].Name
+	})
+}
+
+// brandsTooClose reports whether two brand scores are within the combined
+// 95% margin, i.e. the league can't honestly separate them yet.
+func brandsTooClose(a, b BrandRow) bool {
+	return math.Abs(a.Score-b.Score) < math.Hypot(a.Margin, b.Margin)
+}
+
+// tooClose reports whether a and b are within each other's noise.
+func tooClose(a, b *domain.ProductStanding) bool {
+	return rating.TooCloseToCall(
+		rating.Estimate{Rating: a.Rating, SE: a.RatingSE},
+		rating.Estimate{Rating: b.Rating, SE: b.RatingSE},
+	)
 }

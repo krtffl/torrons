@@ -3,8 +3,10 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"time"
 
 	"github.com/krtffl/torro/internal/domain"
+	"github.com/krtffl/torro/internal/rating"
 )
 
 type postgresLeagueRepo struct {
@@ -15,30 +17,21 @@ func NewLeagueRepo(db *sql.DB) domain.LeagueRepo {
 	return &postgresLeagueRepo{db: db}
 }
 
-// ProductStandings scans Results once (via idx_results_pairing) to count each
-// product's duels, so callers should cache it; see Handler.leagueData.
+// ProductStandings returns the catalogue with ELO ratings and latest prices.
+// Duels is left at 0: the published standings fill Rating and Duels from
+// the Bradley-Terry fit over Outcomes; see Handler.leagueData.
 func (r *postgresLeagueRepo) ProductStandings(ctx context.Context) ([]*domain.ProductStanding, error) {
 	rows, err := r.db.QueryContext(ctx, `
-        WITH duels AS (
-            SELECT x.torro, COUNT(*) AS n
-            FROM (
-                SELECT p."Torro1" AS torro FROM "Results" r JOIN "Pairings" p ON p."Id" = r."Pairing"
-                UNION ALL
-                SELECT p."Torro2" AS torro FROM "Results" r JOIN "Pairings" p ON p."Id" = r."Pairing"
-            ) x
-            GROUP BY x.torro
-        ),
-        latest_price AS (
+        WITH latest_price AS (
             SELECT DISTINCT ON ("Torro") "Torro", "PriceCents", "WeightGrams", "Retailer"
             FROM "ProductPrices"
             ORDER BY "Torro", "ObservedAt" DESC
         )
         SELECT t."Id", t."Name", t."Image", t."Brand", b."Name", b."Kind", b."Retailer",
-               COALESCE(t."Type", ''), t."Rating", COALESCE(d.n, 0),
+               COALESCE(t."Type", ''), t."Rating",
                lp."PriceCents", lp."WeightGrams", lp."Retailer"
         FROM "Torrons" t
         JOIN "Brands" b ON b."Id" = t."Brand"
-        LEFT JOIN duels d ON d.torro = t."Id"
         LEFT JOIN latest_price lp ON lp."Torro" = t."Id"
         WHERE t."Discontinued" = false
         ORDER BY t."Rating" DESC, t."Name" ASC`)
@@ -52,12 +45,41 @@ func (r *postgresLeagueRepo) ProductStandings(ctx context.Context) ([]*domain.Pr
 		p := &domain.ProductStanding{}
 		if err := rows.Scan(
 			&p.Id, &p.Name, &p.Image, &p.Brand, &p.BrandName, &p.BrandKind, &p.Retailer,
-			&p.Type, &p.Rating, &p.Duels,
+			&p.Type, &p.Rating,
 			&p.PriceCents, &p.PriceWeightGrams, &p.PriceRetailer,
 		); err != nil {
 			return nil, handleErrors(err)
 		}
 		out = append(out, p)
+	}
+	return out, handleErrors(rows.Err())
+}
+
+// Outcomes aggregates every result into (winner, loser, count) rows, one scan
+// of Results (via idx_results_pairing). With until set, only results before
+// it count, which is how a seasonal edition is frozen.
+func (r *postgresLeagueRepo) Outcomes(ctx context.Context, until *time.Time) ([]rating.Outcome, error) {
+	rows, err := r.db.QueryContext(ctx, `
+        SELECT r."Winner",
+               CASE WHEN r."Winner" = p."Torro1" THEN p."Torro2" ELSE p."Torro1" END,
+               COUNT(*)
+        FROM "Results" r
+        JOIN "Pairings" p ON p."Id" = r."Pairing"
+        WHERE r."Winner" IN (p."Torro1", p."Torro2")
+          AND ($1::timestamp IS NULL OR r."Timestamp" < $1::timestamp)
+        GROUP BY 1, 2`, until)
+	if err != nil {
+		return nil, handleErrors(err)
+	}
+	defer rows.Close()
+
+	var out []rating.Outcome
+	for rows.Next() {
+		var o rating.Outcome
+		if err := rows.Scan(&o.Winner, &o.Loser, &o.N); err != nil {
+			return nil, handleErrors(err)
+		}
+		out = append(out, o)
 	}
 	return out, handleErrors(rows.Err())
 }
