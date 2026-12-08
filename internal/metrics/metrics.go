@@ -44,6 +44,21 @@ var (
 		Help: "Duel products marked as not tried.",
 	})
 
+	// UsersCreated counts anonymous users minted by UserMiddleware: an
+	// honest "new visitors" signal now that probes and bots are excluded.
+	UsersCreated = prometheus.NewCounter(prometheus.CounterOpts{
+		Name: "torro_users_created_total",
+		Help: "New anonymous users created for cookie-less browser requests.",
+	})
+
+	// UsersSkipped counts cookie-less requests served without minting a
+	// user, by reason (bot = crawler/probe/script user agent; method =
+	// HEAD/OPTIONS/etc.).
+	UsersSkipped = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "torro_user_creation_skipped_total",
+		Help: "Cookie-less requests served anonymously instead of creating a user.",
+	}, []string{"reason"})
+
 	// Panics counts recovered handler panics.
 	Panics = prometheus.NewCounter(prometheus.CounterOpts{
 		Name: "torro_http_panics_total",
@@ -61,6 +76,7 @@ func init() {
 		collectors.NewGoCollector(),
 		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
 		HTTPRequests, HTTPDuration, Votes, Skips, Panics, buildInfo,
+		UsersCreated, UsersSkipped,
 	)
 	buildInfo.WithLabelValues(version.Version, version.Revision).Set(1)
 	// Export both vote series at 0 from start-up. A CounterVec series only
@@ -68,6 +84,9 @@ func init() {
 	// "no data", and increase() over a restart missed the first vote.
 	for _, arena := range []string{"false", "true"} {
 		Votes.WithLabelValues(arena)
+	}
+	for _, reason := range []string{"bot", "method"} {
+		UsersSkipped.WithLabelValues(reason)
 	}
 }
 
