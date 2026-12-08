@@ -1,0 +1,39 @@
+{{/* Share bar for public ranking pages. Takes a ShareBar: the message,
+     the absolute URL and the page language. Plain links work without JS;
+     the native-share and copy buttons are progressive enhancements wired
+     once by the inline script below (htmx runs it on swap too). */}}
+{{ define "share-bar" }}{{ if .URL }}
+{{ $es := eq .Lang "es" }}
+<div class="share-bar" role="group" aria-label="{{ if $es }}Compartir{{ else }}Comparteix{{ end }}">
+    <span class="share-bar-label">{{ if $es }}¿Quién tiene razón? Pásalo:{{ else }}Qui té raó? Passa-ho:{{ end }}</span>
+    <button type="button" class="share-btn share-btn-native" data-share-native data-share-text="{{ .Text }}" data-share-url="{{ .URL }}" hidden>{{ if $es }}Compartir{{ else }}Comparteix{{ end }}</button>
+    <a class="share-btn share-btn-whatsapp" href="{{ .WhatsApp }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a class="share-btn share-btn-telegram" href="{{ .Telegram }}" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <a class="share-btn share-btn-twitter" href="{{ .X }}" target="_blank" rel="noopener noreferrer">X</a>
+    <button type="button" class="share-btn share-btn-copy" data-share-copy="{{ .URL }}" data-share-done="{{ if $es }}¡Copiado!{{ else }}Copiat!{{ end }}">{{ if $es }}Copiar enlace{{ else }}Copia l'enllaç{{ end }}</button>
+</div>
+<script>
+(function () {
+    if (navigator.share) {
+        document.querySelectorAll('[data-share-native][hidden]').forEach(function (b) { b.hidden = false; });
+    }
+    if (window.__torroShareWired) return;
+    window.__torroShareWired = true;
+    document.addEventListener('click', function (e) {
+        var n = e.target.closest('[data-share-native]');
+        if (n) {
+            navigator.share({ text: n.dataset.shareText, url: n.dataset.shareUrl }).catch(function () {});
+            return;
+        }
+        var c = e.target.closest('[data-share-copy]');
+        if (c && navigator.clipboard) {
+            navigator.clipboard.writeText(c.dataset.shareCopy).then(function () {
+                var old = c.textContent;
+                c.textContent = c.dataset.shareDone;
+                setTimeout(function () { c.textContent = old; }, 2000);
+            });
+        }
+    });
+})();
+</script>
+{{ end }}{{ end }}

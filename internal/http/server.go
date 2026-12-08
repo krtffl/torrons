@@ -308,6 +308,7 @@ func (srv *Server) Run() error {
 
 		r.Get("/classes", srv.handler.classes)
 		r.Get("/classes/{id}/vote", srv.handler.vote)
+		r.Get("/vota", srv.handler.quickVote)
 
 		r.With(voteRateLimiter).Post("/pairings/{id}/vote", srv.handler.result)
 		r.With(voteRateLimiter).Post("/pairings/{id}/skip", srv.handler.skip)

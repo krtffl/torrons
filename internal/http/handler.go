@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html/template"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -30,6 +31,12 @@ var templateFuncs = template.FuncMap{
 	"lower":          strings.ToLower,
 	"thousands":      thousands,
 	"hasPrefix":      strings.HasPrefix,
+}
+
+// queryComponent escapes s for a query-string value with spaces as %20:
+// share intents (WhatsApp, Telegram) don't all read "+" as a space.
+func queryComponent(s string) string {
+	return strings.ReplaceAll(url.QueryEscape(s), "+", "%20")
 }
 
 // thousands formats n with a dot every three digits ("27.984"), the

@@ -192,3 +192,42 @@ func TestIndexNowPagesIncludeLeagueAndLiveEditions(t *testing.T) {
 		t.Errorf("edition URLs should be pinged only while live (live=%v)", live)
 	}
 }
+
+func TestPickQuickVoteArena(t *testing.T) {
+	if got := pickQuickVoteArena("dur", func(int) int { return 0 }); got != "arena-dur" {
+		t.Errorf("tipus=dur: got %s", got)
+	}
+	if got := pickQuickVoteArena("nope", func(int) int { return 0 }); got != "arena-tou" {
+		t.Errorf("unknown tipus falls back to weighted pick: got %s", got)
+	}
+	counts := map[string]int{}
+	total := 0
+	for _, a := range quickVoteArenas {
+		total += a.weight
+	}
+	for n := 0; n < total; n++ {
+		n := n
+		counts[pickQuickVoteArena("", func(int) int { return n })]++
+	}
+	for _, a := range quickVoteArenas {
+		if counts[a.class] != a.weight {
+			t.Errorf("%s: drawn %d of %d, want %d", a.class, counts[a.class], total, a.weight)
+		}
+	}
+}
+
+func TestQueryComponent(t *testing.T) {
+	if got := queryComponent("Quin és? a&b 👉"); got != "Quin%20%C3%A9s%3F%20a%26b%20%F0%9F%91%89" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestShareBarIntents(t *testing.T) {
+	s := ShareBar{Text: "Quin és? a&b", URL: "https://torro.cat/x"}
+	if got := string(s.WhatsApp()); got != "https://wa.me/?text=Quin%20%C3%A9s%3F%20a%26b%20https%3A%2F%2Ftorro.cat%2Fx" {
+		t.Errorf("whatsapp: %s", got)
+	}
+	if got := string(s.Telegram()); !strings.HasPrefix(got, "https://t.me/share/url?url=https%3A%2F%2Ftorro.cat%2Fx&text=") {
+		t.Errorf("telegram: %s", got)
+	}
+}
