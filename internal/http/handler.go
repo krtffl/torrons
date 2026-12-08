@@ -26,6 +26,22 @@ var templateFuncs = template.FuncMap{
 	"seasonYear":     seasonYear,
 	"lastSeasonYear": lastSeasonYear,
 	"eur":            eur,
+	"deref":          deref,
+	"lower":          strings.ToLower,
+	"thousands":      thousands,
+}
+
+// thousands formats n with a dot every three digits ("27.984"), the
+// Catalan and Spanish convention.
+func thousands(n int) string {
+	if n < 0 {
+		return "-" + thousands(-n)
+	}
+	s := fmt.Sprint(n)
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "." + s[i:]
+	}
+	return s
 }
 
 // eur formats an amount with two decimals and a Catalan decimal comma

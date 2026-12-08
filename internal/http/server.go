@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io/fs"
+	"mime"
 	"net/http"
 	"strings"
 	"time"
@@ -100,16 +101,43 @@ func (srv *Server) Run() error {
 		"text/plain",
 	))
 
-	// Rate limiting middleware (100 requests per minute per IP)
-	r.Use(httprate.Limit(
-		100,                                     // requests
+	// Per-IP rate limit on pages and API calls. Static assets under
+	// /public/ have a separate, higher limit: one page view pulls ~15 of them (CSS, JS, fonts,
+	// images), so counting them let a single visitor burn the budget in a
+	// few clicks, and carrier-grade NAT puts many mobile users behind one
+	// IP. Assets are embedded and cached. 300/min still
+	// stops scrapers and floods; votes have their own per-user limit below.
+	pageLimiter := httprate.Limit(
+		300,                                     // requests
 		1*time.Minute,                           // per duration
 		httprate.WithKeyFuncs(httprate.KeyByIP), // per IP address
 		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
 			logger.Warn("[HTTP Server] Rate limit exceeded for IP: %s", r.RemoteAddr)
 			http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
 		}),
-	))
+	)
+	// Assets get their own, much higher ceiling so one IP still can't pull
+	// the image set or force CSS re-compression in a tight loop.
+	assetLimiter := httprate.Limit(
+		3000,
+		1*time.Minute,
+		httprate.WithKeyFuncs(httprate.KeyByIP),
+		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
+			logger.Warn("[HTTP Server] Asset rate limit exceeded for IP: %s", r.RemoteAddr)
+			http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
+		}),
+	)
+	r.Use(func(next http.Handler) http.Handler {
+		pages := pageLimiter(next)
+		assets := assetLimiter(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if strings.HasPrefix(req.URL.Path, "/public/") {
+				assets.ServeHTTP(w, req)
+				return
+			}
+			pages.ServeHTTP(w, req)
+		})
+	})
 
 	// Per-user rate limiting for vote-casting routes, layered on top of the
 	// blanket per-IP limit above. Keyed by the anonymous user cookie (set
@@ -185,8 +213,8 @@ func (srv *Server) Run() error {
 				w.Header().Set("Content-Security-Policy",
 					"default-src 'self'; "+
 						"script-src 'self' 'unsafe-inline'; "+
-						"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "+
-						"font-src 'self' https://fonts.gstatic.com; "+
+						"style-src 'self' 'unsafe-inline'; "+
+						"font-src 'self'; "+
 						"img-src 'self' data:")
 			}
 
@@ -210,12 +238,16 @@ func (srv *Server) Run() error {
 	// on a deploy without a new filename -> short TTL so a deploy propagates
 	// quickly. (Fingerprinted filenames + immutable would allow a max TTL on
 	// everything; that's a follow-up.)
+	// The alpine runtime image has no /etc/mime.types, and Go's built-in
+	// table lacks woff2, so self-hosted fonts would go out untyped.
+	_ = mime.AddExtensionType(".woff2", "font/woff2")
 	publicAssets := http.StripPrefix("/public/", fileServer)
 	r.Handle("/public/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case strings.HasPrefix(r.URL.Path, "/public/images/"),
 			strings.HasPrefix(r.URL.Path, "/public/icons/"),
-			strings.HasPrefix(r.URL.Path, "/public/assets/"):
+			strings.HasPrefix(r.URL.Path, "/public/assets/"),
+			strings.HasSuffix(r.URL.Path, ".woff2"):
 			w.Header().Set("Cache-Control", "public, max-age=2592000") // 30 days
 		default:
 			w.Header().Set("Cache-Control", "public, max-age=3600") // 1 hour
@@ -289,6 +321,13 @@ func (srv *Server) Run() error {
 		r.Get("/marques/{id}", srv.handler.brandPage)
 		r.Get("/supermercats", srv.handler.supermarketLeague)
 		r.Get("/tipus/{id}", srv.handler.typePage)
+
+		// Seasonal editions ("Rànquing torrons Nadal 2026"), live until the
+		// night of Reis, then frozen.
+		for _, ed := range editions {
+			r.Get(ed.PathCa, srv.handler.editionHandler(ed, "ca"))
+			r.Get(ed.PathEs, srv.handler.editionHandler(ed, "es"))
+		}
 
 		// User statistics page
 		r.Get("/stats", srv.handler.stats)
