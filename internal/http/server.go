@@ -101,16 +101,31 @@ func (srv *Server) Run() error {
 		"text/plain",
 	))
 
-	// Rate limiting middleware (100 requests per minute per IP)
-	r.Use(httprate.Limit(
-		100,                                     // requests
+	// Per-IP rate limit on pages and API calls. Static assets under
+	// /public/ are exempt: one page view pulls ~15 of them (CSS, JS, fonts,
+	// images), so counting them let a single visitor burn the budget in a
+	// few clicks, and carrier-grade NAT puts many mobile users behind one
+	// IP. Assets are embedded, cached and cheap to serve. 300/min still
+	// stops scrapers and floods; votes have their own per-user limit below.
+	pageLimiter := httprate.Limit(
+		300,                                     // requests
 		1*time.Minute,                           // per duration
 		httprate.WithKeyFuncs(httprate.KeyByIP), // per IP address
 		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
 			logger.Warn("[HTTP Server] Rate limit exceeded for IP: %s", r.RemoteAddr)
 			http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
 		}),
-	))
+	)
+	r.Use(func(next http.Handler) http.Handler {
+		limited := pageLimiter(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			if strings.HasPrefix(req.URL.Path, "/public/") {
+				next.ServeHTTP(w, req)
+				return
+			}
+			limited.ServeHTTP(w, req)
+		})
+	})
 
 	// Per-user rate limiting for vote-casting routes, layered on top of the
 	// blanket per-IP limit above. Keyed by the anonymous user cookie (set

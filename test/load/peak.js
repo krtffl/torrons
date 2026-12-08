@@ -1,10 +1,18 @@
 // Read-path load test for the Christmas peak (press day, Reis).
 //
 // Read-only on purpose: it never casts a vote, so it is safe against prod.
-// Run from a machine OUTSIDE the VPS so Traefik, TLS and the network are in
-// the path:
 //
-//   k6 run -e BASE=https://torro.cat test/load/peak.js
+// The app rate-limits pages to 300/min per client IP, so one load generator
+// hitting https://torro.cat gets 429s past ~5 req/s. Two ways to run it:
+//
+// 1. Through the internet, at a per-IP-safe rate (checks TLS + Traefik):
+//      k6 run -e BASE=https://torro.cat -e RATE=4 test/load/peak.js
+// 2. At full rate from inside the swarm, straight at the app service. The
+//    app trusts X-Forwarded-For from private peers, so each request below
+//    carries a random client IP and the per-IP limit behaves as it would
+//    for many real visitors (one-off service on the traefik-public overlay;
+//    remove it afterwards):
+//      BASE=http://<stack>_torrons-api:3000 RATE=30   (docker service ls)
 //
 // Pass criteria mirror the plan's SLOs: p95 under 300 ms and under 0.5%
 // errors at the target rate. Default target is 30 page views per second
@@ -58,7 +66,14 @@ function pick() {
   return '/';
 }
 
+function randomIp() {
+  const o = () => 1 + Math.floor(Math.random() * 254);
+  return `${o()}.${o()}.${o()}.${o()}`;
+}
+
 export default function () {
-  const res = http.get(BASE + pick(), { headers: { 'Accept-Encoding': 'gzip' } });
+  const res = http.get(BASE + pick(), {
+    headers: { 'Accept-Encoding': 'gzip', 'X-Forwarded-For': randomIp() },
+  });
   check(res, { 'status 200': (r) => r.status === 200 });
 }
