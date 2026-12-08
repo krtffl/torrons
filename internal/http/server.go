@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io/fs"
+	"mime"
 	"net/http"
 	"strings"
 	"time"
@@ -185,8 +186,8 @@ func (srv *Server) Run() error {
 				w.Header().Set("Content-Security-Policy",
 					"default-src 'self'; "+
 						"script-src 'self' 'unsafe-inline'; "+
-						"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "+
-						"font-src 'self' https://fonts.gstatic.com; "+
+						"style-src 'self' 'unsafe-inline'; "+
+						"font-src 'self'; "+
 						"img-src 'self' data:")
 			}
 
@@ -210,12 +211,16 @@ func (srv *Server) Run() error {
 	// on a deploy without a new filename -> short TTL so a deploy propagates
 	// quickly. (Fingerprinted filenames + immutable would allow a max TTL on
 	// everything; that's a follow-up.)
+	// The alpine runtime image has no /etc/mime.types, and Go's built-in
+	// table lacks woff2, so self-hosted fonts would go out untyped.
+	_ = mime.AddExtensionType(".woff2", "font/woff2")
 	publicAssets := http.StripPrefix("/public/", fileServer)
 	r.Handle("/public/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case strings.HasPrefix(r.URL.Path, "/public/images/"),
 			strings.HasPrefix(r.URL.Path, "/public/icons/"),
-			strings.HasPrefix(r.URL.Path, "/public/assets/"):
+			strings.HasPrefix(r.URL.Path, "/public/assets/"),
+			strings.HasSuffix(r.URL.Path, ".woff2"):
 			w.Header().Set("Cache-Control", "public, max-age=2592000") // 30 days
 		default:
 			w.Header().Set("Cache-Control", "public, max-age=3600") // 1 hour
