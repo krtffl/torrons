@@ -52,8 +52,8 @@ var (
 	})
 
 	// UsersSkipped counts cookie-less requests served without minting a
-	// user, by reason (bot = crawler/probe/script user agent; method =
-	// HEAD/OPTIONS/etc.).
+	// user, by reason (probe = uptime probe or scripted client user agent,
+	// or none; method = HEAD/OPTIONS/etc.).
 	UsersSkipped = prometheus.NewCounterVec(prometheus.CounterOpts{
 		Name: "torro_user_creation_skipped_total",
 		Help: "Cookie-less requests served anonymously instead of creating a user.",
@@ -85,7 +85,7 @@ func init() {
 	for _, arena := range []string{"false", "true"} {
 		Votes.WithLabelValues(arena)
 	}
-	for _, reason := range []string{"bot", "method"} {
+	for _, reason := range []string{"probe", "method"} {
 		UsersSkipped.WithLabelValues(reason)
 	}
 }

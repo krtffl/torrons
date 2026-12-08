@@ -149,23 +149,29 @@ func isAssetPath(path string) bool {
 	return strings.HasPrefix(path, "/public/")
 }
 
-// botUserAgent matches crawlers, link-preview fetchers, uptime probes and
-// scripted HTTP clients. Deliberately not "headless": an operator testing
-// the vote flow from an automation browser should still get an identity.
-var botUserAgent = regexp.MustCompile(`(?i)bot|crawl|spider|slurp|archiver|` +
-	`facebookexternalhit|embedly|preview|whatsapp|telegram|discord|slack|` +
-	`monitor|uptime|probe|blackbox|prometheus|pingdom|statuscake|` +
-	`curl|wget|httpie|python|go-http-client|java/|okhttp|libwww|scrapy|axios|node-fetch`)
+// probeUserAgent matches uptime probes, monitoring and scripted HTTP
+// clients: they never keep cookies, so each request used to mint a user
+// (the blackbox probes alone were ~2,900 a day). Crawlers and link-preview
+// fetchers are deliberately NOT matched: they still get a throwaway user,
+// because pages such as /leaderboard answer 401 without one and a crawler
+// must keep seeing 200. Browser in-app webviews (Telegram, Facebook, …)
+// therefore can't be caught by accident either.
+var probeUserAgent = regexp.MustCompile(`(?i)^(curl|wget|httpie|python|go-http-client|java/|okhttp|libwww|` +
+	`axios|node-fetch|undici)|blackbox|prometheus|uptime|pingdom|statuscake|monitoring`)
 
 // skipUserCreation returns why a cookie-less request should stay anonymous,
-// or "" when it should get a new user.
+// or "" when it should get a new user. POSTs always get a user: a person's
+// first vote must count, and bots rarely POST.
 func skipUserCreation(r *http.Request) string {
-	if r.Method != http.MethodGet && r.Method != http.MethodPost {
+	if r.Method == http.MethodPost {
+		return ""
+	}
+	if r.Method != http.MethodGet {
 		return "method"
 	}
 	ua := r.UserAgent()
-	if ua == "" || botUserAgent.MatchString(ua) {
-		return "bot"
+	if ua == "" || probeUserAgent.MatchString(ua) {
+		return "probe"
 	}
 	return ""
 }
@@ -225,12 +231,10 @@ func (h *Handler) UserMiddleware(next http.Handler) http.Handler {
 			}
 		}
 
-		// Only mint a user for a request that could plausibly be a person
-		// browsing. Health checks, uptime probes, crawlers and HEAD requests
-		// never send the cookie back, so each one used to create a fresh
-		// Users row (~3,000 a day on torro.cat, almost all from probes).
-		// They continue anonymously: handlers already treat an empty user
-		// id as "no identity".
+		// Don't mint users for uptime probes, scripted clients or HEAD:
+		// they never send the cookie back, so each request used to create
+		// a fresh Users row (~3,000 a day on torro.cat). They continue
+		// anonymously; probes only hit pages that don't need a user.
 		if userId == "" {
 			if reason := skipUserCreation(r); reason != "" {
 				metrics.UsersSkipped.WithLabelValues(reason).Inc()
