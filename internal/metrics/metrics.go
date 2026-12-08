@@ -63,6 +63,12 @@ func init() {
 		HTTPRequests, HTTPDuration, Votes, Skips, Panics, buildInfo,
 	)
 	buildInfo.WithLabelValues(version.Version, version.Revision).Set(1)
+	// Export both vote series at 0 from start-up. A CounterVec series only
+	// appears on its first Inc, so after every deploy "no votes" looked like
+	// "no data", and increase() over a restart missed the first vote.
+	for _, arena := range []string{"false", "true"} {
+		Votes.WithLabelValues(arena)
+	}
 }
 
 // RegisterDB exposes the database/sql pool stats (open, in-use, wait count

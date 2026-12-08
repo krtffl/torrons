@@ -29,6 +29,7 @@ var templateFuncs = template.FuncMap{
 	"deref":          deref,
 	"lower":          strings.ToLower,
 	"thousands":      thousands,
+	"hasPrefix":      strings.HasPrefix,
 }
 
 // thousands formats n with a dot every three digits ("27.984"), the
