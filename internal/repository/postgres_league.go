@@ -66,7 +66,9 @@ func (r *postgresLeagueRepo) Outcomes(ctx context.Context, until *time.Time) ([]
         FROM "Results" r
         JOIN "Pairings" p ON p."Id" = r."Pairing"
         WHERE r."Winner" IN (p."Torro1", p."Torro2")
-          AND ($1::timestamp IS NULL OR r."Timestamp" < $1::timestamp)
+          -- Timestamp is a naive column filled by NOW() in the session time
+          -- zone; going through timestamptz converts the cutoff the same way.
+          AND ($1::timestamptz IS NULL OR r."Timestamp" < $1::timestamptz::timestamp)
         GROUP BY 1, 2`, until)
 	if err != nil {
 		return nil, handleErrors(err)

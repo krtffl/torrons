@@ -93,7 +93,12 @@ type EditionContent struct {
 var frozenEditions struct {
 	mu    sync.Mutex
 	snaps map[int]*leagueSnapshot
+	// failed remembers a failed load so queued requests fail fast for a
+	// few seconds instead of each retrying a slow query under the lock.
+	failed map[int]time.Time
 }
+
+const frozenRetryAfter = 10 * time.Second
 
 func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*leagueSnapshot, bool, error) {
 	if now.Before(ed.Cutoff) {
@@ -105,14 +110,24 @@ func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*
 	if s, ok := frozenEditions.snaps[ed.Year]; ok {
 		return s, false, nil
 	}
+	if t, ok := frozenEditions.failed[ed.Year]; ok && now.Sub(t) < frozenRetryAfter {
+		return nil, false, fmt.Errorf("edition %d: recent load failed, retrying after %s", ed.Year, frozenRetryAfter)
+	}
 	loadCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
 	cutoff := ed.Cutoff.UTC()
 	s, err := h.loadLeagueUntil(loadCtx, &cutoff)
 	if err != nil {
+		if frozenEditions.failed == nil {
+			frozenEditions.failed = map[int]time.Time{}
+		}
+		frozenEditions.failed[ed.Year] = now
 		return nil, false, err
 	}
-	s.At = ed.Cutoff
+	delete(frozenEditions.failed, ed.Year)
+	// The last moment that counts (6 Jan, 23:59:59), so the page's data
+	// date matches "fixed as it stood on 6 January".
+	s.At = ed.Cutoff.Add(-time.Second)
 	if frozenEditions.snaps == nil {
 		frozenEditions.snaps = map[int]*leagueSnapshot{}
 	}
@@ -166,13 +181,13 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	c.AsOfISO = s.At.In(madrid).Format("2006-01-02")
 
 	league := buildBrandLeague(s.Products, s.Brands, "")
-	c.BrandTie = len(league) > 1 && brandsTooClose(league[0], league[1])
+	c.BrandTie = len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1])
 	if len(league) > editionTopBrands {
 		league = league[:editionTopBrands]
 	}
 	c.Brands = league
 	c.Supers = buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand)
-	c.SuperTie = len(c.Supers) > 1 && brandsTooClose(c.Supers[0], c.Supers[1])
+	c.SuperTie = len(c.Supers) > 1 && !c.Supers[1].LowData() && brandsTooClose(c.Supers[0], c.Supers[1])
 
 	for _, id := range arenaTypes {
 		t := s.productType(id)
@@ -187,7 +202,7 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 		if es {
 			et.Name = shortName(t.NameEs)
 		}
-		et.Tie = len(rows) > 1 && tooClose(rows[0].ProductStanding, rows[1].ProductStanding)
+		et.Tie = len(rows) > 1 && !rows[1].LowData() && tooClose(rows[0].ProductStanding, rows[1].ProductStanding)
 		if len(rows) > editionTopPerType {
 			rows = rows[:editionTopPerType]
 		}

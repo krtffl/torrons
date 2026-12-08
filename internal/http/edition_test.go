@@ -57,6 +57,8 @@ func editionFixture() (*fakeLeagueRepo, fakeBrandRepo, fakeTypeRepo) {
 				{Id: "v-tou", Name: "Tou ametlla", Brand: "vicens", BrandName: "Torrons Vicens", Type: "tou"},
 				{Id: "h-tou", Name: "Turrón blando", Brand: "hacendado", BrandName: "Hacendado", BrandKind: domain.BrandKindOwnBrand, Retailer: &hac, Type: "tou"},
 				{Id: "e-tou", Name: "Turrón blando", Brand: "eci", BrandName: "El Corte Inglés", BrandKind: domain.BrandKindOwnBrand, Retailer: &eci, Type: "tou"},
+				// Added after the cutoff: no duels yet.
+				{Id: "v-dur", Name: "Dur ametlla", Brand: "vicens", BrandName: "Torrons Vicens", Type: "dur"},
 			}
 		},
 		outcomes: []rating.Outcome{
@@ -92,8 +94,13 @@ func TestEditionLiveThenFrozen(t *testing.T) {
 	if got == nil || !got.Equal(ed.Cutoff) {
 		t.Fatalf("frozen edition must cut results at %v, got %v", ed.Cutoff, got)
 	}
-	if !s.At.Equal(ed.Cutoff) || s.Duels != 660 {
+	if !s.At.Equal(ed.Cutoff.Add(-time.Second)) || s.Duels != 660 {
 		t.Fatalf("frozen snapshot: at=%v duels=%d", s.At, s.Duels)
+	}
+	for _, p := range s.Products {
+		if p.Id == "v-dur" {
+			t.Fatalf("frozen edition must drop products with no duels before the cutoff")
+		}
 	}
 	calls := len(repo.until)
 	h.editionData(context.Background(), ed, ed.Cutoff.Add(48*time.Hour))
@@ -122,7 +129,7 @@ func TestBuildEditionLeads(t *testing.T) {
 	if !strings.Contains(es.Lead, "mejor turrón de supermercado es el de Mercadona (Hacendado)") {
 		t.Errorf("es lead: %q", es.Lead)
 	}
-	if len(es.Types) != 1 || es.Types[0].Name != "Turrón blando" || len(es.Types[0].Rows) != 3 {
+	if len(es.Types) != 2 || es.Types[0].Id != "tou" || es.Types[0].Name != "Turrón blando" || len(es.Types[0].Rows) != 3 {
 		t.Errorf("es types: %+v", es.Types)
 	}
 }
@@ -136,5 +143,36 @@ func TestThousandsAndSuperName(t *testing.T) {
 	eci := "El Corte Inglés"
 	if got := superName(&domain.Brand{Name: "El Corte Inglés", Retailer: &eci}); got != "El Corte Inglés" {
 		t.Errorf("superName duplicate: %q", got)
+	}
+}
+
+type failingLeagueRepo struct{ calls int }
+
+func (f *failingLeagueRepo) ProductStandings(context.Context) ([]*domain.ProductStanding, error) {
+	f.calls++
+	return nil, context.DeadlineExceeded
+}
+
+func (f *failingLeagueRepo) Outcomes(context.Context, *time.Time) ([]rating.Outcome, error) {
+	return nil, nil
+}
+
+func TestFrozenEditionBacksOffAfterFailure(t *testing.T) {
+	repo := &failingLeagueRepo{}
+	h := &Handler{leagueRepo: repo}
+	ed := editions[0]
+	frozenEditions.snaps, frozenEditions.failed = nil, nil
+	defer func() { frozenEditions.snaps, frozenEditions.failed = nil, nil }()
+
+	now := ed.Cutoff.Add(time.Hour)
+	if _, _, err := h.editionData(context.Background(), ed, now); err == nil {
+		t.Fatal("want error")
+	}
+	if _, _, err := h.editionData(context.Background(), ed, now.Add(time.Second)); err == nil || repo.calls != 1 {
+		t.Fatalf("want a fast failure without a second load, calls=%d", repo.calls)
+	}
+	h.editionData(context.Background(), ed, now.Add(frozenRetryAfter+time.Second))
+	if repo.calls != 2 {
+		t.Fatalf("want a retry after the back-off, calls=%d", repo.calls)
 	}
 }

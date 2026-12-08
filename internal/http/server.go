@@ -102,10 +102,10 @@ func (srv *Server) Run() error {
 	))
 
 	// Per-IP rate limit on pages and API calls. Static assets under
-	// /public/ are exempt: one page view pulls ~15 of them (CSS, JS, fonts,
+	// /public/ have a separate, higher limit: one page view pulls ~15 of them (CSS, JS, fonts,
 	// images), so counting them let a single visitor burn the budget in a
 	// few clicks, and carrier-grade NAT puts many mobile users behind one
-	// IP. Assets are embedded, cached and cheap to serve. 300/min still
+	// IP. Assets are embedded and cached. 300/min still
 	// stops scrapers and floods; votes have their own per-user limit below.
 	pageLimiter := httprate.Limit(
 		300,                                     // requests
@@ -116,14 +116,26 @@ func (srv *Server) Run() error {
 			http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
 		}),
 	)
+	// Assets get their own, much higher ceiling so one IP still can't pull
+	// the image set or force CSS re-compression in a tight loop.
+	assetLimiter := httprate.Limit(
+		3000,
+		1*time.Minute,
+		httprate.WithKeyFuncs(httprate.KeyByIP),
+		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
+			logger.Warn("[HTTP Server] Asset rate limit exceeded for IP: %s", r.RemoteAddr)
+			http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
+		}),
+	)
 	r.Use(func(next http.Handler) http.Handler {
-		limited := pageLimiter(next)
+		pages := pageLimiter(next)
+		assets := assetLimiter(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 			if strings.HasPrefix(req.URL.Path, "/public/") {
-				next.ServeHTTP(w, req)
+				assets.ServeHTTP(w, req)
 				return
 			}
-			limited.ServeHTTP(w, req)
+			pages.ServeHTTP(w, req)
 		})
 	})
 

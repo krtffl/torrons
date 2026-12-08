@@ -102,7 +102,7 @@ func (h *Handler) brandLeague(w http.ResponseWriter, r *http.Request) {
 	lead := "La lliga de marques arrencarà amb els primers vots."
 	if len(league) > 0 && league[0].LowData() {
 		lead = notEnoughVotes
-	} else if len(league) > 1 && brandsTooClose(league[0], league[1]) {
+	} else if len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1]) {
 		lead = fmt.Sprintf("Ara mateix %s i %s estan en empat tècnic al capdamunt de la lliga de marques: la diferència (%.0f contra %.0f) és dins del marge d'error.",
 			league[0].Brand.Name, league[1].Brand.Name, league[0].Score, league[1].Score)
 	} else if len(league) > 0 {
@@ -135,7 +135,7 @@ func (h *Handler) supermarketLeague(w http.ResponseWriter, r *http.Request) {
 	lead := "La lliga dels supermercats arrencarà amb els primers vots."
 	if len(league) > 0 && league[0].LowData() {
 		lead = notEnoughVotes
-	} else if len(league) > 1 && brandsTooClose(league[0], league[1]) {
+	} else if len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1]) {
 		lead = fmt.Sprintf("Ara mateix és un empat tècnic entre %s (%s) i %s (%s): la diferència és dins del marge d'error.",
 			league[0].Brand.Name, deref(league[0].Brand.Retailer), league[1].Brand.Name, deref(league[1].Brand.Retailer))
 	} else if len(league) > 0 {
@@ -224,7 +224,7 @@ func (h *Handler) typePage(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case len(products) > 0 && products[0].LowData():
 		lead = fmt.Sprintf("Comparem %d productes de %d marques. %s", len(products), countBrands(products), notEnoughVotes)
-	case len(products) > 1 && tooClose(products[0].ProductStanding, products[1].ProductStanding):
+	case len(products) > 1 && !products[1].LowData() && tooClose(products[0].ProductStanding, products[1].ProductStanding):
 		lead = fmt.Sprintf("Empat tècnic: el %s de %s i el %s de %s estan dins del marge d'error, d'entre %d productes de %d marques.",
 			products[0].Name, products[0].BrandName, products[1].Name, products[1].BrandName, len(products), countBrands(products))
 	case len(products) > 0:

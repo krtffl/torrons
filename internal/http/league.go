@@ -150,8 +150,12 @@ func (h *Handler) leagueData(ctx context.Context) (*leagueSnapshot, error) {
 		if s := leagueCache.snap; s != nil {
 			// Back off: serve the stale copy and retry in ~10s instead of
 			// re-running the full scan on every queued request.
-			s.At = time.Now().Add(-leagueCacheTTL + 10*time.Second)
-			return s, nil
+			// Copy, don't mutate: other requests read the old pointer
+			// without the lock.
+			stale := *s
+			stale.At = time.Now().Add(-leagueCacheTTL + 10*time.Second)
+			leagueCache.snap = &stale
+			return &stale, nil
 		}
 		return nil, err
 	}
@@ -175,6 +179,18 @@ func (h *Handler) loadLeagueUntil(ctx context.Context, until *time.Time) (*leagu
 		return nil, err
 	}
 	applyFit(products, outcomes)
+	if until != nil {
+		// A frozen edition shows what was voted on before the cutoff, not
+		// products added since (they would sit at the 1500 prior and skew
+		// their brand's average).
+		kept := products[:0]
+		for _, p := range products {
+			if p.Duels > 0 {
+				kept = append(kept, p)
+			}
+		}
+		products = kept
+	}
 	brands, err := h.brandRepo.List(ctx)
 	if err != nil {
 		return nil, err
