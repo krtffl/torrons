@@ -37,11 +37,13 @@ func (h *Handler) quickVote(w http.ResponseWriter, r *http.Request) {
 }
 
 func pickQuickVoteArena(tipus string, intn func(int) int) string {
+	// Any type with a brand arena (guirlatxe too, though it is not in the
+	// random draw). tipus is only compared, never echoed into a URL.
+	if isArenaType(tipus) {
+		return "arena-" + tipus
+	}
 	total := 0
 	for _, a := range quickVoteArenas {
-		if tipus != "" && a.class == "arena-"+tipus {
-			return a.class
-		}
 		total += a.weight
 	}
 	n := intn(total)

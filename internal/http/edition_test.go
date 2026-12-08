@@ -2,10 +2,13 @@ package http
 
 import (
 	"context"
+	"fmt"
+	"io/fs"
 	"strings"
 	"testing"
 	"time"
 
+	torrons "github.com/krtffl/torro"
 	"github.com/krtffl/torro/internal/domain"
 	"github.com/krtffl/torro/internal/rating"
 )
@@ -197,6 +200,9 @@ func TestPickQuickVoteArena(t *testing.T) {
 	if got := pickQuickVoteArena("dur", func(int) int { return 0 }); got != "arena-dur" {
 		t.Errorf("tipus=dur: got %s", got)
 	}
+	if got := pickQuickVoteArena("guirlatxe", func(int) int { return 0 }); got != "arena-guirlatxe" {
+		t.Errorf("tipus=guirlatxe: got %s", got)
+	}
 	if got := pickQuickVoteArena("nope", func(int) int { return 0 }); got != "arena-tou" {
 		t.Errorf("unknown tipus falls back to weighted pick: got %s", got)
 	}
@@ -229,5 +235,16 @@ func TestShareBarIntents(t *testing.T) {
 	}
 	if got := string(s.Telegram()); !strings.HasPrefix(got, "https://t.me/share/url?url=https%3A%2F%2Ftorro.cat%2Fx&text=") {
 		t.Errorf("telegram: %s", got)
+	}
+}
+
+func TestEditionOGImagesExist(t *testing.T) {
+	for _, ed := range editions {
+		for _, lang := range []string{"ca", "es"} {
+			name := fmt.Sprintf("public/assets/og/nadal-%d-%s.png", ed.Year, lang)
+			if _, err := fs.Stat(torrons.Public, name); err != nil {
+				t.Errorf("edition %d (%s) has no preview card %s: run tools/og/render.js", ed.Year, lang, name)
+			}
+		}
 	}
 }

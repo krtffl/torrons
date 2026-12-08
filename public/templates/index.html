@@ -156,7 +156,7 @@
       {{ template "footer" . }}
 
       <script>
-      // Onboarding modal logic — 4-step "com funciona" walkthrough, shown once per browser.
+      // Onboarding modal logic — 4-step "com funciona" walkthrough, opened on demand.
       const ONBOARDING_STORAGE_KEY = 'torronendum_onboarding_seen';
       const ONBOARDING_STEP_LABELS = ['INTRODUCCIÓ', 'FASE 1 DE 2', 'FASE 2 DE 2', 'GRAN FINAL'];
       let onboardingStep = 0;
@@ -257,7 +257,11 @@
           }
       });
 
-      // Run on page load
+      // "Com funciona?" clicked from an htmx-loaded homepage (no modal in the
+      // page) lands here with ?com-funciona: open the walkthrough.
+      if (new URLSearchParams(location.search).has('com-funciona')) {
+          window.addEventListener('DOMContentLoaded', openOnboarding);
+      }
 
       </script>
 
@@ -372,7 +376,7 @@
         <a href="/classes" class="hero-secondary-link" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">
             Veure el quadre
         </a>
-        <button type="button" class="hero-secondary-link hero-howto" onclick="openOnboarding()">Com funciona?</button>
+        <button type="button" class="hero-secondary-link hero-howto" onclick="if (window.openOnboarding) { openOnboarding(); } else { location.assign('/?com-funciona'); }">Com funciona?</button>
     </div>
 
     <!-- Countdown Widget -->
