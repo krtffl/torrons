@@ -215,8 +215,10 @@ func (h *Handler) bracketVote(w http.ResponseWriter, r *http.Request) {
 
 	userId := GetUserIDFromContext(r.Context())
 	if userId == "" {
-		logger.Error("[Handler - BracketVote] No user ID in context")
-		render.Render(w, r, domain.ErrInternal(fmt.Errorf("%s: missing user context", domain.ValidationError)))
+		// Reachable for probes/scripted clients, which get no user: a client
+		// error, not a 500.
+		logger.Warn("[Handler - BracketVote] No user ID in context")
+		render.Render(w, r, domain.ErrUnauthorized(fmt.Errorf("%s: missing user context", domain.ValidationError)))
 		return
 	}
 

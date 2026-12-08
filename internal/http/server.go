@@ -155,7 +155,13 @@ func (srv *Server) Run() error {
 		20,
 		1*time.Minute,
 		httprate.WithKeyFuncs(func(r *http.Request) (string, error) {
-			return GetUserIDFromContext(r.Context()), nil
+			// Anonymous voters (no user) are limited per client IP rather
+			// than sharing one "" bucket. RemoteAddr is already the real
+			// client IP (trusted-proxy resolver above).
+			if id := GetUserIDFromContext(r.Context()); id != "" {
+				return id, nil
+			}
+			return "ip:" + r.RemoteAddr, nil
 		}),
 		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
 			logger.Warn("[HTTP Server] Vote rate limit exceeded for user %s", GetUserIDFromContext(r.Context()))

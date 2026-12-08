@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -14,6 +15,7 @@ import (
 
 	"github.com/krtffl/torro/internal/domain"
 	"github.com/krtffl/torro/internal/logger"
+	"github.com/krtffl/torro/internal/metrics"
 )
 
 // trustedProxyResolver rewrites r.RemoteAddr to the real client IP, honoring
@@ -136,6 +138,44 @@ func isLastSeenStale(lastSeen string) bool {
 	return time.Since(t) > lastSeenStaleAfter
 }
 
+// isAssetPath reports paths that never need a user identity, so they skip
+// the cookie lookup (a DB read) as well as user creation.
+func isAssetPath(path string) bool {
+	switch path {
+	case "/healthcheck", "/version", "/robots.txt", "/robots", "/sitemap.xml",
+		"/sitemap", "/llms.txt", "/llms", "/favicon.ico", "/manifest.json":
+		return true
+	}
+	return strings.HasPrefix(path, "/public/")
+}
+
+// probeUserAgent matches uptime probes, monitoring and scripted HTTP
+// clients: they never keep cookies, so each request used to mint a user
+// (the blackbox probes alone were ~2,900 a day). Crawlers and link-preview
+// fetchers are deliberately NOT matched: they still get a throwaway user,
+// because pages such as /leaderboard answer 401 without one and a crawler
+// must keep seeing 200. Browser in-app webviews (Telegram, Facebook, …)
+// therefore can't be caught by accident either.
+var probeUserAgent = regexp.MustCompile(`(?i)^(curl|wget|httpie|python|go-http-client|java/|okhttp|libwww|` +
+	`axios|node-fetch|undici)|blackbox|prometheus|uptime|pingdom|statuscake|monitoring`)
+
+// skipUserCreation returns why a cookie-less request should stay anonymous,
+// or "" when it should get a new user. POSTs always get a user: a person's
+// first vote must count, and bots rarely POST.
+func skipUserCreation(r *http.Request) string {
+	if r.Method == http.MethodPost {
+		return ""
+	}
+	if r.Method != http.MethodGet {
+		return "method"
+	}
+	ua := r.UserAgent()
+	if ua == "" || probeUserAgent.MatchString(ua) {
+		return "probe"
+	}
+	return ""
+}
+
 // UserMiddleware handles user identification via cookies
 // Creates new users if cookie doesn't exist, validates existing users
 func (h *Handler) UserMiddleware(next http.Handler) http.Handler {
@@ -147,7 +187,7 @@ func (h *Handler) UserMiddleware(next http.Handler) http.Handler {
 		// anonymous Users row on every page load - the widget doesn't need
 		// a user identity at all (it only reads torroRepo), so skip
 		// cookie/user-creation entirely for this path.
-		if strings.HasPrefix(r.URL.Path, "/embed/") {
+		if strings.HasPrefix(r.URL.Path, "/embed/") || isAssetPath(r.URL.Path) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -156,6 +196,10 @@ func (h *Handler) UserMiddleware(next http.Handler) http.Handler {
 		const cookieMaxAge = 90 * 24 * 60 * 60 // 90 days in seconds
 
 		var userId string
+		// Send Set-Cookie only when it changes something: a new user, or a
+		// periodic refresh of the 90-day expiry. It used to go out on every
+		// response, including pages cached with "public, max-age".
+		setCookie := false
 
 		// Try to get existing user ID from cookie
 		cookie, err := r.Cookie(cookieName)
@@ -172,6 +216,7 @@ func (h *Handler) UserMiddleware(next http.Handler) http.Handler {
 				// isLastSeenStale bounds this to at most one write per user
 				// per lastSeenStaleAfter.
 				if isLastSeenStale(user.LastSeen) {
+					setCookie = true
 					go func() {
 						ctx := context.Background()
 						if err := h.userRepo.UpdateLastSeen(ctx, userId); err != nil {
@@ -183,6 +228,18 @@ func (h *Handler) UserMiddleware(next http.Handler) http.Handler {
 				// Cookie exists but user not found in DB, create new user
 				logger.Info("[UserMiddleware] Cookie found but user not in DB, creating new user")
 				userId = ""
+			}
+		}
+
+		// Don't mint users for uptime probes, scripted clients or HEAD:
+		// they never send the cookie back, so each request used to create
+		// a fresh Users row (~3,000 a day on torro.cat). They continue
+		// anonymously; probes only hit pages that don't need a user.
+		if userId == "" {
+			if reason := skipUserCreation(r); reason != "" {
+				metrics.UsersSkipped.WithLabelValues(reason).Inc()
+				next.ServeHTTP(w, r)
+				return
 			}
 		}
 
@@ -203,25 +260,67 @@ func (h *Handler) UserMiddleware(next http.Handler) http.Handler {
 			}
 
 			userId = createdUser.Id
+			setCookie = true
+			metrics.UsersCreated.Inc()
 			logger.Info("[UserMiddleware] Created new user: %s", userId)
 		}
 
-		// Set cookie (refresh expiration even for existing users)
-		http.SetCookie(w, &http.Cookie{
-			Name:     cookieName,
-			Value:    userId,
-			Path:     "/",
-			MaxAge:   cookieMaxAge,
-			HttpOnly: true,                 // Prevent JavaScript access (XSS protection)
-			Secure:   r.TLS != nil,         // Only send over HTTPS in production
-			SameSite: http.SameSiteLaxMode, // CSRF protection
-		})
+		if setCookie {
+			http.SetCookie(w, &http.Cookie{
+				Name:   cookieName,
+				Value:  userId,
+				Path:   "/",
+				MaxAge: cookieMaxAge,
+				// Prevent JavaScript access (XSS protection)
+				HttpOnly: true,
+				// TLS ends at Traefik, so r.TLS is nil in production; trust
+				// the proxy's X-Forwarded-Proto like the HSTS header does.
+				Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
+				SameSite: http.SameSiteLaxMode, // CSRF protection
+			})
+			// A response carrying one visitor's identity must never be
+			// stored by a shared cache, whatever Cache-Control the handler
+			// sets later (setStaticPageCacheHeaders uses "public").
+			w = &privateCacheWriter{ResponseWriter: w}
+		}
 
 		// Add user ID to request context for handlers to use
 		ctx := context.WithValue(r.Context(), userIDKey, userId)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
+
+// privateCacheWriter downgrades a "public" Cache-Control to "private" when
+// the headers are written, for responses that set the identity cookie.
+type privateCacheWriter struct {
+	http.ResponseWriter
+	wroteHeader bool
+}
+
+func (p *privateCacheWriter) WriteHeader(code int) {
+	if !p.wroteHeader {
+		p.wroteHeader = true
+		h := p.Header()
+		switch cc := h.Get("Cache-Control"); {
+		case cc == "":
+			h.Set("Cache-Control", "private")
+		case strings.Contains(cc, "public"):
+			h.Set("Cache-Control", strings.Replace(cc, "public", "private", 1))
+		}
+	}
+	p.ResponseWriter.WriteHeader(code)
+}
+
+func (p *privateCacheWriter) Write(b []byte) (int, error) {
+	if !p.wroteHeader {
+		p.WriteHeader(http.StatusOK)
+	}
+	return p.ResponseWriter.Write(b)
+}
+
+// Unwrap lets http.ResponseController reach the underlying writer
+// (flushing, deadlines).
+func (p *privateCacheWriter) Unwrap() http.ResponseWriter { return p.ResponseWriter }
 
 // GetUserIDFromContext retrieves the user ID from request context
 // Returns empty string if not found

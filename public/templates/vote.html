@@ -222,6 +222,9 @@
             ring.setAttribute("aria-valuenow", pct);
         }
 
+        if (count < min) {
+            document.querySelectorAll(".js-progress-label").forEach(function (el) { el.textContent = count + "/" + min + " vots per desbloquejar el resultat"; });
+        }
         if (count >= min) {
             document.querySelectorAll(".progress-unlock").forEach(function (el) { el.classList.add("is-unlocked"); });
             document.querySelectorAll(".js-progress-label").forEach(function (el) { el.textContent = "Resultats desbloquejats!"; });
