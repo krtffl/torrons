@@ -176,3 +176,19 @@ func TestFrozenEditionBacksOffAfterFailure(t *testing.T) {
 		t.Fatalf("want a retry after the back-off, calls=%d", repo.calls)
 	}
 }
+
+func TestIndexNowPagesIncludeLeagueAndLiveEditions(t *testing.T) {
+	got := map[string]bool{}
+	for _, u := range indexNowPages() {
+		got[u] = true
+	}
+	for _, want := range []string{"/marques", "/supermercats", "/tipus/tou"} {
+		if !got[siteBaseURL+want] {
+			t.Errorf("missing %s", want)
+		}
+	}
+	ed := editions[0]
+	if live := time.Now().Before(ed.Cutoff); got[siteBaseURL+ed.PathCa] != live || got[siteBaseURL+ed.PathEs] != live {
+		t.Errorf("edition URLs should be pinged only while live (live=%v)", live)
+	}
+}

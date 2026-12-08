@@ -33,6 +33,17 @@ func indexNowPages() []string {
 		siteBaseURL + "/ranquing-de-torrons",
 		siteBaseURL + "/es/ranking-de-turrones",
 		siteBaseURL + "/millors-torrons-vicens",
+		siteBaseURL + "/marques",
+		siteBaseURL + "/supermercats",
+	}
+	for _, id := range arenaTypes {
+		pages = append(pages, siteBaseURL+"/tipus/"+id)
+	}
+	// Live editions only: a frozen one no longer changes with votes.
+	for _, ed := range editions {
+		if time.Now().Before(ed.Cutoff) {
+			pages = append(pages, siteBaseURL+ed.PathCa, siteBaseURL+ed.PathEs)
+		}
 	}
 	for _, p := range categoryPages {
 		pages = append(pages, siteBaseURL+"/"+p.Slug)
