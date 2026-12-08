@@ -94,7 +94,7 @@
             {{ end }}
         </span>
         <span class="arena-card-body">
-            <span class="arena-eyebrow">ARENA 0{{ .Id }}{{ if eq .Id "5" }} · FINAL{{ end }}</span>
+            <span class="arena-eyebrow">{{ if hasPrefix .Id "arena-" }}DUEL DE MARQUES{{ else }}ARENA 0{{ .Id }}{{ if eq .Id "5" }} · FINAL{{ end }}{{ end }}</span>
             <span class="arena-heading-row">
                 <span class="arena-name">{{ .Name }}</span>
                 <span class="arena-tag">{{ if eq .Id "1" }}L'ORIGINAL{{ else if eq .Id "2" }}EN TENDÈNCIA{{ else if eq .Id "3" }}PER ALS GOLAFRES{{ else if eq .Id "4" }}EDICIÓ LIMITADA{{ else if eq .Id "5" }}EL REPTE DEFINITIU{{ end }}</span>
