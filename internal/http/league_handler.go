@@ -2,6 +2,7 @@ package http
 
 import (
 	"fmt"
+	"html/template"
 	"net/http"
 	"strings"
 
@@ -55,6 +56,36 @@ type LeagueContent struct {
 
 	UpdatedAt    string
 	UpdatedAtISO string
+
+	// VoteURL is the page's call to action: straight into a duel.
+	VoteURL string
+	Share   ShareBar
+	// OGImage is the link-preview card path (public/assets/og/).
+	OGImage string
+}
+
+// ShareBar feeds the "share-bar" partial (share.html).
+type ShareBar struct {
+	Text string
+	URL  string // absolute
+	Lang string
+}
+
+// Share intents, built here rather than in the template: html/template
+// would escape the percent signs of an already-escaped query again.
+// template.URL is safe because every dynamic part goes through
+// queryComponent and the hosts are fixed.
+
+func (s ShareBar) WhatsApp() template.URL {
+	return template.URL("https://wa.me/?text=" + queryComponent(s.Text+" "+s.URL))
+}
+
+func (s ShareBar) Telegram() template.URL {
+	return template.URL("https://t.me/share/url?url=" + queryComponent(s.URL) + "&text=" + queryComponent(s.Text))
+}
+
+func (s ShareBar) X() template.URL {
+	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.Text) + "&url=" + queryComponent(s.URL))
 }
 
 func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
@@ -76,6 +107,14 @@ func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
 
 func (h *Handler) renderLeague(w http.ResponseWriter, r *http.Request, c LeagueContent, s *leagueSnapshot) {
 	c.HX = isHX(r)
+	if c.OGImage == "" {
+		c.OGImage = "/public/assets/og/marques.png"
+	}
+	if c.VoteURL == "" {
+		c.VoteURL = "/vota"
+	}
+	c.Share.URL = siteBaseURL + c.Path
+	c.Share.Lang = "ca"
 	c.UpdatedAt = formatCatalanDate(s.At)
 	c.UpdatedAtISO = s.At.Format("2006-01-02")
 
@@ -112,6 +151,7 @@ func (h *Handler) brandLeague(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "league",
+		Share:     ShareBar{Text: "Quina és la millor marca de torró? Totes les marques, a cegues i cara a cara 👉"},
 		Path:      "/marques",
 		Eyebrow:   "Lliga de marques",
 		Title:     fmt.Sprintf("Rànquing de marques de torró %d", seasonYear()),
@@ -136,15 +176,17 @@ func (h *Handler) supermarketLeague(w http.ResponseWriter, r *http.Request) {
 	if len(league) > 0 && league[0].LowData() {
 		lead = notEnoughVotes
 	} else if len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1]) {
-		lead = fmt.Sprintf("Ara mateix és un empat tècnic entre %s (%s) i %s (%s): la diferència és dins del marge d'error.",
-			league[0].Brand.Name, deref(league[0].Brand.Retailer), league[1].Brand.Name, deref(league[1].Brand.Retailer))
+		lead = fmt.Sprintf("Ara mateix és un empat tècnic entre %s i %s: la diferència és dins del marge d'error.",
+			superName(league[0].Brand), superName(league[1].Brand))
 	} else if len(league) > 0 {
 		top := league[0]
-		lead = fmt.Sprintf("Ara mateix el millor torró de supermercat és el de %s (%s), amb una puntuació mitjana de %.0f en %d duels.",
-			deref(top.Brand.Retailer), top.Brand.Name, top.Score, top.Duels)
+		lead = fmt.Sprintf("Ara mateix el millor torró de supermercat és el de %s, amb una puntuació mitjana de %.0f en %d duels.",
+			superName(top.Brand), top.Score, top.Duels)
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "supermarkets",
+		OGImage:   "/public/assets/og/supermercats.png",
+		Share:     ShareBar{Text: "Quin és el millor torró de supermercat? Mercadona, Lidl, Carrefour, Dia... a cegues 👉"},
 		Path:      "/supermercats",
 		Eyebrow:   "Lliga dels supers",
 		Title:     fmt.Sprintf("El millor torró de supermercat %d", seasonYear()),
@@ -191,6 +233,7 @@ func (h *Handler) brandPage(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "brand",
+		Share:     ShareBar{Text: fmt.Sprintf("Com queda %s contra les altres marques de torró? 👉", b.Name)},
 		Path:      "/marques/" + b.Id,
 		Eyebrow:   "Marca",
 		Title:     fmt.Sprintf("%s: %s, per vots", b.Name, lowerFirst(what)),
@@ -234,6 +277,8 @@ func (h *Handler) typePage(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "type",
+		VoteURL:   voteURLForType(t.Id),
+		Share:     ShareBar{Text: fmt.Sprintf("Quin és el millor %s? Vota a cegues 👉", name)},
 		Path:      "/tipus/" + t.Id,
 		Eyebrow:   shortName(t.NameCa),
 		Title:     fmt.Sprintf("El millor %s %d", name, seasonYear()),
@@ -284,4 +329,13 @@ func lowerFirst(s string) string {
 		return s
 	}
 	return s
+}
+
+// voteURLForType sends a type page's call to action to that type's arena
+// when it has one.
+func voteURLForType(id string) string {
+	if isArenaType(id) {
+		return "/vota?tipus=" + id
+	}
+	return "/vota"
 }

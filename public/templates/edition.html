@@ -46,7 +46,7 @@
     <meta property="og:url" content="https://torro.cat{{ .Path }}">
     <meta property="og:title" content="{{ .Title }}">
     <meta property="og:description" content="{{ .MetaDesc }}">
-    <meta property="og:image" content="https://torro.cat/public/assets/og-image.jpg">
+    <meta property="og:image" content="https://torro.cat{{ .OGImage }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="{{ if eq .Lang "es" }}es_ES{{ else }}ca_ES{{ end }}">
@@ -54,7 +54,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ .Title }}">
     <meta name="twitter:description" content="{{ .MetaDesc }}">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og-image.jpg">
+    <meta name="twitter:image" content="https://torro.cat{{ .OGImage }}">
 
     <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
     <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
@@ -97,6 +97,11 @@
         <h1 class="content-title">{{ .Title }}</h1>
         <p class="content-subtitle">{{ .Lead }}
             <span class="league-asof">{{ if $es }}Datos del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, a partir de {{ thousands .Duels }} duelos.{{ else }}Dades del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, a partir de {{ thousands .Duels }} duels.{{ end }}</span></p>
+        <div class="league-cta">
+            <a class="btn league-cta-btn" href="/vota" hx-get="/vota" hx-target="#main-content">{{ if $es }}Vota a ciegas &rarr;{{ else }}Vota a cegues &rarr;{{ end }}</a>
+            <span class="league-cta-note">{{ if $es }}Dos turrones, eliges el tuyo. Si no lo has probado, «No l'he provat».{{ else }}Dos torrons, tries el teu. Si no l'has tastat, «No l'he provat».{{ end }}</span>
+        </div>
+        {{ template "share-bar" .Share }}
         <p class="edition-lang">{{ if $es }}<a href="{{ .PathCa }}" hreflang="ca" lang="ca">Llegeix-ho en català</a>{{ else }}<a href="{{ .PathEs }}" hreflang="es" lang="es">Leer en castellano</a>{{ end }}</p>
     </div>
 

@@ -55,7 +55,7 @@
     <meta property="og:url" content="https://torro.cat{{ .Path }}">
     <meta property="og:title" content="{{ .Title }}">
     <meta property="og:description" content="{{ .MetaDesc }}">
-    <meta property="og:image" content="https://torro.cat/public/assets/og-image.jpg">
+    <meta property="og:image" content="https://torro.cat{{ .OGImage }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -63,7 +63,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ .Title }}">
     <meta name="twitter:description" content="{{ .MetaDesc }}">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og-image.jpg">
+    <meta name="twitter:image" content="https://torro.cat{{ .OGImage }}">
 
     <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
     <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
@@ -104,6 +104,12 @@
         <p class="content-subtitle">{{ .Lead }}
             <span class="league-asof">Dades del <time datetime="{{ .UpdatedAtISO }}">{{ .UpdatedAt }}</time>.</span></p>
     </div>
+
+    <div class="league-cta">
+        <a class="btn league-cta-btn" href="{{ .VoteURL }}" hx-get="{{ .VoteURL }}" hx-target="#main-content">Vota a cegues &rarr;</a>
+        <span class="league-cta-note">Dos torrons, tries el teu. Si no l'has tastat, «No l'he provat».</span>
+    </div>
+    {{ template "share-bar" .Share }}
 
     <nav class="league-tabs" aria-label="Rànquings">
         <a class="league-tab{{ if eq .Kind "league" }} is-active{{ end }}" {{ template "league-link" "/marques" }}>Totes les marques</a>

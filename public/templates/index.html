@@ -156,7 +156,7 @@
       {{ template "footer" . }}
 
       <script>
-      // Onboarding modal logic — 4-step "com funciona" walkthrough, shown once per browser.
+      // Onboarding modal logic — 4-step "com funciona" walkthrough, opened on demand.
       const ONBOARDING_STORAGE_KEY = 'torronendum_onboarding_seen';
       const ONBOARDING_STEP_LABELS = ['INTRODUCCIÓ', 'FASE 1 DE 2', 'FASE 2 DE 2', 'GRAN FINAL'];
       let onboardingStep = 0;
@@ -177,6 +177,8 @@
               renderOnboardingStep();
           } else {
               closeOnboarding();
+              // Last step's button reads "Comença a votar": do exactly that.
+              htmx.ajax('GET', '/vota', { target: '#main-content' });
           }
       }
 
@@ -196,21 +198,13 @@
           } catch (e) {}
       }
 
-      // Show modal on first visit
-      function checkOnboarding() {
-          let hasSeenOnboarding = false;
-          try {
-              hasSeenOnboarding = !!localStorage.getItem(ONBOARDING_STORAGE_KEY);
-          } catch (e) {}
-
-          if (!hasSeenOnboarding) {
-              onboardingStep = 0;
-              renderOnboardingStep();
-              setTimeout(() => {
-                  const modal = document.getElementById('onboarding-modal');
-                  modal.classList.add('modal-show');
-              }, 500); // Small delay for better UX
-          }
+      // The walkthrough used to open by itself on a first visit, putting
+      // four screens between a new visitor and their first duel. It now
+      // opens only from the "Com funciona?" link; the duel explains itself.
+      function openOnboarding() {
+          onboardingStep = 0;
+          renderOnboardingStep();
+          document.getElementById('onboarding-modal').classList.add('modal-show');
       }
 
       // Toast notification system
@@ -263,8 +257,12 @@
           }
       });
 
-      // Run on page load
-      window.addEventListener('DOMContentLoaded', checkOnboarding);
+      // "Com funciona?" clicked from an htmx-loaded homepage (no modal in the
+      // page) lands here with ?com-funciona: open the walkthrough.
+      if (new URLSearchParams(location.search).has('com-funciona')) {
+          window.addEventListener('DOMContentLoaded', openOnboarding);
+      }
+
       </script>
 
   </body>
@@ -372,12 +370,13 @@
     </div>
 
     <div class="hero-actions">
-        <button class="btn btn-large hero-cta" hx-get="/classes" hx-trigger="click" hx-target="#description" hx-swap="outerHTML" hx-push-url="/classes">
+        <a href="/vota" class="btn btn-large hero-cta" hx-get="/vota" hx-target="#main-content">
             Comença a votar
-        </button>
+        </a>
         <a href="/classes" class="hero-secondary-link" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">
             Veure el quadre
         </a>
+        <button type="button" class="hero-secondary-link hero-howto" onclick="if (window.openOnboarding) { openOnboarding(); } else { location.assign('/?com-funciona'); }">Com funciona?</button>
     </div>
 
     <!-- Countdown Widget -->
@@ -446,9 +445,9 @@
 
     <!-- Final CTA -->
     <div class="hero-actions hero-actions--final">
-        <button class="btn btn-large hero-cta" hx-get="/classes" hx-trigger="click" hx-target="#description" hx-swap="outerHTML" hx-push-url="/classes">
+        <a href="/vota" class="btn btn-large hero-cta" hx-get="/vota" hx-target="#main-content">
             Comença a votar
-        </button>
+        </a>
     </div>
 
     <!-- Footer -->

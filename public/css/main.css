@@ -8283,3 +8283,66 @@ img[src$="/generic.svg"] {
 .edition-more a {
     color: var(--color-primary-dark);
 }
+
+/* Share bar on the public ranking pages: one row of compact buttons. The
+   native-share button only appears where navigator.share exists (mobile). */
+:root {
+    --color-telegram: #229ED9;
+}
+
+.share-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin: var(--spacing-md) 0;
+}
+
+.share-bar-label {
+    flex-basis: 100%;
+    font-size: 14px;
+    color: var(--color-text-light-dark);
+}
+
+.share-bar .share-btn {
+    width: auto; /* beats the full-width mobile rule for .share-btn */
+    border: 0;
+    cursor: pointer;
+    padding: 8px 14px;
+}
+
+.share-btn-telegram {
+    background-color: var(--color-telegram);
+}
+
+.share-btn-native,
+.share-bar .share-btn-copy {
+    background-color: var(--color-primary-dark);
+}
+
+/* "Vote now" call to action on the ranking pages: a page full of
+   provisional scores should first ask for the vote that fixes it. */
+.league-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin: var(--spacing-md) 0 0;
+}
+
+.league-cta-btn {
+    text-decoration: none;
+}
+
+.league-cta-note {
+    font-size: 14px;
+    color: var(--color-text-light-dark);
+}
+
+/* "Com funciona?" reuses the secondary-link look on a <button>. */
+.hero-howto {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
