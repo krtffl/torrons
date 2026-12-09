@@ -86,8 +86,8 @@
     <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
     <link rel="manifest" href="/public/icons/site.webmanifest">
     <link rel="stylesheet" href="/public/css/main.css">
-    <link rel="preload" href="/public/fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/public/fonts/fonts.css">
     <script src="/public/js/htmx.min.js" defer></script>
     <script src="/public/js/json-enc.js" defer></script>
@@ -106,7 +106,7 @@
           <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
               <button class="modal-close" onclick="closeOnboarding()" aria-label="Tanca">&times;</button>
 
-              <div class="onboarding-eyebrow">COM FUNCIONA · <span id="onboarding-step-label">INTRODUCCIÓ</span></div>
+              <div class="onboarding-eyebrow">Com funciona: <span id="onboarding-step-label">introducció</span></div>
 
               <div id="onboarding-step-0" class="onboarding-step-panel">
                   <div class="onboarding-icon onboarding-icon-intro">VS</div>
@@ -158,7 +158,7 @@
       <script>
       // Onboarding modal logic — 4-step "com funciona" walkthrough, opened on demand.
       const ONBOARDING_STORAGE_KEY = 'torronendum_onboarding_seen';
-      const ONBOARDING_STEP_LABELS = ['INTRODUCCIÓ', 'FASE 1 DE 2', 'FASE 2 DE 2', 'GRAN FINAL'];
+      const ONBOARDING_STEP_LABELS = ['introducció', 'fase 1 de 2', 'fase 2 de 2', 'gran final'];
       let onboardingStep = 0;
 
       function renderOnboardingStep() {
@@ -272,58 +272,29 @@
 {{ end }}
 
 {{ define "header" }}
-<div id="header">
-    <p hx-get="/" hx-boost="true" hx-target="body" hx-push-url="/" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
-        <span class="brand-mark" aria-hidden="true"><span class="brand-mark-dot"></span></span>
-        <span class="brand-wordmark">torrorèndum</span>
-        <span class="brand-tagline">El referèndum del torró.</span>
-    </p>
-</div>
-{{ end }}
-
-
-{{ define "topbar" }}
-<div id="topbar" role="navigation" aria-label="Navegació principal">
-    <div class="topbar-brand">
-        <img hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/" src="/public/assets/logo.png" alt="Torrorèndum" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+<header id="site-header">
+    <div class="site-header-inner">
+        <a class="site-wordmark" href="/" hx-get="/" hx-boost="true" hx-target="body" hx-push-url="/" aria-label="Torrorèndum, inici">torrorèndum</a>
+        <nav class="site-nav" aria-label="Seccions">
+            <a href="/ranquing-de-torrons" class="site-nav-link" data-nav-path="/ranquing-de-torrons" hx-get="/ranquing-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-de-torrons">Rànquing</a>
+            <a href="/marques" class="site-nav-link" data-nav-path="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">Marques</a>
+            <a href="/supermercats" class="site-nav-link" data-nav-path="/supermercats" hx-get="/supermercats" hx-boost="true" hx-target="#main-content" hx-push-url="/supermercats">Supermercats</a>
+            <a href="/tipus-de-torrons" class="site-nav-link" data-nav-path="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">Tipus</a>
+            <a href="/advent" class="site-nav-link" data-nav-path="/advent" hx-get="/advent" hx-boost="true" hx-target="#main-content" hx-push-url="/advent">Advent</a>
+            <a href="/bracket/5" class="site-nav-link" data-nav-path="/bracket/5" hx-get="/bracket/5" hx-boost="true" hx-target="#main-content" hx-push-url="/bracket/5">Quadre</a>
+            <a href="/stats" class="site-nav-link" data-nav-path="/stats" hx-get="/stats" hx-boost="true" hx-target="#main-content" hx-push-url="/stats">Les meves dades</a>
+        </nav>
+        <a class="site-vote-cta" href="/vota" hx-get="/vota" hx-target="#main-content">Vota</a>
     </div>
-    <nav class="topbar-nav" aria-label="Seccions">
-        <a href="/classes" class="nav-item" data-nav-path="/classes" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes" aria-label="Començar a votar">
-            <span class="nav-icon nav-icon-vota" aria-hidden="true"><span></span></span>
-            <span class="nav-label">Vota</span>
-        </a>
-        <a href="/leaderboard" class="nav-item" data-nav-path="/leaderboard" hx-get="/leaderboard" hx-boost="true" hx-target="#main-content" hx-push-url="/leaderboard" aria-label="Veure classificació de torrons">
-            <span class="nav-icon nav-icon-classificacio" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span class="nav-label">Classificació</span>
-        </a>
-        <a href="/stats" class="nav-item" data-nav-path="/stats" hx-get="/stats" hx-boost="true" hx-target="#main-content" hx-push-url="/stats" aria-label="Veure les teves estadístiques">
-            <span class="nav-icon nav-icon-estadistiques" aria-hidden="true"></span>
-            <span class="nav-label">Estadístiques</span>
-        </a>
-        <a href="/history" class="nav-item" data-nav-path="/history" hx-get="/history" hx-boost="true" hx-target="#main-content" hx-push-url="/history" aria-label="Veure historial de vots">
-            <span class="nav-icon nav-icon-historial" aria-hidden="true"><span></span><span></span></span>
-            <span class="nav-label">Historial</span>
-        </a>
-        <a href="/advent" class="nav-item" data-nav-path="/advent" hx-get="/advent" hx-boost="true" hx-target="#main-content" hx-push-url="/advent" aria-label="Vota el duel de l'Advent d'avui">
-            <span class="nav-icon nav-icon-advent" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-            <span class="nav-label">Advent</span>
-        </a>
-        <a href="/friends" class="nav-item" data-nav-path="/friends" hx-get="/friends" hx-boost="true" hx-target="#main-content" hx-push-url="/friends" aria-label="Veure els teus cercles d'amics">
-            <span class="nav-icon nav-icon-amics" aria-hidden="true"><span></span><span></span></span>
-            <span class="nav-label">Amics</span>
-        </a>
-        <a href="/bracket/5" class="nav-item" data-nav-path="/bracket/5" hx-get="/bracket/5" hx-boost="true" hx-target="#main-content" hx-push-url="/bracket/5" aria-label="Veure el quadre eliminatori global">
-            <span class="nav-icon nav-icon-advent" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-            <span class="nav-label">Quadre</span>
-        </a>
-    </nav>
-</div>
+</header>
 <script>
 (function () {
     function updateActiveNav() {
         var path = window.location.pathname;
-        document.querySelectorAll('.nav-item[data-nav-path]').forEach(function (link) {
-            link.classList.toggle('nav-item--active', link.getAttribute('data-nav-path') === path);
+        document.querySelectorAll('.site-nav-link[data-nav-path]').forEach(function (link) {
+            var on = link.getAttribute('data-nav-path') === path;
+            link.classList.toggle('is-active', on);
+            if (on) { link.setAttribute('aria-current', 'page'); } else { link.removeAttribute('aria-current'); }
         });
     }
     updateActiveNav();
@@ -333,6 +304,12 @@
 })();
 </script>
 {{ end }}
+
+
+{{/* The 2026 two-tier header + icon topbar merged into "header" above
+     (style guide v2). "topbar" stays as an empty template so the page
+     templates that still call it need no change. */}}
+{{ define "topbar" }}{{ end }}
 
 
 {{ define "description" }}
@@ -468,6 +445,11 @@
         <a href="/ranquing-torrons-nadal-2026" hx-get="/ranquing-torrons-nadal-2026" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-torrons-nadal-2026">Rànquing Nadal 2026</a>
         <a href="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">Marques</a>
         <a href="/supermercats" hx-get="/supermercats" hx-boost="true" hx-target="#main-content" hx-push-url="/supermercats">Torró de supermercat</a>
+        <a href="/vota" hx-get="/vota" hx-target="#main-content">Vota</a>
+        <a href="/stats" hx-get="/stats" hx-boost="true" hx-target="#main-content" hx-push-url="/stats">Estadístiques</a>
+        <a href="/history" hx-get="/history" hx-boost="true" hx-target="#main-content" hx-push-url="/history">Historial</a>
+        <a href="/friends" hx-get="/friends" hx-boost="true" hx-target="#main-content" hx-push-url="/friends">Amics</a>
+        <a href="/advent" hx-get="/advent" hx-boost="true" hx-target="#main-content" hx-push-url="/advent">Advent</a>
         <a href="/millors-torrons-vicens" hx-get="/millors-torrons-vicens" hx-boost="true" hx-target="#main-content" hx-push-url="/millors-torrons-vicens">Millors torrons Vicens</a>
         <a href="/bracket/5" hx-get="/bracket/5" hx-boost="true" hx-target="#main-content" hx-push-url="/bracket/5">Quadre</a>
         <a href="/premsa" hx-get="/premsa" hx-boost="true" hx-target="#main-content" hx-push-url="/premsa">Premsa</a>

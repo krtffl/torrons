@@ -1,8 +1,9 @@
 /* ========================================
-   Torrorèndum - Direction 1c "Viral Drop"
-   Main Stylesheet
-   Source of truth for tokens: docs/design-deliverables/Torrorendum Identity.dc.html (#1c)
-   + docs/design-deliverables/Torrorendum Redesign Audit.dc.html (derived tokens)
+   Torrorèndum - Main Stylesheet
+   Style guide v2, direction A "Guia" (Dec 2026): tokens in :root below,
+   overrides in the "Style guide v2" block at the end of this file.
+   Built on the 2026 Direction 1c "Viral Drop" rules (component structure
+   unchanged); see docs/design-deliverables for that history.
    ======================================== */
 
 /* CSS Variables - Brand Colors */
@@ -14,41 +15,41 @@
        competition-only moments (VS badges, "GUANYADOR" banners, the
        "comparteix el resultat" CTA, live/active-round pills) were repointed
        to --color-competition instead, see below. */
-    --color-primary: #E0923F;        /* caramel glaçat — generic CTA/action/link color */
-    --color-primary-light: #B96F26;  /* caramel fosc — used for hover/pressed states; darker than
+    --color-primary: #2B1D14;        /* caramel glaçat — generic CTA/action/link color */
+    --color-primary-light: #4A3524;  /* caramel fosc — used for hover/pressed states; darker than
                                          base despite the "light" name, kept for AA contrast against
                                          existing white-text hover call sites (see audit derived token) */
-    --color-primary-dark: #B96F26;   /* caramel fosc — AA-contrast text + sticker-button drop-shadow */
-    --color-primary-tint: rgba(224, 146, 63, 0.08);
-    --color-brand-gold: #EFC26E;     /* or — lighter decorative accent/detail (NOT the same as the
+    --color-primary-dark: #4A3524;   /* caramel fosc — AA-contrast text + sticker-button drop-shadow */
+    --color-primary-tint: rgba(43, 29, 20, 0.06);
+    --color-brand-gold: #D9BFA0;     /* or — lighter decorative accent/detail (NOT the same as the
                                          pre-existing --color-gold medal token below, which is unrelated) */
 
     /* --- Competition-only accent (burdeus) — RESERVED ---
        Never a generic action color. Use only for: VS badges/separators,
        "GUANYADOR" (winner) banners, the "comparteix el resultat" share CTA,
        and live/active-round status pills. */
-    --color-competition: #8A2638;
-    --color-competition-dark: #6B1D2A;
-    --color-competition-tint: rgba(138, 38, 56, 0.08);
-    --color-competition-contrast: #FFFAF1;
+    --color-competition: #7A1F2B;
+    --color-competition-dark: #4F1219;
+    --color-competition-tint: rgba(122, 31, 43, 0.08);
+    --color-competition-contrast: #FFF8EE;
 
     /* F-14: dedicated focus-ring color, AA on cream (~3.6:1) */
-    --color-focus: #B96F26;
+    --color-focus: #7A1F2B;
 
     --color-white: #FFFFFF;              /* F-04: icon/text contrast ONLY — never a surface; surfaces use --color-card */
-    --color-card: #FFFAF1;               /* taula/card surface, near-white */
-    --color-background: #FBF2E3;         /* crema lluminosa — page/content background */
-    --color-surface: #F0DFC2;            /* crema fosca — secondary surface, hover backgrounds */
-    --color-desktop-background: #E7E0D0; /* taula — wide-viewport page canvas */
+    --color-card: #FFFBF4;               /* taula/card surface, near-white */
+    --color-background: #F6EFE2;         /* crema lluminosa — page/content background */
+    --color-surface: #EFE6D6;            /* crema fosca — secondary surface, hover backgrounds */
+    --color-desktop-background: #F6EFE2; /* taula — wide-viewport page canvas */
 
-    --color-text: #3A2A1C;               /* cacau */
-    --color-text-light: #8A7458;         /* terra suau — secondary text */
-    --color-text-light-dark: #6B5A44;    /* terra fosc — AA-contrast secondary text */
-    --color-ink-panel: #4A3524;          /* raised panel inside dark "fitxa" callouts */
-    --color-ink-dim: #D8C7A8;            /* dimmed cream — secondary text on dark surfaces */
+    --color-text: #2B1D14;               /* cacau */
+    --color-text-light: #6B5A47;         /* terra suau — secondary text */
+    --color-text-light-dark: #6B5A47;    /* terra fosc — AA-contrast secondary text */
+    --color-ink-panel: #3A2A1E;          /* raised panel inside dark "fitxa" callouts */
+    --color-ink-dim: #D9C7A8;            /* dimmed cream — secondary text on dark surfaces */
 
-    --color-border: #E8D6B4;             /* default card/element border */
-    --color-border-dashed: #D8C097;      /* dashed border — sponsorship / reserved-space placeholders */
+    --color-border: #E2D5BD;             /* default card/element border */
+    --color-border-dashed: #C9B48F;      /* dashed border — sponsorship / reserved-space placeholders */
 
     --color-placeholder-1: #F1EFEA;      /* photo placeholder diagonal stripe A */
     --color-placeholder-2: #E3E0D6;      /* photo placeholder diagonal stripe B */
@@ -62,27 +63,27 @@
     --color-overlay-dark: rgba(58, 42, 28, 0.55);
 
     /* Semantic / status colors — warm, brand-aligned (F-01) */
-    --color-success: #5E7A4A;
-    --color-success-bg: rgba(94, 122, 74, 0.1);
-    --color-danger: #B23B2E;
-    --color-danger-bg: rgba(178, 59, 46, 0.1);
-    --color-warning: #B96F26;
-    --color-warning-bg: rgba(185, 111, 38, 0.1);
+    --color-success: #3F6B4E;
+    --color-success-bg: rgba(63, 107, 78, 0.1);
+    --color-danger: #A8402F;
+    --color-danger-bg: rgba(168, 64, 47, 0.1);
+    --color-warning: #8A5A1F;
+    --color-warning-bg: rgba(138, 90, 31, 0.1);
     --color-info: #3E6B63;
 
     /* Ranking / medal accent colors (podium gold/silver/bronze — warm,
        brand-aligned per F-02; distinct from --color-brand-gold above) */
-    --color-gold: #EFC26E;
-    --color-gold-bg: #F5EEDD;            /* warm cream medal backdrop, not #FFF9E6 */
-    --color-silver: #D8C097;
-    --color-bronze: #C88E52;
-    --color-bronze-bg: #F5EEDD;          /* warm cream medal backdrop, not #FFF5E6 */
+    --color-gold: #D9BFA0;
+    --color-gold-bg: #EFE6D6;            /* warm cream medal backdrop, not #FFF9E6 */
+    --color-silver: #E2D5BD;
+    --color-bronze: #C9A27A;
+    --color-bronze-bg: #EFE6D6;          /* warm cream medal backdrop, not #FFF5E6 */
 
     /* Warm neutrals — skeletons, tracks, muted borders (F-03) */
-    --color-neutral: #F0DFC2;
-    --color-neutral-light: #F5EEDD;
-    --color-neutral-dark: #E8D6B4;
-    --color-border-muted: #D8C097;
+    --color-neutral: #EFE6D6;
+    --color-neutral-light: #F6EFE2;
+    --color-neutral-dark: #E2D5BD;
+    --color-border-muted: #C9B48F;
 
     /* Brand / social colors */
     --color-twitter: #1DA1F2;
@@ -97,8 +98,9 @@
     --spacing-xl: 32px;
 
     /* Typography */
-    --font-family: 'Newsreader', Georgia, serif;                 /* body copy, italic notes/taglines */
-    --font-family-display: 'Bricolage Grotesque', sans-serif;    /* headings, UI labels, buttons, nav */
+    --font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;                 /* body copy, italic notes/taglines */
+    --font-family-display: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-family-heading: 'Young Serif', Georgia, serif;           /* headings, rank numbers, wordmark only */    /* headings, UI labels, buttons, nav */
     --font-size-base: 16px;
     --font-size-sm: 0.875rem;
     --font-size-lg: 1.25rem;
@@ -116,19 +118,19 @@
 
     /* Border radius (F-06) */
     --border-radius-sm: 6px;  /* small decorative elements — swatches, chips, small icons */
-    --border-radius: 12px;
-    --border-radius-lg: 16px;
-    --radius-card: 20px;      /* "adhesius arrodonits" — rounded sticker cards */
-    --radius-button: 18px;
+    --border-radius: 10px;
+    --border-radius-lg: 14px;
+    --radius-card: 14px;      /* "adhesius arrodonits" — rounded sticker cards */
+    --radius-button: 999px;
     --radius-pill: 999px;
 
     /* Shadows */
-    --shadow-sm: 0 2px 4px var(--color-shadow);
-    --shadow-md: 0 4px 8px var(--color-shadow);
-    --shadow-lg: 0 5px 10px var(--color-shadow-heavy);
-    --shadow-sticker: 0 6px 0 var(--color-border);              /* offset "sticker" card shadow */
-    --shadow-sticker-btn: 0 4px 0 var(--color-primary-dark);    /* caramel CTA button shadow */
-    --shadow-sticker-badge: 2px 2px 0 rgba(58, 42, 28, .18);    /* small circular badge shadow */
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: 0 12px 32px rgba(43, 29, 20, 0.18);
+    --shadow-sticker: none;              /* offset "sticker" card shadow */
+    --shadow-sticker-btn: none;    /* caramel CTA button shadow */
+    --shadow-sticker-badge: none;    /* small circular badge shadow */
 }
 
 /* ========================================
@@ -341,8 +343,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .nav-item.nav-item--active {
     background-color: var(--color-primary);
-    color: var(--color-text);
-    transform: rotate(-2deg);
+    color: var(--color-card);
+    transform: none;
 }
 
 .nav-icon {
@@ -625,10 +627,10 @@ h1, h2, h3, h4, h5, h6 {
     text-align: center;
 }
 
-.countdown-unit:nth-child(1) { transform: rotate(-2deg); }
-.countdown-unit:nth-child(2) { transform: rotate(1deg); }
-.countdown-unit:nth-child(3) { transform: rotate(-1deg); }
-.countdown-unit:nth-child(4) { transform: rotate(2deg); }
+.countdown-unit:nth-child(1) { transform: none; }
+.countdown-unit:nth-child(2) { transform: none; }
+.countdown-unit:nth-child(3) { transform: none; }
+.countdown-unit:nth-child(4) { transform: none; }
 
 .countdown-value {
     font-family: var(--font-family-display);
@@ -702,7 +704,7 @@ h1, h2, h3, h4, h5, h6 {
     align-items: center;
     gap: 6px;
     background-color: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
     border-radius: var(--radius-pill);
     padding: 6px 14px;
     font-family: var(--font-family-display);
@@ -710,7 +712,7 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.3px;
-    transform: rotate(-1deg);
+    transform: none;
 }
 
 .hero-badge-dot {
@@ -751,11 +753,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .hero-torro--a {
-    transform: rotate(-3deg);
+    transform: none;
 }
 
 .hero-torro--b {
-    transform: rotate(3deg);
+    transform: none;
 }
 
 .hero-torro-photo {
@@ -800,7 +802,8 @@ h1, h2, h3, h4, h5, h6 {
     position: absolute;
     top: 8px;
     left: 8px;
-    font: 600 11px ui-monospace, Menlo, monospace;
+    font: 600 12px var(--font-family);
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-light-dark);
 }
 
@@ -826,7 +829,7 @@ h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-family-display);
     font-weight: 800;
     font-size: 12px;
-    transform: rotate(-6deg);
+    transform: none;
     box-shadow: var(--shadow-sticker-badge);
 }
 
@@ -914,20 +917,20 @@ h1, h2, h3, h4, h5, h6 {
 
 .step-number--1 {
     background-color: var(--color-primary);
-    color: var(--color-text);
-    transform: rotate(-6deg);
+    color: var(--color-card);
+    transform: none;
 }
 
 .step-number--2 {
     background-color: var(--color-brand-gold);
     color: var(--color-text);
-    transform: rotate(6deg);
+    transform: none;
 }
 
 .step-number--3 {
     background-color: var(--color-competition);
     color: var(--color-competition-contrast);
-    transform: rotate(-4deg);
+    transform: none;
 }
 
 .how-it-works-connector {
@@ -1069,7 +1072,8 @@ h1, h2, h3, h4, h5, h6 {
     border: 1.5px dashed var(--color-border-dashed);
     border-radius: 14px;
     padding: 10px 18px;
-    font: 600 11px ui-monospace, Menlo, monospace;
+    font: 600 12px var(--font-family);
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.3px;
     color: var(--color-text-light-dark);
 }
@@ -1088,7 +1092,7 @@ h1, h2, h3, h4, h5, h6 {
 .btn {
     margin: var(--spacing-lg) var(--spacing-xs);
     background-color: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
     padding: var(--spacing-md) var(--spacing-lg);
     text-align: center;
     text-decoration: none;
@@ -1101,18 +1105,18 @@ h1, h2, h3, h4, h5, h6 {
     font-weight: 700;
     transition: all var(--transition-normal);
     box-shadow: var(--shadow-sticker-btn);
-    transform: rotate(-1deg);
+    transform: none;
     min-width: 100px;
 }
 
 .btn:hover {
-    background-color: var(--color-brand-gold);
-    transform: rotate(-1deg) translateY(-2px);
+    background-color: var(--color-primary-light);
+    transform: translateY(-2px);
     box-shadow: var(--shadow-sticker-btn);
 }
 
 .btn:active {
-    transform: rotate(-1deg) translateY(2px);
+    transform: translateY(2px);
     box-shadow: 0 2px 0 var(--color-primary-dark);
 }
 
@@ -1491,7 +1495,8 @@ button.arena-card-action:focus-visible {
 }
 
 .arena-eyebrow {
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: var(--font-family);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     font-size: 11px;
     letter-spacing: 0.5px;
@@ -2128,7 +2133,7 @@ button.arena-card-action:focus-visible {
     font-size: 11px;
     padding: 4px 10px;
     border-radius: var(--radius-pill);
-    transform: rotate(-8deg);
+    transform: none;
     box-shadow: var(--shadow-sticker-badge);
 }
 
@@ -2212,7 +2217,7 @@ button.arena-card-action:focus-visible {
     position: absolute;
     left: 50%;
     top: 50%;
-    transform: translate(-50%, -50%) rotate(-6deg);
+    transform: translate(-50%, -50%);
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -2315,7 +2320,7 @@ button.arena-card-action:focus-visible {
     align-items: center;
     gap: 6px;
     background-color: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
     font-family: var(--font-family-display);
     font-weight: 700;
     font-size: 11px;
@@ -2423,7 +2428,7 @@ button.arena-card-action:focus-visible {
 .category-btn.active {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
 }
 
 /* Dietary/allergen filter chips (reuses .category-btn look) */
@@ -2468,19 +2473,19 @@ button.arena-card-action:focus-visible {
 .leaderboard-entry-hero.rank-1 {
     background-color: var(--color-competition);
     border: 2px solid var(--color-brand-gold);
-    transform: rotate(-2deg);
+    transform: none;
 }
 
 .leaderboard-entry-hero.rank-2 {
     background-color: var(--color-card);
     border: 1.5px solid var(--color-border);
-    transform: rotate(1deg);
+    transform: none;
 }
 
 .leaderboard-entry-hero.rank-3 {
     background-color: var(--color-card);
     border: 1.5px solid var(--color-border);
-    transform: rotate(-1deg);
+    transform: none;
 }
 
 .hero-rank-badge {
@@ -2507,7 +2512,7 @@ button.arena-card-action:focus-visible {
 
 .rank-2 .hero-rank-badge {
     background-color: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
 }
 
 .rank-3 .hero-rank-badge {
@@ -2781,7 +2786,7 @@ button.arena-card-action:focus-visible {
 
 .rank-new .rank-change-value {
     background-color: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
     font-size: 0.6875rem;
     font-weight: 800;
     letter-spacing: 0.4px;
@@ -3160,7 +3165,7 @@ button.arena-card-action:focus-visible {
     padding: var(--spacing-xs) var(--spacing-md);
     font-size: var(--font-size-sm);
     background-color: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
     text-decoration: none;
     border-radius: var(--border-radius);
     transition: all var(--transition-fast);
@@ -3571,7 +3576,8 @@ button.arena-card-action:focus-visible {
 }
 
 .history-count {
-    font: 600 11px ui-monospace, Menlo, monospace;
+    font: 600 12px var(--font-family);
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-light-dark);
 }
 
@@ -3732,14 +3738,16 @@ button.arena-card-action:focus-visible {
 
 .history-item-meta {
     margin-top: 3px;
-    font: 600 11px ui-monospace, Menlo, monospace;
+    font: 600 12px var(--font-family);
+    font-variant-numeric: tabular-nums;
     letter-spacing: 0.3px;
     color: var(--color-text-light-dark);
 }
 
 .history-item-time {
     flex: none;
-    font: 600 11px ui-monospace, Menlo, monospace;
+    font: 600 12px var(--font-family);
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-light-dark);
 }
 
@@ -4106,7 +4114,7 @@ button.arena-card-action:focus-visible {
     font-family: var(--font-family-display);
     font-weight: 800;
     font-size: 19px;
-    transform: rotate(-8deg);
+    transform: none;
     box-shadow: var(--shadow-sticker-badge);
 }
 
@@ -4136,7 +4144,7 @@ button.arena-card-action:focus-visible {
 
 .onboarding-icon-final {
     border: 3px solid var(--color-brand-gold);
-    transform: rotate(-4deg);
+    transform: none;
 }
 
 .onboarding-icon-final span {
@@ -4205,7 +4213,7 @@ button.arena-card-action:focus-visible {
 
 .onboarding-next {
     background: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
     text-align: center;
     font-family: var(--font-family-display);
     font-weight: 700;
@@ -4213,14 +4221,14 @@ button.arena-card-action:focus-visible {
     padding: 13px 26px;
     border-radius: 16px;
     border: none;
-    transform: rotate(-1deg);
+    transform: none;
     box-shadow: var(--shadow-sticker-btn);
     cursor: pointer;
     margin-left: auto;
 }
 
 .onboarding-next:hover {
-    background: var(--color-brand-gold);
+    background: var(--color-primary-light);
 }
 
 @media (max-width: 768px) {
@@ -4345,7 +4353,7 @@ button.arena-card-action:focus-visible {
     font-family: var(--font-family-display);
     font-weight: 800;
     font-size: 0.6875rem;
-    transform: rotate(-8deg);
+    transform: none;
 }
 
 .bracket-eyebrow-text {
@@ -4395,7 +4403,7 @@ button.arena-card-action:focus-visible {
     text-align: center;
     box-shadow: var(--shadow-lg);
     margin-bottom: var(--spacing-xl);
-    transform: rotate(-1deg);
+    transform: none;
 }
 
 .bracket-champion-image {
@@ -4627,7 +4635,8 @@ button.arena-card-action:focus-visible {
     border-radius: 50%;
     background-color: var(--color-surface);
     color: var(--color-text-light);
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: var(--font-family);
+    font-variant-numeric: tabular-nums;
     font-weight: 700;
     font-size: 0.6875rem;
     margin-right: var(--spacing-xs);
@@ -4708,20 +4717,20 @@ button.arena-card-action:focus-visible {
 }
 
 #bracket-vote-container .torron-card:nth-child(1) {
-    transform: rotate(-1.5deg);
+    transform: none;
 }
 
 #bracket-vote-container .torron-card:nth-child(2) {
-    transform: rotate(1.5deg);
+    transform: none;
 }
 
 #bracket-vote-container .torron-card:nth-child(1):hover {
-    transform: rotate(-1.5deg) translateY(-5px);
+    transform: translateY(-5px);
     border-color: var(--color-primary);
 }
 
 #bracket-vote-container .torron-card:nth-child(2):hover {
-    transform: rotate(1.5deg) translateY(-5px);
+    transform: translateY(-5px);
     border-color: var(--color-primary);
 }
 
@@ -4883,7 +4892,7 @@ button.arena-card-action:focus-visible {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-sticker);
-    transform: rotate(-1deg);
+    transform: none;
 }
 
 .torro-rank-chip {
@@ -5349,7 +5358,7 @@ button.arena-card-action:focus-visible {
 
 #press-container {
     --press-radius: 14px;
-    --press-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --press-mono: var(--font-family); /* style guide v2: no monospace for data */
     max-width: 1200px;
     margin: 0 auto;
     padding: var(--spacing-lg) var(--spacing-md) var(--spacing-xl);
@@ -5796,7 +5805,7 @@ button.arena-card-action:focus-visible {
     align-items: center;
     gap: 6px;
     background: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
     border-radius: var(--radius-pill);
     padding: 6px 14px;
     font-family: var(--font-family-display);
@@ -5804,7 +5813,7 @@ button.arena-card-action:focus-visible {
     font-size: 11px;
     letter-spacing: 0.3px;
     text-transform: uppercase;
-    transform: rotate(-1deg);
+    transform: none;
 }
 
 .advent-badge-dot {
@@ -5898,7 +5907,7 @@ button.arena-card-action:focus-visible {
     background: linear-gradient(160deg, var(--color-text), #4A3223); /* decoratiu d'Advent */
     border: 2px solid var(--color-brand-gold);
     box-shadow: 0 0 0 4px rgba(239, 194, 110, 0.22), var(--shadow-sticker);
-    transform: rotate(-1deg);
+    transform: none;
     min-height: 140px;
     padding: 16px 18px;
     cursor: pointer;
@@ -5907,19 +5916,19 @@ button.arena-card-action:focus-visible {
 
 .advent-door--today:hover,
 .advent-door--today:focus-visible {
-    transform: rotate(-1deg) translateY(-3px);
+    transform: translateY(-3px);
 }
 
 .advent-door-ribbon {
     align-self: flex-start;
     background: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
     font-family: var(--font-family-display);
     font-weight: 800;
     font-size: 11px;
     padding: 3px 10px;
     border-radius: var(--border-radius-sm);
-    transform: rotate(-2deg);
+    transform: none;
     box-shadow: var(--shadow-sticker-badge);
 }
 
@@ -5996,7 +6005,8 @@ button.arena-card-action:focus-visible {
 }
 
 .advent-door-hint {
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: var(--font-family);
+    font-variant-numeric: tabular-nums;
     font-size: 11px;
     color: var(--color-text-light-dark);
     text-align: center;
@@ -6020,8 +6030,8 @@ button.arena-card-action:focus-visible {
     color: var(--color-text);
 }
 
-.advent-torron-card:nth-child(1) { transform: rotate(-1deg); }
-.advent-torron-card:nth-child(3) { transform: rotate(1deg); }
+.advent-torron-card:nth-child(1) { transform: none; }
+.advent-torron-card:nth-child(3) { transform: none; }
 
 .advent-vs-badge {
     align-self: center;
@@ -6037,7 +6047,7 @@ button.arena-card-action:focus-visible {
     font-family: var(--font-family-display);
     font-weight: 800;
     font-size: 13px;
-    transform: rotate(-4deg);
+    transform: none;
     box-shadow: var(--shadow-sticker-badge);
 }
 
@@ -6063,7 +6073,7 @@ button.arena-card-action:focus-visible {
     }
 
     .advent-vs-badge {
-        transform: rotate(-4deg) translateY(-4px);
+        transform: translateY(-4px);
     }
 }
 
@@ -6112,16 +6122,16 @@ button.arena-card-action:focus-visible {
     box-shadow: var(--shadow-sticker);
     padding: var(--spacing-lg);
     gap: var(--spacing-sm);
-    transform: rotate(-1deg);
+    transform: none;
     transition: transform var(--transition-normal);
 }
 
 .friends-circle-card:nth-child(even) {
-    transform: rotate(1deg);
+    transform: none;
 }
 
 .friends-circle-card:hover {
-    transform: rotate(0deg) translateY(-2px);
+    transform: translateY(-2px);
 }
 
 .friends-circle-icon {
@@ -6396,7 +6406,7 @@ button.arena-card-action:focus-visible {
 
 .podium-rank-2 .podium-badge {
     background-color: var(--color-primary);
-    color: var(--color-text);
+    color: var(--color-card);
 }
 
 .podium-rank-2 .podium-photo {
@@ -6576,15 +6586,15 @@ button.arena-card-action:focus-visible {
     border-radius: var(--radius-card);
     padding: var(--spacing-lg);
     box-shadow: var(--shadow-sticker);
-    transform: rotate(-1deg);
+    transform: none;
 }
 
 .wrapped-grid .wrapped-card:nth-child(2) {
-    transform: rotate(1deg);
+    transform: none;
 }
 
 .wrapped-grid .wrapped-card:nth-child(3) {
-    transform: rotate(-0.6deg);
+    transform: none;
 }
 
 .wrapped-card-eyebrow {
@@ -6752,17 +6762,17 @@ button.arena-card-action:focus-visible {
     padding: var(--spacing-md) var(--spacing-lg);
     border-radius: var(--radius-button);
     box-shadow: 0 4px 0 var(--color-competition-dark);
-    transform: rotate(-1deg);
+    transform: none;
     transition: all var(--transition-normal);
 }
 
 .wrapped-download-btn:hover {
-    transform: rotate(-1deg) translateY(-2px);
+    transform: translateY(-2px);
     box-shadow: 0 4px 0 var(--color-competition-dark);
 }
 
 .wrapped-download-btn:active {
-    transform: rotate(-1deg) translateY(2px);
+    transform: translateY(2px);
     box-shadow: 0 2px 0 var(--color-competition-dark);
 }
 
@@ -6852,7 +6862,8 @@ button.arena-card-action:focus-visible {
 }
 
 .reveal-torro-tag {
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: var(--font-family);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     font-size: var(--font-size-sm);
     letter-spacing: 0.4px;
@@ -7256,7 +7267,8 @@ button.arena-card-action:focus-visible {
 }
 
 .comparativa-card-label {
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: var(--font-family);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     font-size: 0.6875rem;
     letter-spacing: 0.05em;
@@ -7284,7 +7296,8 @@ button.arena-card-action:focus-visible {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-pill);
     padding: 4px var(--spacing-sm);
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: var(--font-family);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     font-size: 0.6875rem;
     color: var(--color-primary-dark);
@@ -7305,7 +7318,8 @@ button.arena-card-action:focus-visible {
 }
 
 .comparativa-stat-label {
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: var(--font-family);
+    font-variant-numeric: tabular-nums;
     font-weight: 600;
     font-size: 0.6875rem;
     color: var(--color-text-light-dark);
@@ -7438,7 +7452,7 @@ button.arena-card-action:focus-visible {
         margin: 0 auto;
         padding: 52px 56px 56px;
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
         display: grid;
         grid-template-columns: 1.1fr 0.9fr;
         column-gap: 56px;
@@ -7469,7 +7483,7 @@ button.arena-card-action:focus-visible {
         width: var(--desktop-column-width);
         margin: 0 auto;
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
         min-height: calc(100vh - 84px - 200px); /* viewport minus topbar+footer, approx */
         display: flex;
         flex-direction: column;
@@ -7661,7 +7675,7 @@ button.arena-card-action:focus-visible {
         margin: 0 auto;
         padding: var(--spacing-xl) var(--spacing-xl) calc(var(--spacing-xl) * 1.5);
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
     }
 
     .torro-detail-layout {
@@ -7715,7 +7729,7 @@ button.arena-card-action:focus-visible {
         margin: 0 auto;
         padding: var(--spacing-xl) var(--spacing-xl) calc(var(--spacing-xl) * 1.5);
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
     }
 
     .bracket-tree-hint {
@@ -7864,7 +7878,7 @@ button.arena-card-action:focus-visible {
         margin: 0 auto;
         padding: var(--spacing-xl) var(--spacing-xl) calc(var(--spacing-xl) * 1.5);
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
     }
 
     .comparativa-column-header {
@@ -7938,7 +7952,8 @@ button.arena-card-action:focus-visible {
     }
 
     .comparativa-column-meta {
-        font-family: ui-monospace, Menlo, monospace;
+        font-family: var(--font-family);
+    font-variant-numeric: tabular-nums;
         font-weight: 600;
         font-size: 0.6875rem;
         letter-spacing: 0.03em;
@@ -7969,7 +7984,7 @@ button.arena-card-action:focus-visible {
         margin: 0 auto;
         padding: var(--spacing-xl) var(--spacing-xl) calc(var(--spacing-xl) * 1.5);
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
     }
 
     /* Data-dense dashboards: a stat-card row + progress/badge grids read as
@@ -7980,7 +7995,7 @@ button.arena-card-action:focus-visible {
         margin: 0 auto;
         padding: var(--spacing-xl) var(--spacing-xl) calc(var(--spacing-xl) * 1.5);
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
     }
 
     /* Self-contained centered content: a single result/persona card or an
@@ -7991,7 +8006,7 @@ button.arena-card-action:focus-visible {
         margin: 0 auto;
         padding: var(--spacing-xl) var(--spacing-xl) calc(var(--spacing-xl) * 1.5);
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
     }
 
     /* Prose content pages (/sobre, /tipus-de-torrons, /torro-agramunt-igp):
@@ -8002,7 +8017,7 @@ button.arena-card-action:focus-visible {
     #content-page-container {
         padding: var(--spacing-xl) var(--spacing-xl) calc(var(--spacing-xl) * 1.5);
         background-color: var(--color-background);
-        box-shadow: 0 0 80px rgba(58, 42, 28, 0.14);
+        box-shadow: none;
     }
 
     /* Wrapped is a self-contained dark "poster" card with its own surface and
@@ -8345,4 +8360,414 @@ img[src$="/generic.svg"] {
     border: 0;
     padding: 0;
     cursor: pointer;
+}
+
+/* ========================================
+   Style guide v2 — direction A "Guia" (Dec 2026)
+   Calm editorial food guide with a scoreboard inside. Source of truth:
+   the "Torrorèndum 2027 — design directions" canvas, style guide v2
+   artboard. This block sits last so it wins over the 2026 "Viral Drop"
+   rules above at equal specificity; tokens in :root carry the palette.
+   Rules: Young Serif (--font-family-heading) for headings, rank numbers
+   and the wordmark only; Instrument Sans for everything else. Burgundy
+   (--color-competition) only for the vote CTA, ranks 1-3, the score
+   marker and the user's pick. No sticker shadows, no tilted buttons.
+   ======================================== */
+
+body {
+    line-height: 1.55;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-family-heading);
+    font-weight: 400;
+    letter-spacing: normal;
+}
+
+h4, h5, h6 {
+    font-family: var(--font-family);
+    font-weight: 600;
+}
+
+/* Headline-sized display rules from the 2026 system move to the serif. */
+.hero-headline,
+.how-it-works-title,
+.arena-heading,
+.arena-name,
+.vote-card .torron-name,
+.leaderboard-title,
+.history-title,
+.modal-title,
+.stats-hero-title,
+.stats-tile-value,
+.torro-detail-title,
+.press-duel-names,
+.advent-door-num,
+.wrapped-stat-number,
+.reveal-torro-name,
+.content-callout-value,
+.comparativa-column-name,
+.comparativa-stat-value,
+.vote-context-rail-streak-number,
+.countdown-value,
+.hero-entry-elo,
+.podium-name,
+.league-rank {
+    font-family: var(--font-family-heading);
+    font-weight: 400;
+    letter-spacing: normal;
+}
+
+/* ---------- Site header (replaces #header + #topbar) ---------- */
+
+#site-header {
+    background: var(--color-background);
+    border-bottom: 1px solid var(--color-border);
+    position: relative;
+    z-index: 10;
+}
+
+.site-header-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "brand cta" "nav nav";
+    align-items: center;
+    gap: 6px 16px;
+}
+
+.site-wordmark {
+    grid-area: brand;
+    font-family: var(--font-family-heading);
+    font-size: 22px;
+    line-height: 1;
+    color: var(--color-text);
+    text-decoration: none;
+    padding: 10px 0;
+    justify-self: start;
+}
+
+.site-wordmark:hover {
+    color: var(--color-competition);
+}
+
+.site-vote-cta {
+    grid-area: cta;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: var(--radius-pill);
+    background: var(--color-competition);
+    color: var(--color-competition-contrast);
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: background-color var(--transition-fast);
+}
+
+.site-vote-cta:hover {
+    background: var(--color-competition-dark);
+    color: var(--color-competition-contrast);
+}
+
+.site-nav {
+    grid-area: nav;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -16px;
+    padding: 0 16px;
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+}
+
+.site-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.site-nav-link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+}
+
+.site-nav-link:hover {
+    color: var(--color-competition);
+}
+
+.site-nav-link.is-active {
+    color: var(--color-competition);
+    border-bottom-color: var(--color-competition);
+}
+
+.site-wordmark:focus-visible,
+.site-nav-link:focus-visible,
+.site-vote-cta:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+@media (min-width: 900px) {
+    .site-header-inner {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas: "brand nav cta";
+        padding: 12px 40px;
+        gap: 32px;
+    }
+    .site-wordmark {
+        font-size: 24px;
+    }
+    .site-nav {
+        margin: 0;
+        padding: 0;
+        mask-image: none;
+        gap: 8px;
+    }
+}
+
+/* ---------- Buttons: flat, round, no tilt ---------- */
+
+.btn,
+.btn:hover,
+.btn:active {
+    transform: none;
+    box-shadow: none;
+}
+
+.btn {
+    font-weight: 600;
+    border-radius: var(--radius-pill);
+}
+
+/* The one burgundy action on a page is "vote". */
+.hero-cta,
+.hero-cta:hover {
+    background-color: var(--color-competition);
+    color: var(--color-competition-contrast);
+}
+
+.hero-cta:hover {
+    background-color: var(--color-competition-dark);
+}
+
+/* ---------- Cards: flat surfaces with a hairline ---------- */
+
+.vote-card,
+.torron-card {
+    box-shadow: none;
+    transform: none;
+}
+
+/* Focus ring everywhere: 3 px burgundy, 2 px offset. */
+:focus-visible {
+    outline-color: var(--color-focus);
+}
+
+/* ---------- Labels: sentence case, no tracking ---------- */
+
+.countdown-label,
+.countdown-unit-label,
+.hero-badge,
+.hero-cta,
+.streak-label,
+.torron-brand,
+.eyebrow-text,
+.leaderboard-live-badge,
+.category-tag,
+.category-progress-pill,
+.stats-eyebrow,
+.stats-season-pill,
+.stats-rank-pill,
+.stats-tile-label,
+.stats-section-label,
+.history-eyebrow,
+.bracket-status-pill,
+.bracket-champion-label,
+.bracket-tree-hint-label,
+.bracket-round .section-title,
+#bracket-container .history-vs,
+.torro-detail-kicker,
+.torro-eyebrow,
+.torro-spec-label,
+.press-eyebrow,
+.press-champion-eyebrow,
+.press-champion-pill,
+.advent-badge,
+.advent-legend-label,
+.friends-eyebrow,
+.friends-podium-label,
+.wrapped-eyebrow,
+.wrapped-stat-label,
+.wrapped-card-eyebrow,
+.wrapped-bracket-key,
+.reveal-persona-badge,
+.reveal-torro-stat-label,
+.content-eyebrow,
+.content-callout-eyebrow,
+.comparativa-topic-eyebrow,
+.comparativa-card-label,
+.vote-context-rail-streak-label,
+.league-facts dt,
+.league-table thead th {
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+/* Numbers stay in the sans with tabular figures: Young Serif's
+   figures read as letters at small sizes (1 vs I). */
+.league-rank,
+.row-rank-number,
+.countdown-value,
+.hero-entry-elo,
+.stats-tile-value,
+.content-callout-value,
+.comparativa-stat-value,
+.wrapped-stat-number,
+.vote-context-rail-streak-number,
+.advent-door-num,
+.podium-elo,
+.category-votes,
+.streak-number {
+    font-family: var(--font-family);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+}
+
+.league-rank {
+    color: var(--color-competition);
+}
+
+/* ---------- Duel ---------- */
+
+.torron-card.vote-card {
+    border-radius: var(--radius-card);
+    box-shadow: none;
+}
+
+.torron-card:hover,
+.torron-card.vote-card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--color-competition);
+}
+
+.vote-card .torron-image {
+    border-radius: var(--border-radius);
+    background-color: var(--color-surface);
+}
+
+.torron-brand {
+    font-weight: 600;
+}
+
+.vote-vs-badge {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+    font-weight: 700;
+    animation: none;
+    box-shadow: 0 0 0 4px var(--color-background);
+}
+
+.torron-skip {
+    min-height: 44px;
+    text-decoration: underline;
+}
+
+@media (max-width: 639px) {
+    .torron-comparison.vote-duel {
+        flex-direction: column;
+        gap: 12px;
+        padding: 0 4px;
+    }
+    .torron-card.vote-card {
+        flex-direction: row;
+        gap: 14px;
+        align-items: flex-start;
+    }
+    .vote-card-media {
+        width: 112px;
+        flex: none;
+    }
+    .vote-card .torron-image {
+        height: 112px;
+    }
+    .vote-card-body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .vote-card .torron-brand {
+        margin-top: 2px;
+    }
+    .vote-card .torron-name {
+        font-size: 20px;
+        line-height: 1.2;
+        margin-top: 2px;
+    }
+    .torron-skip {
+        margin: 0;
+    }
+    /* Stacked cards: the VS sits on the right edge, clear of the text. */
+    .vote-vs-badge {
+        left: auto;
+        right: 20px;
+        transform: translateY(-50%);
+    }
+}
+
+/* ---------- Wide viewports: one calm surface, no paper column ---------- */
+
+@media (min-width: 1280px) {
+    #description {
+        box-shadow: none;
+    }
+}
+
+/* ---------- Data bars: sand track, burgundy only for the leader ---------- */
+
+.rating-fill {
+    background: var(--color-brand-gold);
+}
+
+.rank-1 .rating-fill {
+    background: var(--color-competition);
+}
+
+/* Editorial headings carry no decorative bullet. */
+.content-body h2::before {
+    display: none;
+}
+
+.vote-question {
+    font-size: 28px;
+    line-height: 1.15;
+    max-width: 480px;
+    margin: var(--spacing-md) auto 0;
+    padding: 0 var(--spacing-md);
+}
+
+@media (min-width: 1280px) {
+    .vote-question {
+        font-size: 36px;
+        max-width: none;
+        text-align: center;
+        margin-top: var(--spacing-lg);
+    }
 }
