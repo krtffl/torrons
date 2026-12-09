@@ -172,7 +172,7 @@ func (h *Handler) brandLeague(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "league",
-		Share:     ShareBar{Text: "Quina és la millor marca de torró? Totes les marques, a cegues i cara a cara 👉"},
+		Share:     ShareBar{Text: "Quina és la millor marca de torró? Totes les marques, a cegues i cara a cara"},
 		Path:      "/marques",
 		Eyebrow:   "Lliga de marques",
 		Title:     fmt.Sprintf("Rànquing de marques de torró %d", seasonYear()),
@@ -207,7 +207,7 @@ func (h *Handler) supermarketLeague(w http.ResponseWriter, r *http.Request) {
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "supermarkets",
 		OGImage:   "/public/assets/og/supermercats.png?v=2",
-		Share:     ShareBar{Text: "Quin és el millor torró de supermercat? Mercadona, Lidl, Carrefour, Dia... a cegues 👉"},
+		Share:     ShareBar{Text: "Quin és el millor torró de supermercat? Mercadona, Lidl, Carrefour, Dia... a cegues"},
 		Path:      "/supermercats",
 		Eyebrow:   "Lliga dels supers",
 		Title:     fmt.Sprintf("El millor torró de supermercat %d", seasonYear()),
@@ -254,7 +254,7 @@ func (h *Handler) brandPage(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "brand",
-		Share:     ShareBar{Text: fmt.Sprintf("Com queda %s contra les altres marques de torró? 👉", b.Name)},
+		Share:     ShareBar{Text: fmt.Sprintf("Com queda %s contra les altres marques de torró?", b.Name)},
 		Path:      "/marques/" + b.Id,
 		Eyebrow:   "Marca",
 		Title:     fmt.Sprintf("%s: %s, per vots", b.Name, lowerFirst(what)),
@@ -299,7 +299,7 @@ func (h *Handler) typePage(w http.ResponseWriter, r *http.Request) {
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "type",
 		VoteURL:   voteURLForType(t.Id),
-		Share:     ShareBar{Text: fmt.Sprintf("Quin és el millor %s? Vota a cegues 👉", name)},
+		Share:     ShareBar{Text: fmt.Sprintf("Quin és el millor %s? Vota a cegues", name)},
 		Path:      "/tipus/" + t.Id,
 		Eyebrow:   shortName(t.NameCa),
 		Title:     fmt.Sprintf("El millor %s %d", name, seasonYear()),

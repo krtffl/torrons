@@ -8799,8 +8799,8 @@ h4, h5, h6 {
 html { text-transform: lowercase; }
 /* Chrome and Safari reset text-transform on form controls; buttons are UI
    copy, so they follow the voice. Typed values stay as typed. */
-button, .btn { text-transform: lowercase; }
-input, textarea, select, option, code, pre, kbd, samp,
+button, .btn, select, option { text-transform: lowercase; }
+input, textarea, code, pre, kbd, samp,
 .keep-case, .friends-invite-link-text, .press-embed-textarea {
     text-transform: none;
 }
@@ -8876,7 +8876,10 @@ h1, h2, h3 { letter-spacing: -0.005em; }
     .site-footer-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-    .site-footer-inner { grid-template-columns: 300px 1fr; gap: 64px; }
+    .site-footer-inner { grid-template-columns: 240px 1fr; gap: 40px; }
+}
+@media (min-width: 1280px) {
+    .site-footer-inner { grid-template-columns: 260px 1fr; gap: 56px; }
     .site-footer-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
@@ -8926,14 +8929,14 @@ h1, h2, h3 { letter-spacing: -0.005em; }
 }
 .content-rail-links a:hover { color: var(--color-competition); }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
     #content-page-container.has-rail {
         max-width: var(--page-max);
         padding-left: var(--page-gutter);
         padding-right: var(--page-gutter);
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 280px;
-        column-gap: 72px;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        column-gap: clamp(48px, 5vw, 72px);
         align-items: start;
     }
     #content-page-container.has-rail > * { grid-column: 1; min-width: 0; }
@@ -8994,11 +8997,24 @@ h1, h2, h3 { letter-spacing: -0.005em; }
     .arena-list--main .arena-card--final,
     .arena-list--main > :last-child { grid-column: 1 / -1; }
 }
+@media (min-width: 900px) {
+    .arena-list--brands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (min-width: 1100px) {
     .arena-list--main { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .arena-list--main .arena-card--final { grid-column: span 3; }
     .arena-list--main > :last-child { grid-column: span 1; }
-    .arena-list--brands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Phones: brand duels as a compact two-column grid of names. */
+@media (max-width: 759px) {
+    .arena-list--brands {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .arena-list--brands .arena-card-action { height: 100%; padding: 14px; }
+    .arena-list--brands .arena-description { display: none; }
+    .arena-list--brands .arena-name { font-size: 18px; }
 }
 @media (min-width: 760px) {
     .arena-intro { padding-left: 0; padding-right: 0; }
@@ -9105,8 +9121,33 @@ h1, h2, h3 { letter-spacing: -0.005em; }
 @media (min-width: 760px) {
     .edition-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1280px) {
     .edition-types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Each podium row: rank | name over brand and price | score. */
+.edition-types .edition-podium { list-style: none; padding: 0; counter-reset: podium; }
+.edition-types .edition-podium li {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    column-gap: 8px;
+    align-items: baseline;
+}
+.edition-types .edition-podium li::before {
+    content: counter(podium);
+    counter-increment: podium;
+    grid-row: 1 / 3;
+    color: var(--color-text-light);
+    font-variant-numeric: tabular-nums;
+}
+.edition-types .edition-podium li > a { grid-column: 2; }
+.edition-types .edition-podium .league-sub { grid-column: 2; display: block; }
+.edition-types .edition-podium-score {
+    float: none;
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: center;
+    text-align: right;
+    white-space: nowrap;
 }
 
 /* ---------- home: bigger duel preview, flat countdown card ---------- */
@@ -9149,3 +9190,39 @@ h1, h2, h3 { letter-spacing: -0.005em; }
     #torro-detail-container .torro-related-image { width: 56px; height: 56px; margin: 0; flex: none; }
     #torro-detail-container .torro-related-name { font-size: 14px; }
 }
+
+/* ---------- review fixes (v2.1) ---------- */
+/* Home: copy, pill and CTA share the heading's left edge. */
+@media (min-width: 1024px) {
+    #description .hero-cta { margin-left: 0; }
+    #description .hero-badge-row { padding-left: 0; padding-right: 0; }
+}
+/* Press: full-width rows; the two small stat cards pair up. */
+@media (min-width: 1024px) {
+    #press-container .press-stack { grid-template-columns: minmax(0, 1fr); }
+    #press-container .press-substats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+    #press-container .press-substats > * { margin: 0; }
+}
+/* Product page related names follow the row cards' left alignment. */
+#torro-detail-container .torro-related-name { text-align: left; }
+/* Personal stats on phones: a text link instead of a big pill per row. */
+@media (max-width: 768px) {
+    #stats-container .category-progress-item { padding: 14px 16px; }
+    #stats-container .category-progress-actions { flex-direction: row; align-items: baseline; justify-content: space-between; }
+    #stats-container .category-progress-cta {
+        padding: 0;
+        min-height: 0;
+        background: none;
+        color: var(--color-competition);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+/* Short pages: the footer sits at the bottom of the viewport. */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > #main-content { flex: 1 0 auto; }

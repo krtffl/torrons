@@ -73,7 +73,7 @@ func (d WrappedData) toFrame() frame {
 		kicker: fmt.Sprintf("RESUM %d", time.Now().Year()),
 		footer: footerContent{
 			shortLink:   "torro.cat",
-			showSponsor: true,
+			showSponsor: false, // no sponsor yet: never print the placeholder on a public image
 			sponsorLine: sponsorPlaceholder,
 		},
 	}

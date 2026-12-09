@@ -60,7 +60,7 @@ func (d Data) toFrame() frame {
 		kicker: "EL TEU RESULTAT",
 		footer: footerContent{
 			shortLink:   "torro.cat",
-			showSponsor: true,
+			showSponsor: false, // no sponsor yet: never print the placeholder on a public image
 			sponsorLine: sponsorPlaceholder,
 		},
 	}

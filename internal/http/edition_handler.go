@@ -226,9 +226,9 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	c.Share = ShareBar{URL: siteBaseURL + c.Path, Lang: lang}
 	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=2", ed.Year, lang)
 	if es {
-		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... a ciegas. Vota antes de Reyes 👉", ed.Year)
+		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... a ciegas. Vota antes de Reyes", ed.Year)
 	} else {
-		c.Share.Text = fmt.Sprintf("Rànquing de torrons Nadal %d: totes les marques, a cegues. Vota abans de Reis 👉", ed.Year)
+		c.Share.Text = fmt.Sprintf("Rànquing de torrons Nadal %d: totes les marques, a cegues. Vota abans de Reis", ed.Year)
 	}
 	return c
 }

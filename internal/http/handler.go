@@ -32,6 +32,7 @@ var templateFuncs = template.FuncMap{
 	"thousands":      thousands,
 	"hasPrefix":      strings.HasPrefix,
 	"trimPrefix":     strings.TrimPrefix,
+	"hasSuffix":      strings.HasSuffix,
 }
 
 // queryComponent escapes s for a query-string value with spaces as %20:

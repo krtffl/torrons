@@ -29,7 +29,7 @@ func (d PressKitData) toFrame() frame {
 		kicker: "RESULTATS OFICIALS",
 		footer: footerContent{
 			shortLink:   "torro.cat",
-			showSponsor: true,
+			showSponsor: false, // no sponsor yet: never print the placeholder on a public image
 			sponsorLine: sponsorPlaceholder,
 		},
 	}

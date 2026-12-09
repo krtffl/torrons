@@ -61,7 +61,9 @@ func (c *canvas) drawHeader(kicker string) {
 // tiles/divider/cards, each capped in how much they can grow) never
 // collides with it in practice - see the package's render+inspect tests.
 func (c *canvas) drawFooter(f footerContent) {
-	y := footerTop
+	// The placeholder QR (not scannable) is no longer drawn: a fake code on
+	// a public share image misleads. The footer keeps its old bottom edge.
+	y := footerTop + qrBoxSize + 2*qrPad + footerGapA + footerGapB
 
 	const prefix = "Descobreix el teu torró a "
 	taglineFace := c.face(styleSerifItalic, sizeFooterTagline)
@@ -72,11 +74,6 @@ func (c *canvas) drawFooter(f footerContent) {
 	c.drawLine(prefix, startX, y, styleSerifItalic, sizeFooterTagline, 0, creamAlpha(0x9E))
 	y = c.drawLine(f.shortLink, startX+prefixW, y, styleSansBold, sizeFooterTagline, 0, colorGold)
 	y += footerGapA
-
-	qrTotal := qrBoxSize + 2*qrPad
-	qrX := (CanvasWidth - qrTotal) / 2
-	c.drawQR(qrX, y)
-	y += qrTotal + footerGapB
 
 	y = c.drawCenteredLine("#Torrorèndum", y, styleSansBold, sizeHashtag, trackHashtag, creamAlpha(0x80))
 
