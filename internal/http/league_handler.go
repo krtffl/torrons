@@ -76,16 +76,20 @@ type ShareBar struct {
 // template.URL is safe because every dynamic part goes through
 // queryComponent and the hosts are fixed.
 
+// LowerText is the share message in the site's all-lowercase voice
+// (brand trait, style guide v2). Every share surface goes through it.
+func (s ShareBar) LowerText() string { return strings.ToLower(s.Text) }
+
 func (s ShareBar) WhatsApp() template.URL {
-	return template.URL("https://wa.me/?text=" + queryComponent(s.Text+" "+s.URL))
+	return template.URL("https://wa.me/?text=" + queryComponent(s.LowerText()+" "+s.URL))
 }
 
 func (s ShareBar) Telegram() template.URL {
-	return template.URL("https://t.me/share/url?url=" + queryComponent(s.URL) + "&text=" + queryComponent(s.Text))
+	return template.URL("https://t.me/share/url?url=" + queryComponent(s.URL) + "&text=" + queryComponent(s.LowerText()))
 }
 
 func (s ShareBar) X() template.URL {
-	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.Text) + "&url=" + queryComponent(s.URL))
+	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.LowerText()) + "&url=" + queryComponent(s.URL))
 }
 
 func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {

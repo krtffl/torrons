@@ -105,7 +105,8 @@ func (c *canvas) drawSponsorPill(label string, y int) {
 // would need a QR encoding library this task doesn't call for).
 func (c *canvas) drawQR(x, y int) {
 	boxSize := qrBoxSize + 2*qrPad
-	fillRoundedRect(c.img, image.Rect(x, y, x+boxSize, y+boxSize), 20, colorCream)
+	fillRoundedRect(c.img, image.Rect(x, y, x+boxSize, y+boxSize), 20, colorCardBg)
+	strokeRoundedRect(c.img, image.Rect(x, y, x+boxSize, y+boxSize), 20, 2, colorTileBorder)
 
 	gx, gy := x+qrPad, y+qrPad
 	for row := 0; row < qrGrid; row++ {
@@ -130,7 +131,7 @@ func (c *canvas) drawQR(x, y int) {
 	drawFinder := func(fx, fy int) {
 		fillRoundedRect(c.img, image.Rect(fx, fy, fx+qrFinder, fy+qrFinder), 6, colorCardInk)
 		pad := 8
-		fillRoundedRect(c.img, image.Rect(fx+pad, fy+pad, fx+qrFinder-pad, fy+qrFinder-pad), 3, colorCream)
+		fillRoundedRect(c.img, image.Rect(fx+pad, fy+pad, fx+qrFinder-pad, fy+qrFinder-pad), 3, colorCardBg)
 		inner := 16
 		ix := fx + (qrFinder-inner)/2
 		iy := fy + (qrFinder-inner)/2
@@ -382,7 +383,7 @@ func (c *canvas) drawInfoCard(card infoCard, y int) int {
 	cardH := cardPadY*2 + topBlockH + statsH + footnoteH
 	rect := image.Rect(cardPaddingX, y, CanvasWidth-cardPaddingX, y+cardH)
 	fillRoundedRect(c.img, rect, cardRadius, colorCardBg)
-	strokeRoundedRect(c.img, rect, cardRadius, cardBorderWidth, goldAlpha(0xFF))
+	strokeRoundedRect(c.img, rect, cardRadius, cardBorderWidth, colorTileBorder)
 
 	contentX := cardPaddingX + cardPadX
 	contentTopY := y + cardPadY

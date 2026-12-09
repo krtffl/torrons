@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="El quadre eliminatori de {{ .ClassName }} al Torrorèndum {{ seasonYear }}: enfrontaments directes ronda a ronda fins a la Gran Final.">
+    <meta name="description" content="el quadre eliminatori de {{ .ClassName | lower }} al torrorèndum {{ seasonYear }}: enfrontaments directes ronda a ronda fins a la gran final.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://torro.cat/bracket/{{ .ClassId }}">
 
@@ -23,19 +23,19 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://torro.cat/bracket/{{ .ClassId }}">
-    <meta property="og:title" content="Bracket {{ .ClassName }} - Torrorèndum {{ seasonYear }}">
-    <meta property="og:description" content="El quadre eliminatori de {{ .ClassName }}: enfrontaments directes fins a la Gran Final.">
+    <meta property="og:title" content="bracket {{ .ClassName | lower }} - torrorèndum {{ seasonYear }}">
+    <meta property="og:description" content="el quadre eliminatori de {{ .ClassName | lower }}: enfrontaments directes fins a la gran final.">
     <meta property="og:image" content="https://torro.cat/public/assets/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
-    <meta property="og:site_name" content="Torrorèndum {{ seasonYear }}">
+    <meta property="og:site_name" content="torrorèndum {{ seasonYear }}">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://torro.cat/bracket/{{ .ClassId }}">
-    <meta name="twitter:title" content="Bracket {{ .ClassName }} - Torrorèndum {{ seasonYear }}">
-    <meta name="twitter:description" content="El quadre eliminatori de {{ .ClassName }}: enfrontaments directes fins a la Gran Final.">
+    <meta name="twitter:title" content="bracket {{ .ClassName | lower }} - torrorèndum {{ seasonYear }}">
+    <meta name="twitter:description" content="el quadre eliminatori de {{ .ClassName | lower }}: enfrontaments directes fins a la gran final.">
     <meta name="twitter:image" content="https://torro.cat/public/assets/og-image.jpg">
 
     <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
@@ -49,7 +49,7 @@
     <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-1">
     <script src="/public/js/htmx.min.js" defer></script>
     <script src="/public/js/json-enc.js" defer></script>
-    <title>Bracket {{ .ClassName }} - Torrorèndum {{ seasonYear }}</title>
+    <title>bracket {{ .ClassName | lower }} - torrorèndum {{ seasonYear }}</title>
   </head>
   <body hx-indicator="#loading-indicator">
       <!-- Global loading indicator -->
@@ -197,7 +197,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Vota en el bracket eliminatori dels torrons {{ seasonYear }}">
+    <meta name="description" content="vota en el bracket eliminatori dels torrons {{ seasonYear }}">
     <!-- noindex: serveBracketVoteCard shows a randomly-drawn still-open
          match per viewer, so this URL has no single stable canonical
          content (same reasoning as vote.html). -->
@@ -205,18 +205,18 @@
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Vota al bracket - Torrorèndum {{ seasonYear }}">
-    <meta property="og:description" content="Vota en el bracket eliminatori dels torrons {{ seasonYear }}">
+    <meta property="og:title" content="vota al bracket - torrorèndum {{ seasonYear }}">
+    <meta property="og:description" content="vota en el bracket eliminatori dels torrons {{ seasonYear }}">
     <meta property="og:image" content="https://torro.cat/public/assets/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
-    <meta property="og:site_name" content="Torrorèndum {{ seasonYear }}">
+    <meta property="og:site_name" content="torrorèndum {{ seasonYear }}">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Vota al bracket - Torrorèndum {{ seasonYear }}">
-    <meta name="twitter:description" content="Vota en el bracket eliminatori dels torrons {{ seasonYear }}">
+    <meta name="twitter:title" content="vota al bracket - torrorèndum {{ seasonYear }}">
+    <meta name="twitter:description" content="vota en el bracket eliminatori dels torrons {{ seasonYear }}">
     <meta name="twitter:image" content="https://torro.cat/public/assets/og-image.jpg">
 
     <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
@@ -230,7 +230,7 @@
     <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-1">
     <script src="/public/js/htmx.min.js" defer></script>
     <script src="/public/js/json-enc.js" defer></script>
-    <title>Vota al bracket - Torrorèndum {{ seasonYear }}</title>
+    <title>vota al bracket - torrorèndum {{ seasonYear }}</title>
   </head>
   <body hx-indicator="#loading-indicator">
       <!-- Global loading indicator -->

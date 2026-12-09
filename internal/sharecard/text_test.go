@@ -30,7 +30,7 @@ func TestWrapTextNeverSplitsAWord(t *testing.T) {
 	// A single word wider than maxWidthPx must still come back as its own
 	// line rather than being split mid-word.
 	lines := wrapText(face, "Torrorendumdemocratitzacionalment", 10, 0)
-	if len(lines) != 1 || lines[0] != "Torrorendumdemocratitzacionalment" {
+	if len(lines) != 1 || lines[0] != "torrorendumdemocratitzacionalment" {
 		t.Errorf("wrapText() with an overlong single word = %v, want it unsplit", lines)
 	}
 }

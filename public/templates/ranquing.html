@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Rànquing de torrons actualitzat: els millors torrons segons {{ if gt .TotalVotes 0 }}{{ .TotalVotes }} vots en{{ end }} duels cara a cara de la comunitat. Classificació ELO oberta, amb els líders de cada categoria.">
+    <meta name="description" content="rànquing de torrons actualitzat: els millors torrons segons {{ if gt .TotalVotes 0 }}{{ .TotalVotes | lower }} vots en{{ end }} duels cara a cara de la comunitat. classificació elo oberta, amb els líders de cada categoria.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://torro.cat/ranquing-de-torrons">
     <!-- Language pair with the Spanish twin (/es/ranking-de-turrones);
@@ -49,19 +49,19 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://torro.cat/ranquing-de-torrons">
-    <meta property="og:title" content="Rànquing de torrons {{ seasonYear }} — La classificació de la comunitat">
-    <meta property="og:description" content="Els millors torrons segons {{ if gt .TotalVotes 0 }}{{ .TotalVotes }} vots en{{ end }} duels cara a cara. Classificació ELO oberta i actualitzada.">
+    <meta property="og:title" content="rànquing de torrons {{ seasonYear }} — la classificació de la comunitat">
+    <meta property="og:description" content="els millors torrons segons {{ if gt .TotalVotes 0 }}{{ .TotalVotes | lower }} vots en{{ end }} duels cara a cara. classificació elo oberta i actualitzada.">
     <meta property="og:image" content="https://torro.cat/public/assets/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
-    <meta property="og:site_name" content="Torrorèndum {{ seasonYear }}">
+    <meta property="og:site_name" content="torrorèndum {{ seasonYear }}">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://torro.cat/ranquing-de-torrons">
-    <meta name="twitter:title" content="Rànquing de torrons {{ seasonYear }} — La classificació de la comunitat">
-    <meta name="twitter:description" content="Els millors torrons segons els duels votats per la comunitat.">
+    <meta name="twitter:title" content="rànquing de torrons {{ seasonYear }} — la classificació de la comunitat">
+    <meta name="twitter:description" content="els millors torrons segons els duels votats per la comunitat.">
     <meta name="twitter:image" content="https://torro.cat/public/assets/og-image.jpg">
 
     <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
@@ -75,7 +75,7 @@
     <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-1">
     <script src="/public/js/htmx.min.js" defer></script>
     <script src="/public/js/json-enc.js" defer></script>
-    <title>Rànquing de torrons {{ seasonYear }} — Els millors torrons segons els vots</title>
+    <title>rànquing de torrons {{ seasonYear }} — els millors torrons segons els vots</title>
   </head>
   <body hx-indicator="#loading-indicator">
       <!-- Global loading indicator -->

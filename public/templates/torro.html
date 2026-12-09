@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ .Torro.Name }} de {{ .Torro.BrandName }}{{ if .Torro.HasClassName }} ({{ .Torro.ClassName }}){{ end }}: fitxa del producte, puntuació ELO i posició al rànquing comunitari. Vota'l en duels al Torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
+    <meta name="description" content="{{ .Torro.Name | lower }} de {{ .Torro.BrandName | lower }}{{ if .Torro.HasClassName }} ({{ .Torro.ClassName | lower }}){{ end }}: fitxa del producte, puntuació elo i posició al rànquing comunitari. vota'l en duels al torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://torro.cat/torro/{{ .Torro.Id }}">
 
@@ -45,20 +45,20 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://torro.cat/torro/{{ .Torro.Id }}">
-    <meta property="og:title" content="{{ .Torro.Name }} - Torrorèndum {{ seasonYear }}">
-    <meta property="og:description" content="{{ .Torro.Name }} - vota'l al Torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
+    <meta property="og:title" content="{{ .Torro.Name | lower }} - torrorèndum {{ seasonYear }}">
+    <meta property="og:description" content="{{ .Torro.Name | lower }} - vota'l al torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
     <!-- Product photo (not the generic site card): shares of a product page
          should show the product. Dimensions vary per photo, so no
          og:image:width/height here. -->
     <meta property="og:image" content="https://torro.cat/public/images/{{ .Torro.Image }}">
     <meta property="og:locale" content="ca_ES">
-    <meta property="og:site_name" content="Torrorèndum {{ seasonYear }}">
+    <meta property="og:site_name" content="torrorèndum {{ seasonYear }}">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://torro.cat/torro/{{ .Torro.Id }}">
-    <meta name="twitter:title" content="{{ .Torro.Name }} - Torrorèndum {{ seasonYear }}">
-    <meta name="twitter:description" content="{{ .Torro.Name }} - vota'l al Torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
+    <meta name="twitter:title" content="{{ .Torro.Name | lower }} - torrorèndum {{ seasonYear }}">
+    <meta name="twitter:description" content="{{ .Torro.Name | lower }} - vota'l al torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
     <meta name="twitter:image" content="https://torro.cat/public/images/{{ .Torro.Image }}">
 
     <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
@@ -72,7 +72,7 @@
     <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-1">
     <script src="/public/js/htmx.min.js" defer></script>
     <script src="/public/js/json-enc.js" defer></script>
-    <title>{{ .Torro.Name }} · {{ .Torro.BrandName }} - Torrorèndum {{ seasonYear }}</title>
+    <title>{{ .Torro.Name | lower }} · {{ .Torro.BrandName | lower }} - torrorèndum {{ seasonYear }}</title>
   </head>
   <body hx-indicator="#loading-indicator">
       <!-- Global loading indicator -->

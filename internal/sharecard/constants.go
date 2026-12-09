@@ -11,7 +11,9 @@ import "image/color"
 // presskit.go should never need to change when the brand pass moves on
 // to its next iteration — only the values below should.
 //
-// This is the "dark cacau/gold" design from
+// Style guide v2 (direction A "Guia", Dec 2026): almond ground, ink text,
+// burgundy accent. The names below (cream, gold) are kept from the earlier
+// "dark cacau/gold" design from
 // docs/design-deliverables/Torrorendum Story Card.dc.html, replacing the
 // v1 engine's plain placeholder palette entirely.
 // ---------------------------------------------------------------------
@@ -30,9 +32,9 @@ const (
 // gradient is a faithful simplification of the diagonal one - not worth the
 // extra complexity of a true diagonal gradient for a background wash.
 var (
-	colorBgTop    = color.RGBA{R: 0x24, G: 0x18, B: 0x12, A: 0xFF}
-	colorBgMid    = color.RGBA{R: 0x33, G: 0x21, B: 0x19, A: 0xFF}
-	colorBgBottom = color.RGBA{R: 0x4A, G: 0x21, B: 0x30, A: 0xFF}
+	colorBgTop    = color.RGBA{R: 0xF6, G: 0xEF, B: 0xE2, A: 0xFF}
+	colorBgMid    = color.RGBA{R: 0xF6, G: 0xEF, B: 0xE2, A: 0xFF}
+	colorBgBottom = color.RGBA{R: 0xEF, G: 0xE6, B: 0xD6, A: 0xFF}
 )
 
 // Core brand colors.
@@ -50,16 +52,16 @@ var (
 // behave identically either way, but everything here is NRGBA for
 // consistency and so nothing has to be re-typed the day it gains an alpha.
 var (
-	colorCream      = color.NRGBA{R: 0xFF, G: 0xFA, B: 0xF1, A: 0xFF} // #FFFAF1 - headline text, card background
-	colorGold       = color.NRGBA{R: 0xEF, G: 0xC2, B: 0x6E, A: 0xFF} // #EFC26E - accent/highlight
-	colorCardInk    = color.NRGBA{R: 0x3A, G: 0x2A, B: 0x1C, A: 0xFF} // #3A2A1C - dark text on the cream card
-	colorTagInk     = color.NRGBA{R: 0xB9, G: 0x6F, B: 0x26, A: 0xFF} // #B96F26 - card tag/category line
-	colorMetaInk    = color.NRGBA{R: 0x6B, G: 0x5A, B: 0x44, A: 0xFF} // #6B5A44 - small labels on the cream card
-	colorHeadToHead = color.NRGBA{R: 0x8A, G: 0x26, B: 0x38, A: 0xFF} // #8A2638 - the "en duels" stat value
-	colorCardBg     = color.NRGBA{R: 0xFF, G: 0xFA, B: 0xF1, A: 0xFF} // #FFFAF1 - result/info card fill
-	colorTileBg     = color.NRGBA{R: 0xFF, G: 0xFA, B: 0xF1, A: 0x0F} // rgba(255,250,241,.06)
-	colorTileBorder = color.NRGBA{R: 0xFF, G: 0xFA, B: 0xF1, A: 0x24} // rgba(255,250,241,.14)
-	colorDotDim     = color.NRGBA{R: 0xFF, G: 0xFA, B: 0xF1, A: 0x29} // rgba(255,250,241,.16)
+	colorCream      = color.NRGBA{R: 0x2B, G: 0x1D, B: 0x14, A: 0xFF} // #FFFAF1 - headline text, card background
+	colorGold       = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #EFC26E - accent/highlight
+	colorCardInk    = color.NRGBA{R: 0x2B, G: 0x1D, B: 0x14, A: 0xFF} // #3A2A1C - dark text on the cream card
+	colorTagInk     = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #B96F26 - card tag/category line
+	colorMetaInk    = color.NRGBA{R: 0x6B, G: 0x5A, B: 0x47, A: 0xFF} // #6B5A44 - small labels on the cream card
+	colorHeadToHead = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #8A2638 - the "en duels" stat value
+	colorCardBg     = color.NRGBA{R: 0xFF, G: 0xFB, B: 0xF4, A: 0xFF} // #FFFAF1 - result/info card fill
+	colorTileBg     = color.NRGBA{R: 0xFF, G: 0xFB, B: 0xF4, A: 0xFF} // rgba(255,250,241,.06)
+	colorTileBorder = color.NRGBA{R: 0xE2, G: 0xD5, B: 0xBD, A: 0xFF} // rgba(255,250,241,.14)
+	colorDotDim     = color.NRGBA{R: 0xD9, G: 0xBF, B: 0xA0, A: 0xFF} // rgba(255,250,241,.16)
 	colorPhotoA     = color.NRGBA{R: 0xF0, G: 0xDF, B: 0xC2, A: 0xFF} // card photo placeholder stripes
 	colorPhotoB     = color.NRGBA{R: 0xE2, G: 0xCB, B: 0x9E, A: 0xFF}
 	colorPhotoInk   = color.NRGBA{R: 0x8A, G: 0x74, B: 0x58, A: 0xFF}
@@ -71,13 +73,13 @@ var (
 // rule...). See the color.NRGBA doc comment above for why straight (not
 // premultiplied) alpha matters here.
 func creamAlpha(a uint8) color.NRGBA {
-	return color.NRGBA{R: 0xFF, G: 0xFA, B: 0xF1, A: a}
+	return color.NRGBA{R: 0x2B, G: 0x1D, B: 0x14, A: a}
 }
 
 // goldAlpha returns colorGold at a given straight alpha, for the ambient
 // glow/ring and pill borders.
 func goldAlpha(a uint8) color.NRGBA {
-	return color.NRGBA{R: 0xEF, G: 0xC2, B: 0x6E, A: a}
+	return color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: a}
 }
 
 // Layout: fixed bands, in pixels. The header is anchored to the top of the
@@ -179,16 +181,16 @@ const (
 // Letter-tracking (extra space added between glyphs), in px, for the
 // mockup's many letter-spaced uppercase labels.
 const (
-	trackKicker     = 2.0
-	trackHeroLbl    = 5.0
-	trackPill       = 2.5
-	trackDivider    = 3.0
-	trackTileLbl    = 0.4
-	trackTag        = 0.4
-	trackStatLbl    = 0.4
-	trackHashtag    = 1.5
-	trackSponsor    = 0.4
-	trackDotCaption = 0.4
+	trackKicker     = 0
+	trackHeroLbl    = 0
+	trackPill       = 0
+	trackDivider    = 0
+	trackTileLbl    = 0
+	trackTag        = 0
+	trackStatLbl    = 0
+	trackHashtag    = 0
+	trackSponsor    = 0
+	trackDotCaption = 0
 )
 
 // QR placeholder geometry (see canvas.go's drawQR): an 8x8 grid of 16px
