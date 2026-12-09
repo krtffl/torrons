@@ -93,16 +93,20 @@ type ShareBar struct {
 // template.URL is safe because every dynamic part goes through
 // queryComponent and the hosts are fixed.
 
+// LowerText is the share message in the site's all-lowercase voice
+// (brand trait, style guide v2). Every share surface goes through it.
+func (s ShareBar) LowerText() string { return strings.ToLower(s.Text) }
+
 func (s ShareBar) WhatsApp() template.URL {
-	return template.URL("https://wa.me/?text=" + queryComponent(s.Text+" "+s.URL))
+	return template.URL("https://wa.me/?text=" + queryComponent(s.LowerText()+" "+s.URL))
 }
 
 func (s ShareBar) Telegram() template.URL {
-	return template.URL("https://t.me/share/url?url=" + queryComponent(s.URL) + "&text=" + queryComponent(s.Text))
+	return template.URL("https://t.me/share/url?url=" + queryComponent(s.URL) + "&text=" + queryComponent(s.LowerText()))
 }
 
 func (s ShareBar) X() template.URL {
-	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.Text) + "&url=" + queryComponent(s.URL))
+	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.LowerText()) + "&url=" + queryComponent(s.URL))
 }
 
 func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
@@ -125,7 +129,7 @@ func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
 func (h *Handler) renderLeague(w http.ResponseWriter, r *http.Request, c LeagueContent, s *leagueSnapshot) {
 	c.HX = isHX(r)
 	if c.OGImage == "" {
-		c.OGImage = "/public/assets/og/marques.png"
+		c.OGImage = "/public/assets/og/marques.png?v=2"
 	}
 	if c.VoteURL == "" {
 		c.VoteURL = "/vota"
@@ -168,7 +172,7 @@ func (h *Handler) brandLeague(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "league",
-		Share:     ShareBar{Text: "Quina és la millor marca de torró? Totes les marques, a cegues i cara a cara 👉"},
+		Share:     ShareBar{Text: "Quina és la millor marca de torró? Totes les marques, a cegues i cara a cara"},
 		Path:      "/marques",
 		Eyebrow:   "Lliga de marques",
 		Title:     fmt.Sprintf("Rànquing de marques de torró %d", seasonYear()),
@@ -202,8 +206,8 @@ func (h *Handler) supermarketLeague(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "supermarkets",
-		OGImage:   "/public/assets/og/supermercats.png",
-		Share:     ShareBar{Text: "Quin és el millor torró de supermercat? Mercadona, Lidl, Carrefour, Dia... a cegues 👉"},
+		OGImage:   "/public/assets/og/supermercats.png?v=2",
+		Share:     ShareBar{Text: "Quin és el millor torró de supermercat? Mercadona, Lidl, Carrefour, Dia... a cegues"},
 		Path:      "/supermercats",
 		Eyebrow:   "Lliga dels supers",
 		Title:     fmt.Sprintf("El millor torró de supermercat %d", seasonYear()),
@@ -250,7 +254,7 @@ func (h *Handler) brandPage(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "brand",
-		Share:     ShareBar{Text: fmt.Sprintf("Com queda %s contra les altres marques de torró? 👉", b.Name)},
+		Share:     ShareBar{Text: fmt.Sprintf("Com queda %s contra les altres marques de torró?", b.Name)},
 		Path:      "/marques/" + b.Id,
 		Eyebrow:   "Marca",
 		Title:     fmt.Sprintf("%s: %s, per vots", b.Name, lowerFirst(what)),
@@ -295,7 +299,7 @@ func (h *Handler) typePage(w http.ResponseWriter, r *http.Request) {
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "type",
 		VoteURL:   voteURLForType(t.Id),
-		Share:     ShareBar{Text: fmt.Sprintf("Quin és el millor %s? Vota a cegues 👉", name)},
+		Share:     ShareBar{Text: fmt.Sprintf("Quin és el millor %s? Vota a cegues", name)},
 		Path:      "/tipus/" + t.Id,
 		Eyebrow:   shortName(t.NameCa),
 		Title:     fmt.Sprintf("El millor %s %d", name, seasonYear()),

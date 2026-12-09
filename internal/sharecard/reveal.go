@@ -71,8 +71,8 @@ func (d RevealData) toFrame() frame {
 	f := frame{
 		kicker: "MOMENT DESTACAT",
 		footer: footerContent{
-			shortLink:   "torrorendum.cat",
-			showSponsor: true,
+			shortLink:   "torro.cat",
+			showSponsor: false, // no sponsor yet: never print the placeholder on a public image
 			sponsorLine: sponsorPlaceholder,
 		},
 	}

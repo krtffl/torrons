@@ -27,9 +27,9 @@ import (
 //
 // See assets/fonts/README.md for exactly which fonts these are and why.
 var (
-	//go:embed assets/fonts/LiberationSans-Bold.ttf
+	//go:embed assets/fonts/InstrumentSans-Bold.ttf
 	sansBoldTTF []byte
-	//go:embed assets/fonts/LiberationSerif-Italic.ttf
+	//go:embed assets/fonts/YoungSerif-Regular.ttf
 	serifItalicTTF []byte
 
 	sansBoldFont    *sfnt.Font
@@ -84,9 +84,16 @@ func newFace(style fontStyle, size float64) font.Face {
 	return face
 }
 
+// lower puts every string on a card in the site's all-lowercase voice
+// (brand trait, style guide v2). It is applied at the measuring, wrapping
+// and drawing entry points, so frame builders can keep natural casing and
+// widths always match what gets drawn.
+func lower(text string) string { return strings.ToLower(text) }
+
 // measureWidth returns the pixel width `text` would occupy at the given
 // style/size, without drawing anything.
 func measureWidth(face font.Face, text string) int {
+	text = lower(text)
 	d := font.Drawer{Face: face}
 	return d.MeasureString(text).Ceil()
 }
@@ -118,6 +125,7 @@ func measure(face font.Face, text string, tracking float64) int {
 // immediately below it (based on the face's line height), so callers can
 // stack lines without recomputing line heights by hand.
 func (c *canvas) drawText(text string, x, y int, style fontStyle, size float64, col color.Color) int {
+	text = lower(text)
 	face := c.face(style, size)
 	m := face.Metrics()
 	if text != "" {
@@ -138,6 +146,7 @@ func (c *canvas) drawText(text string, x, y int, style fontStyle, size float64, 
 // font.Drawer has no native letter-spacing support, so this draws rune by
 // rune and manually advances the pen by (glyph advance + tracking).
 func (c *canvas) drawTracked(text string, x, y int, style fontStyle, size, tracking float64, col color.Color) int {
+	text = lower(text)
 	face := c.face(style, size)
 	m := face.Metrics()
 	if text != "" {
@@ -247,6 +256,7 @@ func (c *canvas) drawCenteredInRect(r image.Rectangle, text string, style fontSt
 // single word, so a word wider than maxWidthPx will still overflow on its
 // own line - acceptable for a card with short, human-authored copy.
 func wrapText(face font.Face, text string, maxWidthPx int, tracking float64) []string {
+	text = lower(text)
 	words := strings.Fields(text)
 	if len(words) == 0 {
 		return nil

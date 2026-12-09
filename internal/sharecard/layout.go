@@ -35,7 +35,7 @@ func (c *canvas) drawHeader(kicker string) {
 
 	// Wordmark.
 	const wordmarkText = "torrorèndum"
-	wmFace := c.face(styleSansBold, sizeWordmark)
+	wmFace := c.face(styleSerifItalic, sizeWordmark)
 	wmTextW := measureWidth(wmFace, wordmarkText)
 	totalW := wordmarkRingDiameter + headerGap + wmTextW
 	wmX := CanvasWidth - paddingX - totalW
@@ -45,7 +45,7 @@ func (c *canvas) drawHeader(kicker string) {
 	fillCircle(c.img, ringCX, rowCenterY, wordmarkDotRadius, colorGold)
 	wmTextX := ringCX + wordmarkRingDiameter/2 + headerGap
 	wmTextY := vcenter(rowTop, headerRowHeight, wmFace.Metrics().Height.Ceil())
-	c.drawLine(wordmarkText, wmTextX, wmTextY, styleSansBold, sizeWordmark, 0, colorCream)
+	c.drawLine(wordmarkText, wmTextX, wmTextY, styleSerifItalic, sizeWordmark, 0, colorCream)
 }
 
 // ---------------------------------------------------------------------
@@ -61,7 +61,9 @@ func (c *canvas) drawHeader(kicker string) {
 // tiles/divider/cards, each capped in how much they can grow) never
 // collides with it in practice - see the package's render+inspect tests.
 func (c *canvas) drawFooter(f footerContent) {
-	y := footerTop
+	// The placeholder QR (not scannable) is no longer drawn: a fake code on
+	// a public share image misleads. The footer keeps its old bottom edge.
+	y := footerTop + qrBoxSize + 2*qrPad + footerGapA + footerGapB
 
 	const prefix = "Descobreix el teu torró a "
 	taglineFace := c.face(styleSerifItalic, sizeFooterTagline)
@@ -72,11 +74,6 @@ func (c *canvas) drawFooter(f footerContent) {
 	c.drawLine(prefix, startX, y, styleSerifItalic, sizeFooterTagline, 0, creamAlpha(0x9E))
 	y = c.drawLine(f.shortLink, startX+prefixW, y, styleSansBold, sizeFooterTagline, 0, colorGold)
 	y += footerGapA
-
-	qrTotal := qrBoxSize + 2*qrPad
-	qrX := (CanvasWidth - qrTotal) / 2
-	c.drawQR(qrX, y)
-	y += qrTotal + footerGapB
 
 	y = c.drawCenteredLine("#Torrorèndum", y, styleSansBold, sizeHashtag, trackHashtag, creamAlpha(0x80))
 
@@ -105,7 +102,8 @@ func (c *canvas) drawSponsorPill(label string, y int) {
 // would need a QR encoding library this task doesn't call for).
 func (c *canvas) drawQR(x, y int) {
 	boxSize := qrBoxSize + 2*qrPad
-	fillRoundedRect(c.img, image.Rect(x, y, x+boxSize, y+boxSize), 20, colorCream)
+	fillRoundedRect(c.img, image.Rect(x, y, x+boxSize, y+boxSize), 20, colorCardBg)
+	strokeRoundedRect(c.img, image.Rect(x, y, x+boxSize, y+boxSize), 20, 2, colorTileBorder)
 
 	gx, gy := x+qrPad, y+qrPad
 	for row := 0; row < qrGrid; row++ {
@@ -130,7 +128,7 @@ func (c *canvas) drawQR(x, y int) {
 	drawFinder := func(fx, fy int) {
 		fillRoundedRect(c.img, image.Rect(fx, fy, fx+qrFinder, fy+qrFinder), 6, colorCardInk)
 		pad := 8
-		fillRoundedRect(c.img, image.Rect(fx+pad, fy+pad, fx+qrFinder-pad, fy+qrFinder-pad), 3, colorCream)
+		fillRoundedRect(c.img, image.Rect(fx+pad, fy+pad, fx+qrFinder-pad, fy+qrFinder-pad), 3, colorCardBg)
 		inner := 16
 		ix := fx + (qrFinder-inner)/2
 		iy := fy + (qrFinder-inner)/2
@@ -382,7 +380,7 @@ func (c *canvas) drawInfoCard(card infoCard, y int) int {
 	cardH := cardPadY*2 + topBlockH + statsH + footnoteH
 	rect := image.Rect(cardPaddingX, y, CanvasWidth-cardPaddingX, y+cardH)
 	fillRoundedRect(c.img, rect, cardRadius, colorCardBg)
-	strokeRoundedRect(c.img, rect, cardRadius, cardBorderWidth, goldAlpha(0xFF))
+	strokeRoundedRect(c.img, rect, cardRadius, cardBorderWidth, colorTileBorder)
 
 	contentX := cardPaddingX + cardPadX
 	contentTopY := y + cardPadY

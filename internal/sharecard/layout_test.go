@@ -90,7 +90,7 @@ func TestDrawHeaderAndFooterDoNotPanic(t *testing.T) {
 	c := newCanvas()
 	c.drawHeader("RESUM 2026")
 	c.drawFooter(footerContent{
-		shortLink:   "torrorendum.cat",
+		shortLink:   "torro.cat",
 		showSponsor: true,
 		sponsorLine: sponsorPlaceholder,
 	})

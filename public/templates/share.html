@@ -6,7 +6,7 @@
 {{ $es := eq .Lang "es" }}
 <div class="share-bar" role="group" aria-label="{{ if $es }}Compartir{{ else }}Comparteix{{ end }}">
     <span class="share-bar-label">{{ if $es }}¿Quién tiene razón? Pásalo:{{ else }}Qui té raó? Passa-ho:{{ end }}</span>
-    <button type="button" class="share-btn share-btn-native" data-share-native data-share-text="{{ .Text }}" data-share-url="{{ .URL }}" hidden>{{ if $es }}Compartir{{ else }}Comparteix{{ end }}</button>
+    <button type="button" class="share-btn share-btn-native" data-share-native data-share-text="{{ .LowerText }}" data-share-url="{{ .URL }}" hidden>{{ if $es }}Compartir{{ else }}Comparteix{{ end }}</button>
     <a class="share-btn share-btn-whatsapp" href="{{ .WhatsApp }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     <a class="share-btn share-btn-telegram" href="{{ .Telegram }}" target="_blank" rel="noopener noreferrer">Telegram</a>
     <a class="share-btn share-btn-twitter" href="{{ .X }}" target="_blank" rel="noopener noreferrer">X</a>

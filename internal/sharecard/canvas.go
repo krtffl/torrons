@@ -202,12 +202,13 @@ func (c *canvas) paintBackground() {
 // (glow, dashed ring, confetti accents) - fixed positions/sizes, the same
 // on every render regardless of variant or data.
 func (c *canvas) paintDecoration() {
-	fillGlow(c.img, CanvasWidth/2, 520, 410, 40, colorGold)
-	dashedRing(c.img, CanvasWidth/2, 600, 330, 2, goldAlpha(0x48))
-
-	fillCircle(c.img, 104, 130, 7, goldAlpha(0x59))
-	fillDiamond(c.img, CanvasWidth-86, 960, 14, color.NRGBA{R: 0x8A, G: 0x26, B: 0x38, A: 0x52})
-	fillCircle(c.img, 72, 1760, 6, goldAlpha(0x40))
+	// Style guide v2 is flat: no glow, ring or confetti. Only a burgundy
+	// rule under the header, echoing the site's link-preview cards.
+	for y := 150; y < 154; y++ {
+		for x := paddingX; x < paddingX+96; x++ {
+			c.img.Set(x, y, colorGold)
+		}
+	}
 }
 
 // ---------------------------------------------------------------------
