@@ -1,0 +1,210 @@
+brand_id|brand_name|kind|retailer|product_name|type|weight_g|igp|price_eur|price_retailer|source_url|notes|db_match
+vicens|Torrons Vicens|maker||Torró Tou d'Ametlla|tou|300||10.95|vicens.com|https://www.vicens.com/ca/torro-tou-dametlla-allargat-300g|Also 500g 14.45; Format Tradicional 300g 9.45; Gourmet 300g 10.95; FC Barcelona estoig 80g 4.95 / 150g 7.95; individual 80g 3.45|Tou ametlla
+vicens|Torrons Vicens|maker||Torró Tou d'Ametlla Excellence|tou|300||11.95|vicens.com|https://www.vicens.com/ca/torro-tou-dametlla-excellence-300g|Excellence line (Marcona); also Marcona 150g 6.95|NEW
+vicens|Torrons Vicens|maker||Torró Dur d'Ametlla|dur|300||10.95|vicens.com|https://www.vicens.com/ca/torro-dur-dametlla-allargat-300g|Also 500g 14.45; 400g 14.45; Format Tradicional 300g 9.45; Gourmet 300g 10.95; 2 pa d'àngel-2 barres 300g 9.45; 1 barra-2 pa d'àngel 200g 8.95; FC Barcelona 80g/150g; 80g 3.45|Dur ametlla
+vicens|Torrons Vicens|maker||Torró Dur d'Ametlla Excellence|dur|300||11.95|vicens.com|https://www.vicens.com/ca/torro-dur-dametlla-excellence-300g|Excellence line; also Marcona 150g 6.95|NEW
+vicens|Torrons Vicens|maker||Torró de Crema Cremada|rovell-cremat|300||9.95|vicens.com|https://www.vicens.com/ca/torro-de-crema-cremada-300g|Also 500g 12.95; Format Tradicional 300g 8.45; Gourmet 300g 9.95; FC Barcelona 80g/150g; 80g 3.45|Crema cremada
+vicens|Torrons Vicens|maker||Torró de Crema Cremada Excellence|rovell-cremat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-crema-cremada-300g-excellence|Also 150g 6.95|NEW
+vicens|Torrons Vicens|maker||Torró de Crema Cremada amb Taronja|rovell-cremat|300||11.45|vicens.com|https://www.vicens.com/ca/torro-de-crema-cremada-amb-taronja-300g|ES name Turrón de Yema a la Naranja|Crema cremada amb taronja
+vicens|Torrons Vicens|maker||Torró de Crema Cremada amb Taronja Excellence|rovell-cremat|300||12.95|vicens.com|https://www.vicens.com/ca/torro-de-crema-cremada-amb-taronja-300g-excellence|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró de Crema amb Brownie|rovell-cremat|300||11.45|vicens.com|https://www.vicens.com/ca/torro-de-crema-amb-brownie-especial-allargat-300g||Crema amb brownie
+vicens|Torrons Vicens|maker||Torró Ratafia amb Nous|rovell-cremat|300||11.45|vicens.com|https://www.vicens.com/ca/torro-ratafia-amb-nous-especial-allargat-300g|Listed under Turrón de Yema|Ratafia amb nous
+vicens|Torrons Vicens|maker||Torró de Ratafia amb Nous Excellence|rovell-cremat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-ratafia-amb-nous-300g-excellence|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró Història Cremós d'Ametlla|tou|300||11.95|vicens.com|https://www.vicens.com/ca/torro-historia-cremos-dametlla-allargat-300g|Also 500g 14.45; 150g 7.95. Possibly = DB "Cremós ametlla" (mapped that to RAC1 cremós instead)|NEW
+vicens|Torrons Vicens|maker||Torró Història Cremós d'Ametlla Excellence|tou|300||12.95|vicens.com|https://www.vicens.com/ca/torro-historia-cremos-dametlla-excellence-300g|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró d'Agramunt d'Ametlla|agramunt|300||9.45|vicens.com|https://www.vicens.com/ca/torro-dagramunt-dametlla-300g|IGP not stated in listing; also Kraft 300g 9.95; Saquet Gourmet 300g 10.95; Coca 200g 6.95|NEW
+vicens|Torrons Vicens|maker||Torró d'Agramunt d'Avellana|agramunt|300||9.45|vicens.com|https://www.vicens.com/ca/torro-dagramunt-davellana-300g|IGP not stated in listing; also Kraft 300g 9.95; Sac Gourmet 300g 10.95; Coca 200g 6.95|NEW
+vicens|Torrons Vicens|maker||Torró Artesà d'Ametlla amb Xocolata|xocolata-fruits-secs|300||11.95|vicens.com|https://www.vicens.com/ca/coca-de-torro-dametlla-banyada-amb-xocolata-300g|Agramunt-style tortetes bathed in chocolate (listed in Agramunt category)|NEW
+vicens|Torrons Vicens|maker||Torró Artesà d'Avellana amb Xocolata|xocolata-fruits-secs|300||11.95|vicens.com|https://www.vicens.com/ca/coca-de-torro-davellana-amb-xocolata-300g|Agramunt-style tortetes with chocolate|NEW
+vicens|Torrons Vicens|maker||Torró Crocant d'Ametlla|guirlatxe|400||14.45|vicens.com|https://www.vicens.com/ca/torro-crocant-dametlla-400gr|ES: Turrón Guirlache Almendra 400g; also Coca Crocant Ametlla 200g 6.95; 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Torró Crocant d'Ametlla banyat amb Xocolata|guirlatxe|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-crocant-dametlla-banyat-amb-xocolata-allargat-300g|ES: Turrón de Guirlache Almendra Choco|NEW
+vicens|Torrons Vicens|maker||Torró Crocant Ametlla amb Xocolata Excellence|guirlatxe|300||11.95|vicens.com|https://www.vicens.com/ca/torro-crocant-ametlla-amb-xocolata-300g-excellence|Excellence line; also Marcona 120g 6.95|NEW
+vicens|Torrons Vicens|maker||Torró de Crocant d'Avellana|guirlatxe|250||10.95|vicens.com|https://www.vicens.com/ca/torro-de-crocant-davellana-especial-allargat-250g|ES: Guirlache Avellana|NEW
+vicens|Torrons Vicens|maker||Torró de Crocant de Músic|guirlatxe|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-crocant-de-music-especial-allargat-300g|ES: Guirlache Músico; also Coca Crocant Músic 200g 6.95|NEW
+vicens|Torrons Vicens|maker||Torró Crocant Músic Excellence|guirlatxe|300||11.95|vicens.com|https://www.vicens.com/ca/torro-crocant-music-300g-excellence|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró Crocant de Nous|guirlatxe|250||10.95|vicens.com|https://www.vicens.com/ca/torro-crocant-de-nous-especial-allargat-250g|ES: Guirlache Nueces|NEW
+vicens|Torrons Vicens|maker||Torró crocant de pinyons|guirlatxe|250||10.95|vicens.com|https://www.vicens.com/ca/torro-crocant-de-pinyons-especial-allargat-250g|ES: Guirlache Piñones; also Coca 150g 7.95|NEW
+vicens|Torrons Vicens|maker||Torró d'ametlla cruixent amb xocolata|xocolata-crocant|300||10.95|vicens.com|https://www.vicens.com/ca/torro-dametlla-cruixent-xocolata-allargat-300g|Also 400g 14.45; 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Torró cruixent d'ametlla amb xocolata Excellence|xocolata-crocant|300||11.95|vicens.com|https://www.vicens.com/ca/torro-cruixent-ametlla-xocolat-excellence-300g|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró Cruixent d'Ametlla amb Xocolata Blanca i Macadàmia|xocolata-crocant|300||11.45|vicens.com|https://www.vicens.com/ca/torro-cruixent-ametlla-xocolata-blanca-macadamia-300g||NEW
+vicens|Torrons Vicens|maker||Torró a la Pedra amb Xocolata|xocolata-fruits-secs|300||11.95|vicens.com|https://www.vicens.com/ca/torro-a-la-pedra-amb-xocolata-300g|Match to DB name is probable not certain|Praliné de torró amb xocolata a la pedra
+vicens|Torrons Vicens|maker||Torró a la Pedra amb Xocolata Excellence|xocolata-fruits-secs|300||12.95|vicens.com|https://www.vicens.com/ca/torro-a-la-pedra-amb-xocolata-excellence-300g|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró Soufflé Dur Cruixent d'Ametlla (Base Xoco)|dur|300||11.95|vicens.com|https://www.vicens.com/ca/torro-souffle-dur-cruixent-dametlla-base-xoco-300g|Also Soufflé Ametlla amb Base Xocolata 200g 9.95; 80g 3.45; Coca Soufflé 200g 8.95|NEW
+vicens|Torrons Vicens|maker||Torró Soufflé Dur Cruixent Ametlla (Base Xoco) Excellence|dur|200||11.95|vicens.com|https://www.vicens.com/ca/torro-souffle-dur-cruixent-ametlla-base-xoco-200g-excellence|Excellence line; also Soufflé Dur d'Ametlla amb Xocolata 100g Excellence 6.95|NEW
+vicens|Torrons Vicens|maker||Torró de Massapà Fruita|massapa|300||9.95|vicens.com|https://www.vicens.com/ca/torro-de-massapa-fruita-300g|Also 500g 12.95; Format Tradicional 300g 8.45|Massapà fruita
+vicens|Torrons Vicens|maker||Torró de Massapà de Fruita Excellence|massapa|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-massapa-de-fruita-300g-excellence|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró de massapà amb xocolata|massapa|300||9.95|vicens.com|https://www.vicens.com/ca/torro-de-massapa-amb-xocolata-especial-allargat-300g||Massapà amb xocolata
+vicens|Torrons Vicens|maker||Torró de Massapà de Plàtan amb Xocolata|massapa|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-massapa-de-platan-amb-xocolata-300g|Also en Estoig 300g 12.95|Massapà de plàtan amb xocolata
+vicens|Torrons Vicens|maker||Torró Nata Nous|nata-nous|300||11.45|vicens.com|https://www.vicens.com/ca/torro-nata-nous-especial-allargat-300g|Also Nata Nuez y Chocolate 80g 3.45|Nata i nous
+vicens|Torrons Vicens|maker||Torró de Coco|coco|300||8.95|vicens.com|https://www.vicens.com/ca/torro-de-coco-300g||Coco
+vicens|Torrons Vicens|maker||Torró de Coco banyat amb Xocolata|coco|300||8.95|vicens.com|https://www.vicens.com/ca/torro-de-coco-banyat-xocolata-especial-allargat-300g|Also Coco con Chocolate 80g 3.45|Coco xocolata
+vicens|Torrons Vicens|maker||Torró de Coco Taronja|coco|300||8.95|vicens.com|https://www.vicens.com/ca/torro-de-coco-taronja-especial-allargat-300g||NEW
+vicens|Torrons Vicens|maker||Torró de Coco amb Xocolata Excellence|coco|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-coco-amb-xocolata-300g-excellence|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró Cremós de Coco amb Coco Cruixent|coco|300||11.95|vicens.com|https://www.vicens.com/ca/torro-cremos-de-coco-amb-coco-cruixent-300g|Also en Estoig 300g 12.95|Cremós de coco amb coco cruixent
+vicens|Torrons Vicens|maker||Torró Cruixent de Coco amb Xocolata|xocolata-crocant|300||11.45|vicens.com|https://www.vicens.com/ca/torro-cruixent-de-coco-amb-xocolata-allargat-300g|Shop notes listed weight 275g despite name|Cruixent de coco amb xocolata
+vicens|Torrons Vicens|maker||Torró de Mango, Fruita de la Passió i Coco|especialitat|300||11.45|vicens.com|https://www.vicens.com/ca/torro-mango-fruita-passio-coco-300g|Also en Estoig 300g 11.95|Mango, fruita de la passió i coco
+vicens|Torrons Vicens|maker||Torró de Praliné de Coco amb Dolç de Pinya|praline|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-praline-de-coco-amb-dolç-de-pinya-300g|Also en Estoig 300g 12.95|Praliné de coco amb dolç de pinya
+vicens|Torrons Vicens|maker||Turrón de Almendra y Coco Tostado|especialitat|300||10.95|vicens.com|https://www.vicens.com/es/products/1552|Novetat 2026 (Àngel Velasco collection); also en Estuche 300g 12.95|NEW
+vicens|Torrons Vicens|maker||Turrón de Wasabi con Anacardo|especialitat|300||10.95|vicens.com|https://www.vicens.com/es/products/1553|Novetat 2026; alargado named "Turrón de Wasabi 300g"; en Estuche 300g 12.95|NEW
+vicens|Torrons Vicens|maker||Torró de xocolata amb llet i ametlla|xocolata-fruits-secs|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-amb-llet-i-ametlla-especial-allargat-300g|Also Xocolata Llet Ametlles 500g 14.45|Xocolata amb llet i ametlla
+vicens|Torrons Vicens|maker||Torró de xocolata amb llet i avellana|xocolata-fruits-secs|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-amb-llet-i-avellana-especial-allargat-300g||Xocolata amb llet i avellana
+vicens|Torrons Vicens|maker||Torró de xocolata negra amb ametlla|xocolata-fruits-secs|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-bitter-amb-ametlla-especial-allargat-300g||NEW
+vicens|Torrons Vicens|maker||Torró de xocolata negra amb avellana|xocolata-fruits-secs|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-bitter-amb-avellana-especial-allargat-300g|Also Xocolata Negra Avellana 500g 14.45|Xocolate negra amb avellana
+vicens|Torrons Vicens|maker||Torró de Xocolata Negra Avellana Excellence|xocolata-fruits-secs|300||12.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-bitter-avellana-300g-excellence|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró de Xocolata amb Llet amb Ametlles Excellence|xocolata-fruits-secs|300||12.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-amb-llet-amb-ametlles-300g-excellence|Excellence line; FC Barcelona 80g 4.95|NEW
+vicens|Torrons Vicens|maker||Torró a la Sal Xocolata Negra|xocolata-fruits-secs|250||10.95|vicens.com|https://www.vicens.com/ca/torro-a-la-sal-xocolata-bitter-especial-allargat-250g||Xocolata negra a la sal
+vicens|Torrons Vicens|maker||Torró a la Sal Excellence|xocolata-fruits-secs|250||12.95|vicens.com|https://www.vicens.com/ca/torro-a-la-sal-250g-excellence|Chocolate type not stated in listing; DB match uncertain|Xocolata amb llet a la sal
+vicens|Torrons Vicens|maker||Torró a la Sal Xocolata negra Excellence|xocolata-fruits-secs|140||7.95|vicens.com|https://www.vicens.com/ca/torro-a-la-sal-xocolata-bitter-140g-excellence|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró de xocolata negra cruixent|xocolata-crocant|250||10.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-bitter-cruixent-especial-allargat-250g||Xocolata negra cruixent
+vicens|Torrons Vicens|maker||Torró de xocolata amb llet Cruixent|xocolata-crocant|250||10.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-amb-llet-cruixent-especial-allargat-250g||Xocolata amb llet cruixent
+vicens|Torrons Vicens|maker||Torró xocolata blanca cruixent|xocolata-crocant|250||10.95|vicens.com|https://www.vicens.com/ca/torro-xocolata-blanca-cruixent-especial-allargat-250g||Xocolata blanca cruixent
+vicens|Torrons Vicens|maker||Torró Xocolata Negra amb Festuc|festuc|300||9.95|vicens.com|https://www.vicens.com/ca/torro-xocolata-bitter-amb-festuc-300g-especial-allargat||Xocolata negra amb festuc
+vicens|Torrons Vicens|maker||Torró Xocolata amb Llet amb Festucs|festuc|300||9.95|vicens.com|https://www.vicens.com/ca/torro-xocolata-amb-llet-amb-festuc-300g-especial-allargat||Xocolata amb llet i festuc
+vicens|Torrons Vicens|maker||Torró Xocolata Blanca amb Festuc|festuc|300||9.95|vicens.com|https://www.vicens.com/ca/torro-xocolata-blanca-amb-festuc-300g-especial-allargat||Xocolata blanca i festuc
+vicens|Torrons Vicens|maker||Coca Xocolata Llet amb Fruits Secs|xocolata-fruits-secs|250||7.95|vicens.com|https://www.vicens.com/ca/coca-xocolata-llet-amb-fruits-secs-250g|Round coca/torta format|NEW
+vicens|Torrons Vicens|maker||Coca Xocolata Negra amb Fruits Secs|xocolata-fruits-secs|250||7.95|vicens.com|https://www.vicens.com/ca/coca-xocolata-bitter-amb-fruits-secs-250g|Round coca/torta format|NEW
+vicens|Torrons Vicens|maker||Torró Músic de trufa|trufa|300||10.95|vicens.com|https://www.vicens.com/ca/torro-music-de-trufa-especial-allargat-300g|Also Artesà Format tradicional 300g 9.95; 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Torró trufa a la taronja|trufa|300||10.95|vicens.com|https://www.vicens.com/ca/torro-trufa-a-la-taronja-especial-allargat-300g||Trufa a la taronja
+vicens|Torrons Vicens|maker||Torró trufa al brandy|trufa|300||10.95|vicens.com|https://www.vicens.com/ca/torro-trufa-al-brandy-especial-allargat-300g||Trufa al brandy
+vicens|Torrons Vicens|maker||Torró de trufa al cafè|trufa|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-trufa-al-cafe-especial-allargat-300g||Trufa al cafè
+vicens|Torrons Vicens|maker||Torró de trufa al Marc de cava|trufa|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-trufa-al-marc-de-cava-especial-allargat-300g||Trufa al marc de cava
+vicens|Torrons Vicens|maker||Torró Trufa al Marc de Cava Excellence|trufa|300||12.95|vicens.com|https://www.vicens.com/ca/torro-trufa-al-marc-de-cava-300g-excellence|Excellence line|NEW
+vicens|Torrons Vicens|maker||Torró de trufa al whisky|trufa|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-trufa-al-whisky-especial-allargat-300g||Trufa la whisky
+vicens|Torrons Vicens|maker||Torró de Trufa amb Guindes al Licor|trufa|300||10.95|vicens.com|https://www.vicens.com/ca/torro-de-trufa-amb-guindas-al-licor-300g-especial-allargat||Trufa amb guindes al licor
+vicens|Torrons Vicens|maker||Torró Trufa Panses al Rom|trufa|300||10.95|vicens.com|https://www.vicens.com/ca/torro-trufa-panses-al-ron-300g-especial-allargat||NEW
+vicens|Torrons Vicens|maker||Torró Praliné d'ametlla|praline|300||10.95|vicens.com|https://www.vicens.com/ca/torro-praline-dametlla-especial-allargat-300g|Also Praliné 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Torró Pur Cacau|especialitat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-pur-cacau-300g|Also en Estoig 300g 12.95|Pur cacau
+vicens|Torrons Vicens|maker||Torró Cruixent de Iogurt i Ametlla|especialitat|300||9.95|vicens.com|https://www.vicens.com/ca/torro-cruixent-de-iogurt-i-ametlla-especial-allargat-300g|Also 80g 3.45|Cruixent de iogurt i ametlla
+vicens|Torrons Vicens|maker||Torró Cruixent de Iogurt i Coco|especialitat|300||9.95|vicens.com|https://www.vicens.com/ca/torro-cruixent-de-iogurt-i-coco-300g-especial-allargat||Cruixent de iogurt i coco
+vicens|Torrons Vicens|maker||Torró de Iogurt amb Nabius i Papaia|especialitat|300||9.95|vicens.com|https://www.vicens.com/ca/torro-de-iogurt-amb-nabius-i-papaia-especial-allargat-300g|Also 80g 3.45|Iogurt amb nabius i papaia
+vicens|Torrons Vicens|maker||Torró de Iogurt amb Festuc|festuc|300||9.95|vicens.com|https://www.vicens.com/ca/torro-de-iogurt-amb-festuc-especial-allargat-300g|Also 80g 3.45|Iogurt amb festuc
+vicens|Torrons Vicens|maker||Torró semidur d'Ametlla i Nabius|dur|300||9.95|vicens.com|https://www.vicens.com/ca/torro-semidur-dametlla-i-nabius-allargat-300g|Also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Torró Semidur d'Ametlla, Maduixa i Festuc|dur|300||9.95|vicens.com|https://www.vicens.com/ca/torro-semidur-dametlla-maduixa-i-festuc-allargat-300g|Also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Torró Dur d'Ametlla, Festuc, Llimona|dur|300||10.95|vicens.com|https://www.vicens.com/ca/torro-dur-dametlla-festuc-llimona-especial-allargat-300g|Also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Torró d´Avellana|especialitat|300||10.95|vicens.com|https://www.vicens.com/ca/torro-avellana-300g|Maestro Turronero Àngel Velasco collection|NEW
+vicens|Torrons Vicens|maker||Torró de Festuc|festuc|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-festuc-300g-allargat|Also en Estoig 300g 12.95; 150g estoig 7.95|Festuc
+vicens|Torrons Vicens|maker||Torró Cremós d'Ametlla i Festuc a la Sal|festuc|300||11.95|vicens.com|https://www.vicens.com/ca/torro-cremos-dametlla-i-festuc-a-la-sal-allargat-300g|Also Estoig 300g 12.95; 150g 7.95|Cremós ametlla amb festuc a la sal
+vicens|Torrons Vicens|maker||Torró Cremós d'Ametlla Macadàmia Caramel·litzada i Xocolata|especialitat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-cremos-dametlla-macadamia-caramellitzada-i-xocolata-300g|Also Estoig 300g 12.95; 150g 7.95|Cremós ametlla amb macadamia caramelitzada i xocolata
+vicens|Torrons Vicens|maker||Torró de Macadamia amb Vainilla Bourbon de Madagascar i Caramel Salat|especialitat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-macadamia-amb-vainilla-bourbon-de-madagascar-i-caramel-salat-300gr|Also estoig 300g 12.95; 150g 7.95|Macadamia amb vainilla bourbon de madagascar i caramel salat
+vicens|Torrons Vicens|maker||Torró de Mandarina amb Praliné d'Avellana|praline|300||11.95|vicens.com|https://www.vicens.com/ca/torro-mandarina-praline-avellana-300g|Also en Estoig 300g 12.95|Mandarina amb praliné avellana
+vicens|Torrons Vicens|maker||Torró de Textures de Llimona|especialitat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-textures-de-llimona-300g|Also en Estoig 300g 12.95; 150g 7.95|Textures de llimona
+vicens|Torrons Vicens|maker||Torró "Dulce de Leche"|especialitat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-dulce-leche-300g|Also en Estoig 300g 12.95|Dulce de leche
+vicens|Torrons Vicens|maker||Torró de Galeta|especialitat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-galeta-300g-allargat|Also amb Estoig 300g 12.95; 140g 7.95|Galeta
+vicens|Torrons Vicens|maker||Torró de Polvoró amb Canyella|especialitat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-polvoro-amb-canyella-300g|Also en estoig 300g 12.95; 140g 7.95|Polvoró amb canela
+vicens|Torrons Vicens|maker||Torró de Praliné Milfulls de Maduixes amb Nata|praline|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-praline-milfulls-de-maduixes-amb-nata-300g|Also en Estoig 300g 12.95|Milfulles de maduixes amb nata
+vicens|Torrons Vicens|maker||Torró de Formatge, Codonyat i Nous|especialitat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-formatge-codonyat-i-nous-300g-allargat|Also Estoig 300g 12.95|Formatge, codonyat i nous
+vicens|Torrons Vicens|maker||Torró de Litxi, Gerds i Roses en Estoig|especialitat|300||12.95|vicens.com|https://www.vicens.com/ca/torro-de-litxi-gerds-i-roses-300g-en-estoig||Lichi, gerds i roses
+vicens|Torrons Vicens|maker||Torró de Marrón Glacé amb Praliné de Vainilla en Estoig|praline|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-marron-glace-amb-praline-de-vainilla-en-estoig-300g||Marrón glacé amb praliné de vainilla
+vicens|Torrons Vicens|maker||Torró de Baileys|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-baileys-300g|Also 150g 7.95|Baileys
+vicens|Torrons Vicens|maker||Torró de Pernil Enrique Tomàs|especialitat|300||13.95|vicens.com|https://www.vicens.com/ca/torro-de-pernil-enrique-tomas-300g|Also en Estoig 300g 14.95|Pernil Enrique Tomàs
+vicens|Torrons Vicens|maker||Torró de Licor de Crema Catalana Melody|especialitat|300||13.95|vicens.com|https://www.vicens.com/ca/torro-de-licor-de-crema-catalana-melody-300g|Also en Estoig 300g 14.95|NEW
+vicens|Torrons Vicens|maker||Torró Chupa Chups de Maduixa i Nata amb Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-chupa-chups-maduixa-nata-300g-estoig|Also 150g 7.95|Chupa Chups de maduixa i nata
+vicens|Torrons Vicens|maker||Torró de Nocilla|praline|150||5.95|vicens.com|https://www.vicens.com/ca/torro-de-nocilla-150g-en-estoig||NEW
+vicens|Torrons Vicens|maker||Turrón de Nocilla Chocomix en Estuche|praline|150||5.95|vicens.com|https://www.vicens.com/es/turron-de-nocilla-chocomix-150g-en-estuche|Novetat 2026|NEW
+vicens|Torrons Vicens|maker||Turrón de Nocilla Cookies & Cream en Estuche|especialitat|150||5.95|vicens.com|https://www.vicens.com/es/turron-de-nocilla-cookies-cream-150g-en-estuche|Novetat 2026|NEW
+vicens|Torrons Vicens|maker||Torró DREAMS|especialitat|||10.95|vicens.com|https://www.vicens.com/ca/torro-dreams|Weight and flavour not shown in listing|NEW
+vicens|Torrons Vicens|maker||Torró Dubai de Xocolata amb Festuc i Kataifi en Estoig|festuc|175||14.95|vicens.com|https://www.vicens.com/ca/torro-dubai-de-xocolata-amb-festuc-i-kataifi-200g-en-estoig|URL says 200g, name says 175g|NEW
+vicens|Torrons Vicens|maker||Torró Dubai de Xocolata amb Avellana i Kataifi en Estoig|xocolata-fruits-secs|175||12.95|vicens.com|https://www.vicens.com/ca/torro-dubai-de-xocolata-amb-avellana-i-kataifi-200g-en-estoig|URL says 200g, name says 175g|NEW
+vicens|Torrons Vicens|maker||Turrón Brandy Smoke Premio Maestro Turronero Àngel Velasco 2025|especialitat|||14.95|vicens.com|https://www.vicens.com/es/turron-brande-smoke-premio-maestro-turronero-angel-velasco-2025|Weight not shown|NEW
+vicens|Torrons Vicens|maker||Torró Solidari RAC1 Brownie amb Nous Pacanes|especialitat|300||8.00|vicens.com|https://www.vicens.com/ca/torro-solidari-rac1-brownie-nous-pecanes-300g|Also en Estoig 9.00; lot de 3 24.00/27.00|Brownie amb nous pecanes - Solidari RAC1
+vicens|Torrons Vicens|maker||Torró Solidari RAC1 Cremós d'Ametlles|tou|300||8.00|vicens.com|https://www.vicens.com/ca/torro-solidari-rac1-cremos-dametlles|Weight not in name (lot says 300g); amb Estoig 9.00; DB match probable|Cremós ametlla
+vicens|Torrons Vicens|maker||Torró Solidari RAC1 Praliné d'avellana|praline|300||8.00|vicens.com|https://www.vicens.com/ca/torro-solidari-rac1-praline-davellana-300g|Also amb Estoig 9.00|NEW
+vicens|Torrons Vicens|maker||Torró Artesà de Trufa al Whisky Nandu Jubany en Estoig|trufa|300||14.95|vicens.com|https://www.vicens.com/ca/torro-artesa-de-tofona-al-whisky-300g-by-nandu-jubany-a-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Tòfona Negra Jubany|especialitat|280||16.50|vicens.com|https://www.vicens.com/ca/torro-de-tofona-fresca-nandu-jubany-280g||NEW
+vicens|Torrons Vicens|maker||Torró de Crema Cremada Nandu Jubany|rovell-cremat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-crema-cremada-nandu-jubany-300g||NEW
+vicens|Torrons Vicens|maker||Torró Aire Albert Adrià|especialitat|150||14.95|vicens.com|https://www.vicens.com/ca/torro-aire-adria-natura-150g||Aire - Albert Adrià
+vicens|Torrons Vicens|maker||Torró Aire de Festuc Albert Adrià|festuc|200||14.95|vicens.com|https://www.vicens.com/ca/torro-aire-de-festuc-albert-adria-200g|Novetat|NEW
+vicens|Torrons Vicens|maker||Torró Aire d'Ametlla Amarga Albert Adria|especialitat|200||14.95|vicens.com|https://www.vicens.com/ca/torro-aire-dametlla-amarga-albert-adria-200g|Novetat|NEW
+vicens|Torrons Vicens|maker||Torró Aire de Cacau i Avellana Albert Adrià|especialitat|200||14.95|vicens.com|https://www.vicens.com/ca/torro-aire-de-cacau-i-avellana-albert-adria-200g|Novetat|NEW
+vicens|Torrons Vicens|maker||Torró Pa, Oli i Xocolata Adrià Natura|especialitat|250||14.95|vicens.com|https://www.vicens.com/ca/torro-pa-oli-i-xocolata-adria-natura-250g|Also 130g 7.95|Pa, oli i xocolata - Albert Adrià
+vicens|Torrons Vicens|maker||Torró Barcelona Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-barcelona-adria-natura-300g|Also 150g amb Estoig 7.95|Barcelona - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Mojito Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-mojito-adria-natura-300g|Also 140g 7.95|Mojito - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Tiramisú Adrià Natura|especialitat|250||14.95|vicens.com|https://www.vicens.com/ca/torro-de-tiramisu-adria-natura-250g||Tiramisú - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Cheesecake Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-cheesecake-adria-natura-300g|Also Cheesecake Albert Adrià 140g 7.95|Pastís de formatge - Albert Adrià
+vicens|Torrons Vicens|maker||Torró Cherry Times Albert Adrià & José Andrés|especialitat|275||16.95|vicens.com|https://www.vicens.com/ca/torro-cherry-times-albert-adria-jose-andres-275g||Cherry Times - Albert Adrià
+vicens|Torrons Vicens|maker||Torró Cruixent de Neules Albert Adrià|especialitat|250||14.95|vicens.com|https://www.vicens.com/ca/torro-cruixent-de-neules-albert-adria-250g|Also 140g amb Estoig 7.95|Cruixent de neules - Albert Adrià
+vicens|Torrons Vicens|maker||Torró d'Arròs amb Llet Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-darros-amb-llet-adria-natura-300g|Also 140g 7.95|Arròs amb llet - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Gerds Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-gerds-adria-natura-300g|Also 150g 7.95|Gerds - Albert Adrià
+vicens|Torrons Vicens|maker||Torró Gintonic Le Tribute|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-gintonic-adria-natura-300g|Adrià Natura line (URL); also Torró de gintonic Adrià Natura 140g 7.95|Gintonic - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Kikos Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-kikos-adria-natura-300g|Also 140g 7.95|Kikos - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Lay's Gourmet Albert Adrià|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-lays-gourmet-albert-adria-300g||Lays gourmet - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Mandarina i Yuzu Albert Adrià|especialitat|300||13.95|vicens.com|https://www.vicens.com/ca/torro-de-mandarina-i-yuzu-albert-adria-300g|Also en Estoig 300g 14.95|Mandarina i yuzu - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Mel i Llimona Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-mel-i-llimona-adria-natura-300g|Also 150g 7.95|Mel i llimona - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de formatge de La Seu d'Urgell Adrià Natura|especialitat|250||14.95|vicens.com|https://www.vicens.com/ca/torro-de-formatge-de-la-seu-durgell-adria-natura-250g||Formatge de la Seu - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Pastís Tatín Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-pastis-tatin-adria-natura-300g||Pastís tatín - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Te Matcha Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-te-matcha-adria-natura-300g||Te matcha - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Vinagre i Gerds Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-vinagre-i-gerds-adria-natura-300g||Vinagre i gerds - Albert Adrià
+vicens|Torrons Vicens|maker||Torró pisada lunar Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-pisada-lunar-adria-natura-300g|Also 140g 7.95|Petjada lunar - Albert Adrià
+vicens|Torrons Vicens|maker||Torró Arrels Adrià Natura|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-arrels-adria-natura-300g||Arrels - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Xocolata i xurros Adrià Natura|especialitat|250||14.95|vicens.com|https://www.vicens.com/ca/torro-de-xocolata-i-xurros-adria-natura-250g||Xocolata i xurros - Albert Adrià
+vicens|Torrons Vicens|maker||Torró Baklava Albert Adrià|festuc|300||14.95|vicens.com|https://www.vicens.com/ca/torro-baklava-albert-adria-300g|Also 140g 7.95|NEW
+vicens|Torrons Vicens|maker||Torró de Taronja Albert Adrià|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-taronja-albert-adria-300g||Taronja - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Nata amb Nous Pacanes Cantoneses Albert Adrià|nata-nous|300||13.95|vicens.com|https://www.vicens.com/ca/torro-de-nata-amb-nous-pacanes-cantoneses-albert-adria-300g|Also en Estoig 300g 14.95|Nata amb nous pecanes cantoneses - Albert Adrià
+vicens|Torrons Vicens|maker||Torró de Festuc by Albert Adrià & José Andrés|festuc|300||19.95|vicens.com|https://www.vicens.com/ca/torro-de-festuc-by-albert-adria-y-jose-andres-300g|DB match probable (renamed collab)|Festucs - Albert Adrià
+vicens|Torrons Vicens|maker||Torró Tou d'Ametlla by José Andrés|tou|200||9.95|vicens.com|https://www.vicens.com/ca/torro-tou-dametlla-by-jose-andres-200g||NEW
+vicens|Torrons Vicens|maker||Torró de Festuc by José Andrés|festuc|200||13.95|vicens.com|https://www.vicens.com/ca/torro-de-festuc-by-jose-andres-200g||NEW
+vicens|Torrons Vicens|maker||Torró de Gema Cremada by José Andrés|rovell-cremat|200||9.95|vicens.com|https://www.vicens.com/ca/torro-de-gema-cremada-by-jose-andres-200g||NEW
+vicens|Torrons Vicens|maker||Torró de S'More by José Andrés|especialitat|200||10.95|vicens.com|https://www.vicens.com/ca/torro-de-smore-by-jose-andres-200g||NEW
+vicens|Torrons Vicens|maker||Torró de Pastís de Formatge Basca by José Andrés|especialitat|200||10.95|vicens.com|https://www.vicens.com/ca/torro-de-pastis-de-formatge-basca-by-jose-andres-200g||NEW
+vicens|Torrons Vicens|maker||Torró Soufflé Dur Cruixent d'Ametlla by José Andrés|dur|150||9.95|vicens.com|https://www.vicens.com/ca/torro-souffle-dur-cruixent-dametlla-by-jose-andres-150g||NEW
+vicens|Torrons Vicens|maker||Torró Cromatisme amb Praliné de Taronja by Jordi Roca a Estoig|praline|300||14.95|vicens.com|https://www.vicens.com/ca/torro-cromatisme-amb-praline-de-taronja-by-jordi-roca-300g-a-estoig||NEW
+vicens|Torrons Vicens|maker||Torró Lactic by Jordi Roca en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-lactic-300g-by-jordi-roca-en-estoig||NEW
+vicens|Torrons Vicens|maker||Torró Casa Cacau del Celler de Can Roca per Jordi Roca en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-casa-cacau-del-celler-de-can-roca-per-jordi-roca-300g-en-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Poma de Fira by Jordi Roca en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-poma-de-fira-300g-by-jordi-roca-en-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Galeta amb Gingebre by Jordi Roca en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-galleta-amb-gingebre-300g-by-jordi-roca-en-estoig||NEW
+vicens|Torrons Vicens|maker||Turrón Candy Cane by Jordi Roca en Estuche|especialitat|300||14.95|vicens.com|https://www.vicens.com/es/turron-candy-cane-by-jordi-roca-300g-en-estuche|Novetat 2026|NEW
+vicens|Torrons Vicens|maker||Turrón Anarkia de Chocolate by Jordi Roca en Estuche|especialitat|300||14.95|vicens.com|https://www.vicens.com/es/turron-anarkia-de-chocolate-by-jordi-roca-300g-en-estuche|Novetat 2026|NEW
+vicens|Torrons Vicens|maker||Torró de Llet Merengada by Quique Dacosta en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-llet-merengada-by-quique-dacosta-300g-en-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Panettone by Quique Dacosta a Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-panettone-by-quique-dacosta-300g-a-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Garrofa by Quique Dacosta en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-garrofa-300g-by-quique-dacosta-en-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Pi by Quique Dacosta en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-pi-300g-by-quique-dacosta-en-estoig||NEW
+vicens|Torrons Vicens|maker||Turrón de Flan de Yema by Quique Dacosta en Estuche|rovell-cremat|300||14.95|vicens.com|https://www.vicens.com/es/turron-de-flan-de-yema-by-quique-dacosta-300g-en-estuche|Novetat 2026|NEW
+vicens|Torrons Vicens|maker||Turrón de Almendra "À l'Ancienne" by Quique Dacosta en Estuche|especialitat|300||14.95|vicens.com|https://www.vicens.com/es/turron-de-almendra-a-lancienne-by-quique-dacost-300g-en-estuche|Novetat 2026; shop spells "Dacost"|NEW
+vicens|Torrons Vicens|maker||Torró "Almendrita frita" by Ángel León a Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-dametlla-frita-by-angel-leon-300g-a-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Llimona Marroquina by Ángel León en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-llimona-marroquina-300g-by-angel-leon-en-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Rosca de Vi by Ángel León a Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-rosca-de-vi-by-angel-leon-300g-a-estoig||NEW
+vicens|Torrons Vicens|maker||Torró de Coca d'Anís by Ángel León en Estoig|especialitat|300||14.95|vicens.com|https://www.vicens.com/ca/torro-de-coques-danis-300g-by-angel-leon-en-estoig||NEW
+vicens|Torrons Vicens|maker||Turrón de Especias del Mundo by Ángel León en Estuche|especialitat|300||14.95|vicens.com|https://www.vicens.com/es/turron-de-especias-del-mundo-by-angel-leon-300g-en-estuche|Novetat 2026|NEW
+vicens|Torrons Vicens|maker||Turrón Blando de Almendra con Edulcorantes|tou|250||9.95|vicens.com|https://www.vicens.com/es/turron-blando-de-almendra-con-edulcorantes-250g|Sense sucres afegits; also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Turrón Duro de Almendra con Edulcorantes|dur|250||9.95|vicens.com|https://www.vicens.com/es/turron-duro-de-almendra-con-edulcorantes-250g|Sense sucres afegits; also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Turrón de Chocolate Negro con Avellanas con Edulcorantes|xocolata-fruits-secs|250||9.95|vicens.com|https://www.vicens.com/es/turron-de-chocolate-bitter-con-avellanas-con-edulcorantes-250g|Sense sucres afegits; also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Turrón de Chocolate con Leche y Almendras con Edulcorantes|xocolata-fruits-secs|250||9.95|vicens.com|https://www.vicens.com/es/turron-de-chocolate-con-leche-y-almendras-con-edulcorantes-250g|Sense sucres afegits; also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Turrón de Guirlache y Almendra Marcona con Edulcorantes|guirlatxe|200||9.95|vicens.com|https://www.vicens.com/es/turron-de-guirlache-y-almendra-marcona-con-edulcorantes-200g|Sense sucres afegits; also Guirlache Almendra 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Turrón de Coco con Edulcorantes|coco|250||8.95|vicens.com|https://www.vicens.com/es/turron-de-coco-con-edulcorantes-250g|Sense sucres afegits; also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Turrón de trufa al whisky con Edulcorantes|trufa|250||9.95|vicens.com|https://www.vicens.com/es/turron-de-trufa-al-whisky-con-edulcorantes-250g|Sense sucres afegits|NEW
+vicens|Torrons Vicens|maker||Turrón de trufa al brandy con guindas con Edulcorantes|trufa|250||9.95|vicens.com|https://www.vicens.com/es/turron-de-trufa-al-brandy-con-guindas-con-edulcorantes-250g|Sense sucres afegits|NEW
+vicens|Torrons Vicens|maker||Turrón de Yema a la Naranja con Edulcorantes|rovell-cremat|250||9.95|vicens.com|https://www.vicens.com/es/turron-de-yema-a-la-naranja-con-edulcorantes-250g|Sense sucres afegits|NEW
+vicens|Torrons Vicens|maker||Turrón de Yema Quemada con Edulcorantes|rovell-cremat|250||8.95|vicens.com|https://www.vicens.com/es/turron-de-yema-quemada-con-edulcorantes-250g|Sense sucres afegits; also 80g 3.45|NEW
+vicens|Torrons Vicens|maker||Turrón de Mazapán Nata Nuez con Edulcorantes|nata-nous|250||8.95|vicens.com|https://www.vicens.com/es/turron-de-mazapan-nata-nuez-con-edulcorantes-250g|Sense sucres afegits; also 80g 3.45|NEW
+
+UNCONFIRMED
+brand_id|brand_name|kind|retailer|product_name|type|weight_g|igp|price_eur|price_retailer|source_url|notes|db_match
+vicens|Torrons Vicens|maker||Turrón de Yema a la Piña|rovell-cremat|300||11.45|vicens.com|https://www.vicens.com/es/turron-de-yema-a-la-pina-300g|Listed in vicens.com yema category (cache 2026-11-03) but absent from Dec 2026 listing; product page errors - likely sold out|Crema cremada amb pinya
+vicens|Torrons Vicens|maker||Turrón de Yema al Ron Quemado|rovell-cremat|300||11.45|vicens.com|https://www.vicens.com/es/turron-de-yema-al-ron-quemado-300g-especial-alargado|Listed 2026-11-03 cache, absent Dec 2026 - likely sold out|Crema cremada al ron cremat
+vicens|Torrons Vicens|maker||Turrón de Yema con coco y chocolate en el centro|rovell-cremat|300||11.45|vicens.com|https://www.vicens.com/es/turron-de-yema-con-coco-y-chocolate-en-el-centro-alargado-300g|Listed 2026-11-03 cache, absent Dec 2026 - likely sold out|NEW
+vicens|Torrons Vicens|maker||Torró de Crema Cremada amb Pinya Excellence|rovell-cremat|300||11.95|vicens.com|https://www.vicens.com/ca/torro-de-crema-cremada-amb-pinya-300g-excellence|Listed 2026-11-11 cache, absent Dec 2026 - likely sold out|NEW
+vicens|Torrons Vicens|maker||Torró de Tòfona Blanca d'Alba Albert Adrià|especialitat|150||7.95|vicens.com|https://www.vicens.com/ca/torro-de-trufa-blanca-dalba-albert-adria-150g|Listed 2026-11-11 cache, absent Dec 2026; product page errors|Tòfona blanca alba - Albert Adrià
+vicens|Torrons Vicens|maker||Turrón Trufa y Marrón glacé|trufa|300||10.95|vicens.com|https://www.vicens.com/es/turron-trufa-y-marron-glace-especial-alargado-300g|Listed 2026-11-03 cache, absent Dec 2026 - likely sold out|NEW
+
+IN_DB_NOT_ON_SALE
+Café ristretto - Albert Adrià
+Cervesa - Albert Adrià
+Coco thai - Albert Adrià
+Pinya colada - Albert Adrià
+Curry i maduixa - Albert Adrià
+Vi - Albert Adrià
+Pipes de carbassa - Albert Adrià
+Donuts
+Massapà "Fruit explosion" - Tea Shop
+Te negre "Christmas Tea" - Tea Shop
+Vermut Miró
+Massapà músic
+Reus
+Màxim de fruites i massapà
+Picant "Brutal" - Marc Ribas
+Tou cruixent
+Massapà amb cabell àngel
+Crema cremada amb cireres al Kirsch
+Massapà amb praliné
+Cremós de ratafia "Brutal" - Marc Ribas
+Crema a la canyella

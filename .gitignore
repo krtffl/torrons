@@ -50,3 +50,4 @@ temp/
 
 # Claude Code local worktree/tool state
 .claude/
+tools/catalogue/merged.json
