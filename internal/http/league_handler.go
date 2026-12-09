@@ -13,9 +13,26 @@ import (
 )
 
 // arenaTypes are the like-for-like product types that have a brand arena
-// and therefore an indexable /tipus/{id} ranking. Kept in sync with the
-// arena classes of migration 000022.
+// and therefore an indexable /tipus/{id} ranking. The default is the first
+// catalogue wave; at boot SetArenaTypes replaces it with the arena classes in
+// the database, so a migration that adds an arena needs no code change.
 var arenaTypes = []string{"tou", "dur", "rovell-cremat", "xocolata-crocant", "guirlatxe"}
+
+// SetArenaTypes sets the like-for-like arena types, in display order. Call it
+// once at start-up, before the server accepts requests. The creative
+// "especialitat" arena is a duel, not a like-for-like comparison, so it never
+// counts toward brand scores or gets a type ranking.
+func SetArenaTypes(types []string) {
+	out := make([]string, 0, len(types))
+	for _, t := range types {
+		if t != "" && t != domain.ProductTypeSpecialty {
+			out = append(out, t)
+		}
+	}
+	if len(out) > 0 {
+		arenaTypes = out
+	}
+}
 
 func isArenaType(t string) bool {
 	for _, a := range arenaTypes {
