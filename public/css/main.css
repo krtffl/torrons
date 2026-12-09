@@ -100,7 +100,7 @@
     /* Typography */
     --font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;                 /* body copy, italic notes/taglines */
     --font-family-display: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --font-family-heading: 'Young Serif', Georgia, serif;           /* headings, rank numbers, wordmark only */    /* headings, UI labels, buttons, nav */
+    --font-family-heading: 'Young Serif', Georgia, serif;           /* headings and wordmark only */
     --font-size-base: 16px;
     --font-size-sm: 0.875rem;
     --font-size-lg: 1.25rem;
@@ -604,7 +604,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .countdown-inactive .countdown-label {
-    color: var(--color-text-light-dark);
+    color: var(--color-ink-dim);
 }
 
 .countdown-timer {
@@ -8518,6 +8518,11 @@ h4, h5, h6 {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
     border-radius: 6px;
+}
+
+/* The nav scrolls sideways, which clips anything outside its box. */
+.site-nav-link:focus-visible {
+    outline-offset: -3px;
 }
 
 @media (min-width: 900px) {

@@ -274,7 +274,7 @@
 {{ define "header" }}
 <header id="site-header">
     <div class="site-header-inner">
-        <a class="site-wordmark" href="/" hx-get="/" hx-boost="true" hx-target="body" hx-push-url="/" aria-label="Torrorèndum, inici">torrorèndum</a>
+        <a class="site-wordmark" href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/" aria-label="Torrorèndum, inici">torrorèndum</a>
         <nav class="site-nav" aria-label="Seccions">
             <a href="/ranquing-de-torrons" class="site-nav-link" data-nav-path="/ranquing-de-torrons" hx-get="/ranquing-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-de-torrons">Rànquing</a>
             <a href="/marques" class="site-nav-link" data-nav-path="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">Marques</a>
@@ -294,7 +294,16 @@
         document.querySelectorAll('.site-nav-link[data-nav-path]').forEach(function (link) {
             var on = link.getAttribute('data-nav-path') === path;
             link.classList.toggle('is-active', on);
-            if (on) { link.setAttribute('aria-current', 'page'); } else { link.removeAttribute('aria-current'); }
+            if (on) {
+                link.setAttribute('aria-current', 'page');
+                // On phones the nav scrolls sideways: keep the current section visible.
+                var nav = link.parentElement;
+                if (nav && nav.scrollWidth > nav.clientWidth) {
+                    nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+                }
+            } else {
+                link.removeAttribute('aria-current');
+            }
         });
     }
     updateActiveNav();
