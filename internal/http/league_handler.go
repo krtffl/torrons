@@ -129,7 +129,7 @@ func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
 func (h *Handler) renderLeague(w http.ResponseWriter, r *http.Request, c LeagueContent, s *leagueSnapshot) {
 	c.HX = isHX(r)
 	if c.OGImage == "" {
-		c.OGImage = "/public/assets/og/marques.png"
+		c.OGImage = "/public/assets/og/marques.png?v=2"
 	}
 	if c.VoteURL == "" {
 		c.VoteURL = "/vota"
@@ -206,7 +206,7 @@ func (h *Handler) supermarketLeague(w http.ResponseWriter, r *http.Request) {
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "supermarkets",
-		OGImage:   "/public/assets/og/supermercats.png",
+		OGImage:   "/public/assets/og/supermercats.png?v=2",
 		Share:     ShareBar{Text: "Quin és el millor torró de supermercat? Mercadona, Lidl, Carrefour, Dia... a cegues 👉"},
 		Path:      "/supermercats",
 		Eyebrow:   "Lliga dels supers",

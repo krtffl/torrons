@@ -28,7 +28,7 @@ func (d PressKitData) toFrame() frame {
 	f := frame{
 		kicker: "RESULTATS OFICIALS",
 		footer: footerContent{
-			shortLink:   "torrorendum.cat",
+			shortLink:   "torro.cat",
 			showSponsor: true,
 			sponsorLine: sponsorPlaceholder,
 		},

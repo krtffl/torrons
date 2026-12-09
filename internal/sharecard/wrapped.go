@@ -72,7 +72,7 @@ func (d WrappedData) toFrame() frame {
 		// in any calculation.
 		kicker: fmt.Sprintf("RESUM %d", time.Now().Year()),
 		footer: footerContent{
-			shortLink:   "torrorendum.cat",
+			shortLink:   "torro.cat",
 			showSponsor: true,
 			sponsorLine: sponsorPlaceholder,
 		},

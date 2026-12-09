@@ -59,7 +59,7 @@ func (d Data) toFrame() frame {
 	f := frame{
 		kicker: "EL TEU RESULTAT",
 		footer: footerContent{
-			shortLink:   "torrorendum.cat",
+			shortLink:   "torro.cat",
 			showSponsor: true,
 			sponsorLine: sponsorPlaceholder,
 		},

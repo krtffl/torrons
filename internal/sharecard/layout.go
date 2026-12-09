@@ -35,7 +35,7 @@ func (c *canvas) drawHeader(kicker string) {
 
 	// Wordmark.
 	const wordmarkText = "torrorèndum"
-	wmFace := c.face(styleSansBold, sizeWordmark)
+	wmFace := c.face(styleSerifItalic, sizeWordmark)
 	wmTextW := measureWidth(wmFace, wordmarkText)
 	totalW := wordmarkRingDiameter + headerGap + wmTextW
 	wmX := CanvasWidth - paddingX - totalW
@@ -45,7 +45,7 @@ func (c *canvas) drawHeader(kicker string) {
 	fillCircle(c.img, ringCX, rowCenterY, wordmarkDotRadius, colorGold)
 	wmTextX := ringCX + wordmarkRingDiameter/2 + headerGap
 	wmTextY := vcenter(rowTop, headerRowHeight, wmFace.Metrics().Height.Ceil())
-	c.drawLine(wordmarkText, wmTextX, wmTextY, styleSansBold, sizeWordmark, 0, colorCream)
+	c.drawLine(wordmarkText, wmTextX, wmTextY, styleSerifItalic, sizeWordmark, 0, colorCream)
 }
 
 // ---------------------------------------------------------------------

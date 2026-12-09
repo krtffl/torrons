@@ -63,7 +63,7 @@
     <meta property="og:url" content="https://torro.cat/">
     <meta property="og:title" content="torrorèndum {{ seasonYear }} - vota el millor torró">
     <meta property="og:description" content="participa al torrorèndum {{ seasonYear }}! vota i escull els teus torrons favorits amb el teu ranking personalitzat.">
-    <meta property="og:image" content="https://torro.cat/public/assets/og-image.jpg">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -74,7 +74,7 @@
     <meta name="twitter:url" content="https://torro.cat/">
     <meta name="twitter:title" content="torrorèndum {{ seasonYear }} - vota el millor torró">
     <meta name="twitter:description" content="participa al torrorèndum {{ seasonYear }}! vota els teus torrons favorits.">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og-image.jpg">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
 
     <!-- Theme Color -->
     <meta name="theme-color" content="#8A2638">
@@ -85,10 +85,10 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
     <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
     <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-1">
+    <link rel="stylesheet" href="/public/css/main.css?v=guia-2">
     <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-1">
+    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-2">
     <script src="/public/js/htmx.min.js" defer></script>
     <script src="/public/js/json-enc.js" defer></script>
   </head>
@@ -446,30 +446,74 @@
 
 {{ define "footer" }}
 <footer id="site-footer">
+  <div class="site-footer-inner">
+    <div class="site-footer-brand">
+        <a class="site-footer-wordmark" href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/">torrorèndum</a>
+        <p class="site-footer-tagline">El referèndum del torró. Vota a cegues, cara a cara.</p>
+        <p class="site-footer-disclosure">
+            Torrorèndum és un projecte de fans independent, sense cap relació oficial amb cap marca de torrons.
+            Els noms i productes esmentats són marques dels seus respectius propietaris.
+        </p>
+    </div>
     <nav class="site-footer-nav" aria-label="Peu de pàgina">
-        <a href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/">Inici</a>
-        <a href="/classes" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">Categories</a>
-        <a href="/leaderboard" hx-get="/leaderboard" hx-boost="true" hx-target="#main-content" hx-push-url="/leaderboard">Classificació</a>
-        <a href="/ranquing-de-torrons" hx-get="/ranquing-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-de-torrons">Rànquing de torrons</a>
-        <a href="/ranquing-torrons-nadal-2026" hx-get="/ranquing-torrons-nadal-2026" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-torrons-nadal-2026">Rànquing Nadal 2026</a>
-        <a href="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">Marques</a>
-        <a href="/supermercats" hx-get="/supermercats" hx-boost="true" hx-target="#main-content" hx-push-url="/supermercats">Torró de supermercat</a>
-        <a href="/vota" hx-get="/vota" hx-target="#main-content">Vota</a>
-        <a href="/stats" hx-get="/stats" hx-boost="true" hx-target="#main-content" hx-push-url="/stats">Estadístiques</a>
-        <a href="/history" hx-get="/history" hx-boost="true" hx-target="#main-content" hx-push-url="/history">Historial</a>
-        <a href="/friends" hx-get="/friends" hx-boost="true" hx-target="#main-content" hx-push-url="/friends">Amics</a>
-        <a href="/advent" hx-get="/advent" hx-boost="true" hx-target="#main-content" hx-push-url="/advent">Advent</a>
-        <a href="/millors-torrons-vicens" hx-get="/millors-torrons-vicens" hx-boost="true" hx-target="#main-content" hx-push-url="/millors-torrons-vicens">Millors torrons Vicens</a>
-        <a href="/bracket/5" hx-get="/bracket/5" hx-boost="true" hx-target="#main-content" hx-push-url="/bracket/5">Quadre</a>
-        <a href="/premsa" hx-get="/premsa" hx-boost="true" hx-target="#main-content" hx-push-url="/premsa">Premsa</a>
-        <a href="/sobre" hx-get="/sobre" hx-boost="true" hx-target="#main-content" hx-push-url="/sobre">Sobre / FAQ</a>
-        <a href="/torro-agramunt-igp" hx-get="/torro-agramunt-igp" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-igp">Què és la IGP?</a>
-        <a href="/torro-agramunt-vs-xixona" hx-get="/torro-agramunt-vs-xixona" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-vs-xixona">Agramunt vs Xixona</a>
-        <a href="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">Tipus de torrons</a>
+        <div class="site-footer-col">
+            <h2 class="site-footer-heading">vota</h2>
+            <a href="/vota" hx-get="/vota" hx-target="#main-content">Vota</a>
+            <a href="/classes" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">Categories</a>
+            <a href="/bracket/5" hx-get="/bracket/5" hx-boost="true" hx-target="#main-content" hx-push-url="/bracket/5">Quadre</a>
+            <a href="/advent" hx-get="/advent" hx-boost="true" hx-target="#main-content" hx-push-url="/advent">Advent</a>
+        </div>
+        <div class="site-footer-col">
+            <h2 class="site-footer-heading">rànquings</h2>
+            <a href="/ranquing-de-torrons" hx-get="/ranquing-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-de-torrons">Rànquing de torrons</a>
+            <a href="/ranquing-torrons-nadal-2026" hx-get="/ranquing-torrons-nadal-2026" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-torrons-nadal-2026">Rànquing Nadal 2026</a>
+            <a href="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">Marques</a>
+            <a href="/supermercats" hx-get="/supermercats" hx-boost="true" hx-target="#main-content" hx-push-url="/supermercats">Torró de supermercat</a>
+            <a href="/millors-torrons-vicens" hx-get="/millors-torrons-vicens" hx-boost="true" hx-target="#main-content" hx-push-url="/millors-torrons-vicens">Millors torrons Vicens</a>
+        </div>
+        <div class="site-footer-col">
+            <h2 class="site-footer-heading">guies</h2>
+            <a href="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">Tipus de torrons</a>
+            <a href="/torro-agramunt-igp" hx-get="/torro-agramunt-igp" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-igp">Què és la IGP?</a>
+            <a href="/torro-agramunt-vs-xixona" hx-get="/torro-agramunt-vs-xixona" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-vs-xixona">Agramunt vs Xixona</a>
+        </div>
+        <div class="site-footer-col">
+            <h2 class="site-footer-heading">les teves dades</h2>
+            <a href="/stats" hx-get="/stats" hx-boost="true" hx-target="#main-content" hx-push-url="/stats">Estadístiques</a>
+            <a href="/leaderboard" hx-get="/leaderboard" hx-boost="true" hx-target="#main-content" hx-push-url="/leaderboard">Classificació</a>
+            <a href="/history" hx-get="/history" hx-boost="true" hx-target="#main-content" hx-push-url="/history">Historial</a>
+            <a href="/friends" hx-get="/friends" hx-boost="true" hx-target="#main-content" hx-push-url="/friends">Amics</a>
+        </div>
+        <div class="site-footer-col">
+            <h2 class="site-footer-heading">projecte</h2>
+            <a href="/sobre" hx-get="/sobre" hx-boost="true" hx-target="#main-content" hx-push-url="/sobre">Sobre / FAQ</a>
+            <a href="/premsa" hx-get="/premsa" hx-boost="true" hx-target="#main-content" hx-push-url="/premsa">Premsa</a>
+            <a href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/">Inici</a>
+        </div>
     </nav>
-    <p class="site-footer-disclosure">
-        Torrorèndum és un projecte de fans independent, sense cap relació oficial amb cap marca de torrons.
-        Els noms i productes esmentats són marques dels seus respectius propietaris.
-    </p>
+  </div>
 </footer>
+{{ end }}
+
+{{/* Side rail for long-read pages (#content-page-container): a vote call to
+     action and the main rankings, so wide screens use the space beside the
+     reading column. Hidden below 1100px, where the header's Vota button and
+     the footer cover the same links. Argument: "ca" or "es". */}}
+{{ define "content-rail" }}
+<aside class="content-rail" aria-label="{{ if eq . "es" }}Vota y explora{{ else }}Vota i explora{{ end }}">
+    <div class="content-rail-card">
+        <p class="content-rail-title">{{ if eq . "es" }}¿Cuál te gusta más?{{ else }}Quin t'agrada més?{{ end }}</p>
+        <p class="content-rail-text">{{ if eq . "es" }}Dos turrones, a ciegas. Tú eliges.{{ else }}Dos torrons, a cegues. Tu tries.{{ end }}</p>
+        <a class="content-rail-cta" href="/vota" hx-get="/vota" hx-target="#main-content">{{ if eq . "es" }}Vota{{ else }}Vota ara{{ end }}</a>
+    </div>
+    <nav class="content-rail-links" aria-label="{{ if eq . "es" }}Rankings{{ else }}Rànquings{{ end }}">
+        <h2 class="content-rail-heading">{{ if eq . "es" }}Rankings{{ else }}Rànquings{{ end }}</h2>
+        {{ if eq . "es" }}<a href="/es/ranking-turrones-navidad-2026" hx-get="/es/ranking-turrones-navidad-2026" hx-boost="true" hx-target="#main-content" hx-push-url="/es/ranking-turrones-navidad-2026">Ranking Navidad 2026</a>
+        <a href="/es/ranking-de-turrones" hx-get="/es/ranking-de-turrones" hx-boost="true" hx-target="#main-content" hx-push-url="/es/ranking-de-turrones">Ranking de turrones</a>{{ else }}<a href="/ranquing-torrons-nadal-2026" hx-get="/ranquing-torrons-nadal-2026" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-torrons-nadal-2026">Rànquing Nadal 2026</a>
+        <a href="/ranquing-de-torrons" hx-get="/ranquing-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-de-torrons">Rànquing de torrons</a>{{ end }}
+        <a href="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">{{ if eq . "es" }}Marcas{{ else }}Marques{{ end }}</a>
+        <a href="/supermercats" hx-get="/supermercats" hx-boost="true" hx-target="#main-content" hx-push-url="/supermercats">{{ if eq . "es" }}Supermercados{{ else }}Supermercats{{ end }}</a>
+        <a href="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">{{ if eq . "es" }}Tipos de turrón{{ else }}Tipus de torrons{{ end }}</a>
+    </nav>
+</aside>
 {{ end }}

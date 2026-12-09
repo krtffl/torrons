@@ -12,6 +12,7 @@ const fs = require('fs');
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'public/fonts', f)).toString('base64');
 
 const cards = [
+  ['site', 'El referèndum del torró', 'Quin és el millor torró?', 'Vota a cegues, cara a cara. Tu tries.'],
   ['supermercats', 'Lliga dels supers, Nadal 2026', 'Quin és el millor torró de supermercat?', 'Mercadona, Lidl, Carrefour, Dia, Aldi… a cegues'],
   ['marques', 'Lliga de marques, Nadal 2026', 'Quina marca fa el millor torró?', 'Fabricants i marques de súper, cara a cara'],
   ['nadal-2026-ca', 'Rànquing Nadal 2026', 'El rànquing de torrons de la gent', 'Totes les marques, a cegues. Es tanca la nit de Reis.'],
@@ -27,7 +28,7 @@ const html = (kicker, title, sub) => `<!doctype html><html><head><style>
 html, body { margin: 0; width: 1200px; height: 630px; }
 body { background: #F6EFE2; color: #2B1D14; position: relative;
        display: flex; flex-direction: column; justify-content: center; padding: 0 96px; box-sizing: border-box;
-       font-family: 'I', sans-serif; }
+       font-family: 'I', sans-serif; text-transform: lowercase; }
 .k { color: #6B5A47; font-weight: 600; font-size: 30px; }
 .t { font-family: 'Y', serif; font-weight: 400; font-size: 84px; line-height: 1.05; margin: 24px 0 32px; max-width: 980px; }
 .rule { width: 120px; height: 6px; background: #7A1F2B; border-radius: 3px; margin-bottom: 28px; }

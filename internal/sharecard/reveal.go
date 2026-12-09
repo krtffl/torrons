@@ -71,7 +71,7 @@ func (d RevealData) toFrame() frame {
 	f := frame{
 		kicker: "MOMENT DESTACAT",
 		footer: footerContent{
-			shortLink:   "torrorendum.cat",
+			shortLink:   "torro.cat",
 			showSponsor: true,
 			sponsorLine: sponsorPlaceholder,
 		},
