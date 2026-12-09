@@ -84,8 +84,8 @@ func TestIndexHXFragment(t *testing.T) {
 		if !strings.Contains(body, "<!DOCTYPE html>") {
 			t.Errorf("expected full page load to include DOCTYPE, got: %s", body)
 		}
-		if !strings.Contains(body, `id="topbar"`) {
-			t.Errorf("expected full page load to include #topbar chrome")
+		if !strings.Contains(body, `id="site-header"`) {
+			t.Errorf("expected full page load to include #site-header chrome")
 		}
 	})
 
@@ -100,8 +100,8 @@ func TestIndexHXFragment(t *testing.T) {
 		if strings.Contains(body, "<!DOCTYPE html>") {
 			t.Errorf("htmx fragment must not include a nested DOCTYPE/full page")
 		}
-		if strings.Contains(body, `id="topbar"`) {
-			t.Errorf("htmx fragment must not include a nested #topbar (would duplicate the page's existing one)")
+		if strings.Contains(body, `id="site-header"`) {
+			t.Errorf("htmx fragment must not include a nested #site-header (would duplicate the page's existing one)")
 		}
 		if strings.Contains(body, `id="header"`) {
 			t.Errorf("htmx fragment must not include a nested #header (would duplicate the page's existing one)")

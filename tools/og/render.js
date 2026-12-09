@@ -12,28 +12,32 @@ const fs = require('fs');
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'public/fonts', f)).toString('base64');
 
 const cards = [
-  ['supermercats', 'LLIGA DELS SUPERS · NADAL 2026', 'Quin és el millor torró de supermercat?', 'Mercadona, Lidl, Carrefour, Dia, Aldi… a cegues'],
-  ['marques', 'LLIGA DE MARQUES · NADAL 2026', 'Quina marca fa el millor torró?', 'Fabricants i marques de súper, cara a cara'],
-  ['nadal-2026-ca', 'RÀNQUING NADAL 2026', 'El rànquing de torrons de la gent', 'Totes les marques, a cegues. Es tanca la nit de Reis.'],
-  ['nadal-2026-es', 'RANKING NAVIDAD 2026', 'El ranking de turrones de la gente', 'Todas las marcas, a ciegas. Se cierra la noche de Reyes.'],
-  ['vota', 'VOTA A CEGUES', 'Dos torrons. Tu tries.', 'Totes les marques, cara a cara · torro.cat/vota'],
+  ['supermercats', 'Lliga dels supers, Nadal 2026', 'Quin és el millor torró de supermercat?', 'Mercadona, Lidl, Carrefour, Dia, Aldi… a cegues'],
+  ['marques', 'Lliga de marques, Nadal 2026', 'Quina marca fa el millor torró?', 'Fabricants i marques de súper, cara a cara'],
+  ['nadal-2026-ca', 'Rànquing Nadal 2026', 'El rànquing de torrons de la gent', 'Totes les marques, a cegues. Es tanca la nit de Reis.'],
+  ['nadal-2026-es', 'Ranking Navidad 2026', 'El ranking de turrones de la gente', 'Todas las marcas, a ciegas. Se cierra la noche de Reyes.'],
+  ['vota', 'Vota a cegues', 'Dos torrons. Tu tries.', 'Totes les marques, cara a cara: torro.cat/vota'],
 ];
 
+// Style guide v2 (direction A "Guia"): almond paper, cocoa ink, Young Serif
+// headline, Instrument Sans text, burgundy only for the competition rule.
 const html = (kicker, title, sub) => `<!doctype html><html><head><style>
-@font-face { font-family: 'B'; src: url(${font('bricolage-grotesque-normal-latin.woff2')}); font-weight: 500 800; }
-@font-face { font-family: 'N'; src: url(${font('newsreader-italic-latin.woff2')}); font-style: italic; }
+@font-face { font-family: 'Y'; src: url(${font('young-serif-normal-latin.woff2')}); font-weight: 400 900; }
+@font-face { font-family: 'I'; src: url(${font('instrument-sans-normal-latin.woff2')}); font-weight: 400 700; }
 html, body { margin: 0; width: 1200px; height: 630px; }
-body { background: linear-gradient(180deg, #231816 0%, #4A1F2E 100%); color: #FFFAF1;
+body { background: #F6EFE2; color: #2B1D14; position: relative;
        display: flex; flex-direction: column; justify-content: center; padding: 0 96px; box-sizing: border-box;
-       font-family: 'B', sans-serif; }
-.k { color: #EFC26E; letter-spacing: 0.18em; font-weight: 700; font-size: 28px; }
-.t { font-weight: 800; font-size: 84px; line-height: 1.02; margin: 28px 0 32px; letter-spacing: -0.01em; }
-.rule { width: 120px; height: 6px; background: #EFC26E; margin-bottom: 28px; }
-.s { font-family: 'N', serif; font-style: italic; font-size: 38px; color: #EFC26E; }
-.brand { position: absolute; right: 96px; bottom: 48px; font-weight: 700; font-size: 28px; color: #D8C7A8; }
+       font-family: 'I', sans-serif; }
+.k { color: #6B5A47; font-weight: 600; font-size: 30px; }
+.t { font-family: 'Y', serif; font-weight: 400; font-size: 84px; line-height: 1.05; margin: 24px 0 32px; max-width: 980px; }
+.rule { width: 120px; height: 6px; background: #7A1F2B; border-radius: 3px; margin-bottom: 28px; }
+.s { font-size: 36px; color: #2B1D14; }
+.brand { position: absolute; left: 96px; top: 48px; font-family: 'Y', serif; font-size: 34px; color: #2B1D14; }
+.url { position: absolute; right: 96px; bottom: 48px; font-weight: 600; font-size: 26px; color: #6B5A47; }
 </style></head><body>
+<div class="brand">torrorèndum</div>
 <div class="k">${kicker}</div><div class="t">${title}</div><div class="rule"></div><div class="s">${sub}</div>
-<div class="brand">torrorèndum · torro.cat</div></body></html>`;
+<div class="url">torro.cat</div></body></html>`;
 
 (async () => {
   const b = await chromium.launch();

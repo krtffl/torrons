@@ -31,10 +31,10 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
     <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
     <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css">
-    <link rel="preload" href="/public/fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css">
+    <link rel="stylesheet" href="/public/css/main.css?v=guia-1">
+    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-1">
     <script src="/public/js/htmx.min.js" defer></script>
     <script src="/public/js/json-enc.js" defer></script>
     <title>Vota - Torrorèndum {{ seasonYear }}</title>
@@ -48,6 +48,7 @@
       <div id="main-content">
           <div id="vote-page">
               {{ template "progress" . }}
+              <h1 class="vote-question">Quin t'agrada més?</h1>
               <div class="vote-duel-row">
                   {{ template "vote" . }}
                   {{ template "vote-context-rail" . }}
@@ -60,6 +61,7 @@
 {{ else }}
     <div id="vote-page">
         {{ template "progress" . }}
+        <h1 class="vote-question">Quin t'agrada més?</h1>
         <div class="vote-duel-row">
             {{ template "vote" . }}
             {{ template "vote-context-rail" . }}
@@ -87,7 +89,7 @@
      1280px via CSS (.vote-context-rail { display: none }) — the header
      above remains the only progress UI on mobile. -->
 <div class="vote-context-rail">
-    <div class="vote-context-rail-eyebrow">AQUESTA RONDA</div>
+    <div class="vote-context-rail-eyebrow">Aquesta ronda</div>
     {{ if gt .CurrentStreak 0 }}
     <div class="vote-context-rail-streak">
         <span class="streak-flame--lg" aria-hidden="true">
@@ -171,7 +173,7 @@
     <div class="vote-round-header">
         <div class="vote-round-label">
             <span class="vote-round-icon" aria-hidden="true"></span>
-            <span>RONDA OBERTA</span>
+            <span>Ronda oberta</span>
         </div>
         {{ if gt .CurrentStreak 0 }}
         <div class="streak-pill{{ if .StreakAtRisk }} streak-pill--risk{{ end }}"

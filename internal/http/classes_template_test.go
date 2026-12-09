@@ -10,7 +10,7 @@ import (
 )
 
 // Brand arenas have ids like "arena-tou"; the eyebrow used to render them as
-// "ARENA 0arena-tou".
+// "ARENA 0arena-tou". Style guide v2 writes labels in sentence case.
 func TestClassesEyebrow(t *testing.T) {
 	tmpls, err := template.New("").Funcs(templateFuncs).ParseFS(torrons.Public, "public/templates/*.html")
 	if err != nil {
@@ -24,7 +24,7 @@ func TestClassesEyebrow(t *testing.T) {
 		t.Fatalf("render: %v", err)
 	}
 	out := sb.String()
-	for _, want := range []string{"ARENA 01", "ARENA 05 · FINAL", "DUEL DE MARQUES"} {
+	for _, want := range []string{"Arena 1<", "Arena 5, final", "Duel de marques<"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q", want)
 		}
