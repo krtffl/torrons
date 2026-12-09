@@ -153,7 +153,6 @@ func (r *postgresPairingRepo) GetRandom(ctx context.Context, classId string) (*d
         SELECT "Id", "Torro1", "Torro2", "Class"
         FROM "Pairings"
         WHERE "Class" = $1`+activeSQL("")+`
-        ORDER BY "Id"
         LIMIT 1 OFFSET $2`,
 		classId,
 		offset,
@@ -201,7 +200,6 @@ func (r *postgresPairingRepo) GetRandomExcluding(ctx context.Context, classId, e
         SELECT "Id", "Torro1", "Torro2", "Class"
         FROM "Pairings"
         WHERE "Class" = $1 AND "Id" <> $2`+activeSQL("")+`
-        ORDER BY "Id"
         LIMIT 1 OFFSET $3`,
 		classId,
 		excludeId,
@@ -224,8 +222,10 @@ func (r *postgresPairingRepo) GetRandomExcluding(ctx context.Context, classId, e
 // discontinued product keeps its history but leaves the duels. alias is the
 // "Pairings" table alias ("p.") or "" for the bare table.
 func activeSQL(alias string) string {
-	return ` AND NOT EXISTS (SELECT 1 FROM "Torrons" dt WHERE dt."Discontinued"
-              AND dt."Id" IN (` + alias + `"Torro1", ` + alias + `"Torro2"))`
+	// Two equality anti-joins, not IN (Torro1, Torro2): the planner turns
+	// the IN form into a nested loop (~6x slower on a 35k-pairing arena).
+	return ` AND NOT EXISTS (SELECT 1 FROM "Torrons" dt WHERE dt."Id" = ` + alias + `"Torro1" AND dt."Discontinued")
+          AND NOT EXISTS (SELECT 1 FROM "Torrons" dt WHERE dt."Id" = ` + alias + `"Torro2" AND dt."Discontinued")`
 }
 
 // untriedFilterSQL drops pairings with a product that user $3 marked as
@@ -283,9 +283,11 @@ func (r *postgresPairingRepo) GetRandomForUser(ctx context.Context, classId, exc
 // call, request, and replica -- Postgres does not otherwise guarantee row
 // order for LIMIT/OFFSET without one.
 func (r *postgresPairingRepo) GetDeterministic(ctx context.Context, classId string, seed int64) (*domain.Pairing, error) {
-	count, err := r.CountClass(ctx, classId)
-	if err != nil {
-		return nil, err
+	var count int
+	if err := r.db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM "Pairings" WHERE "Class" = $1`+activeSQL(""), classId,
+	).Scan(&count); err != nil {
+		return nil, handleErrors(err)
 	}
 
 	// Handle edge case: no pairings available
@@ -303,14 +305,14 @@ func (r *postgresPairingRepo) GetDeterministic(ctx context.Context, classId stri
 		`
         SELECT "Id", "Torro1", "Torro2", "Class"
         FROM "Pairings"
-        WHERE "Class" = $1
+        WHERE "Class" = $1`+activeSQL("")+`
         ORDER BY "Id"
         LIMIT 1 OFFSET $2`,
 		classId,
 		offset,
 	)
 	pairing := &domain.Pairing{}
-	err = row.Scan(
+	err := row.Scan(
 		&pairing.Id,
 		&pairing.Torro1,
 		&pairing.Torro2,

@@ -370,6 +370,10 @@ func topUpClassPairings(ctx context.Context, db *sql.DB, classId string) (int64,
 	return res.RowsAffected()
 }
 
+// globalClassId is the cross-category class, whose pairings come from the
+// smart global strategy rather than all-pairs.
+const globalClassId = "5"
+
 func CheckPairingsCreated(
 	db *sql.DB,
 	pairingRep domain.PairingRepo,
@@ -402,7 +406,7 @@ func CheckPairingsCreated(
 
 		if count >= 1 {
 			logger.Info("[API - New] - %s - %d pairings already created", c.Name, count)
-			if c.Id != "5" {
+			if c.Id != globalClassId {
 				added, err := topUpClassPairings(ctx, db, c.Id)
 				if err != nil {
 					return fmt.Errorf("top up class %s: %w", c.Id, err)
@@ -427,7 +431,7 @@ func CheckPairingsCreated(
 		}
 
 		var created int
-		if c.Id == "5" {
+		if c.Id == globalClassId {
 			// Global (cross-category) uses the smart pairing strategy.
 			created, err = createGlobalPairings(ctx, tx, torroRep, c.Id)
 		} else {

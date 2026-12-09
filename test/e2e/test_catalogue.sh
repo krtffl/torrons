@@ -34,6 +34,6 @@ assert_body_contains CAT09 "new own-brand in the supermarket league" 'Bonpreu' G
 
 # 000023 is idempotent: re-applying it changes nothing.
 _before="$(PSQL -t -A -c 'SELECT (SELECT COUNT(*) FROM "Torrons") || $$/$$ || (SELECT COUNT(*) FROM "ProductPrices") || $$/$$ || (SELECT COUNT(*) FROM "Brands")')"
-PSQL -q -v ON_ERROR_STOP=1 -1 -f - >/dev/null 2>&1 < "$ROOT/migrations/000023_catalogue_2026.up.sql"
+if PSQL -q -v ON_ERROR_STOP=1 -1 -f - >/dev/null 2>&1 < "$ROOT/migrations/000023_catalogue_2026.up.sql"; then _rerun=ok; else _rerun=failed; fi
 _after="$(PSQL -t -A -c 'SELECT (SELECT COUNT(*) FROM "Torrons") || $$/$$ || (SELECT COUNT(*) FROM "ProductPrices") || $$/$$ || (SELECT COUNT(*) FROM "Brands")')"
-if [[ "$_before" == "$_after" ]]; then _ok "[CAT10] 000023 re-run is a no-op ($_after)"; else _no "[CAT10] re-run changed counts $_before -> $_after"; fi
+if [[ "$_rerun" == "ok" && "$_before" == "$_after" ]]; then _ok "[CAT10] 000023 re-run is a no-op ($_after)"; else _no "[CAT10] re-run $_rerun, counts $_before -> $_after"; fi

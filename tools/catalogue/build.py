@@ -20,6 +20,11 @@ for x in r:
     nm=re.sub(r'^Estuche de\s+','',nm)
     nm=re.sub(r'\s+(Caja|Estuche) de Madera\b','',nm)
     if x['brand_id']=='eroski': x['retailer']='Eroski'
+    # peanut bars are not almond tou/dur: keep them out of like-for-like arenas
+    if re.search(r'cacahuet|cacauet',nm,re.I) and x['type'] in ('tou','dur','guirlatxe','rovell-cremat'):
+        x['type']='especialitat'
+    if re.search(r'mini mix|^Tortas Mini',nm,re.I):
+        drop.append(('assortment/mini pack',nm)); continue
     line=x['brand_name']; canon=CANON.get(x['brand_id'])
     if canon and line!=canon and line not in ('Dia Dulce Noel','Flor de Navidad'):
         nm=f"{nm} ({line})"
