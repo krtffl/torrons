@@ -5,7 +5,7 @@ section "BRANDS — arenas, brand display, skip"
 C_BRANDS='torrons_user_id=e2e-user-brands'
 PSQL -q -c "INSERT INTO \"Users\"(\"Id\",\"VoteCount\",\"ClassVotes\") VALUES ('e2e-user-brands',0,'{}') ON CONFLICT (\"Id\") DO NOTHING" >/dev/null
 
-assert_body_contains B01 "classes page lists brand arenas" "Duel de marques: tou" GET /classes
+assert_body_contains B01 "classes page lists brand arenas" 'hx-get="/classes/arena-tou/vote"' GET /classes
 assert_status        B02 "arena vote screen"              200 GET /classes/arena-tou/vote
 assert_body_contains B03 "duel card shows brand kicker"   'class="torron-brand"' GET /classes/arena-tou/vote
 assert_body_contains B04 "duel card offers skip"          "/skip?id=" GET /classes/arena-tou/vote
