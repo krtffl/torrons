@@ -31,7 +31,7 @@ assert_status B09 "skip with a torró outside the pairing" 400 POST "/pairings/$
 assert_status B10 "skip on unknown pairing"               404 POST "/pairings/00000000-0000-0000-0000-000000000000/skip?id=x" -b "$C_BRANDS"
 
 # Product page carries the real brand, in the page and in Product schema.
-_hb="$(PSQL -t -A -c 'SELECT "Id" FROM "Torrons" WHERE "Brand"=$$hacendado$$ AND "Type"=$$tou$$' | tr -d '[:space:]')"
+_hb="$(PSQL -t -A -c 'SELECT "Id" FROM "Torrons" WHERE "Brand"=$$hacendado$$ AND "Type"=$$tou$$ ORDER BY "Id" LIMIT 1' | tr -d '[:space:]')"
 assert_body_contains B11 "product page brand schema" '"name": "Hacendado"' GET "/torro/${_hb}"
 
 section "BRANDS — league, supermarket, brand and type pages"

@@ -73,6 +73,12 @@ func New(c *config.Config, runMigrations bool) *Torrons {
 			"Failed to check pairings. %v", err)
 	}
 
+	if types, err := loadArenaTypes(db); err != nil {
+		logger.Warn("[API - New] - Couldn't load arena types, using defaults. %v", err)
+	} else {
+		http.SetArenaTypes(types)
+	}
+
 	handler := http.NewHandler(
 		db,
 		bpool,
@@ -320,6 +326,54 @@ func seedArenaPairings(ctx context.Context, db *sql.DB, classId, productType str
 	return res.RowsAffected()
 }
 
+// loadArenaTypes lists the product types that have an arena class, in the
+// types' display order.
+func loadArenaTypes(db *sql.DB) ([]string, error) {
+	rows, err := db.Query(`
+		SELECT c."ProductType"
+		FROM "Classes" c
+		JOIN "ProductTypes" pt ON pt."Id" = c."ProductType"
+		ORDER BY pt."SortOrder", pt."Id"`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var t string
+		if err := rows.Scan(&t); err != nil {
+			return nil, err
+		}
+		out = append(out, t)
+	}
+	return out, rows.Err()
+}
+
+// topUpClassPairings adds the missing all-pairs matchups of a regular
+// (non-arena, non-global) class, so a product added to the class later
+// still meets every other active product in it. Idempotent.
+func topUpClassPairings(ctx context.Context, db *sql.DB, classId string) (int64, error) {
+	res, err := db.ExecContext(ctx, `
+		INSERT INTO "Pairings" ("Id", "Torro1", "Torro2", "Class")
+		SELECT gen_random_uuid()::text, a."Id", b."Id", a."Class"
+		FROM "Torrons" a
+		JOIN "Torrons" b ON b."Class" = a."Class" AND a."Id" < b."Id"
+		WHERE a."Class" = $1
+		  AND a."Discontinued" = false
+		  AND b."Discontinued" = false
+		ON CONFLICT (LEAST("Torro1", "Torro2"), GREATEST("Torro1", "Torro2"), "Class") DO NOTHING`,
+		classId,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
+// globalClassId is the cross-category class, whose pairings come from the
+// smart global strategy rather than all-pairs.
+const globalClassId = "5"
+
 func CheckPairingsCreated(
 	db *sql.DB,
 	pairingRep domain.PairingRepo,
@@ -352,6 +406,15 @@ func CheckPairingsCreated(
 
 		if count >= 1 {
 			logger.Info("[API - New] - %s - %d pairings already created", c.Name, count)
+			if c.Id != globalClassId {
+				added, err := topUpClassPairings(ctx, db, c.Id)
+				if err != nil {
+					return fmt.Errorf("top up class %s: %w", c.Id, err)
+				}
+				if added > 0 {
+					logger.Info("[API - New] - %s - %d new pairings for new products", c.Name, added)
+				}
+			}
 			continue
 		}
 
@@ -368,7 +431,7 @@ func CheckPairingsCreated(
 		}
 
 		var created int
-		if c.Id == "5" {
+		if c.Id == globalClassId {
 			// Global (cross-category) uses the smart pairing strategy.
 			created, err = createGlobalPairings(ctx, tx, torroRep, c.Id)
 		} else {
