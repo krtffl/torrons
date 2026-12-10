@@ -1,0 +1,97 @@
+# security — the shared scanning workflow for the krtffl site repos.
+#
+# Identical in every repo; change it everywhere or nowhere. Canonical copy and the
+# reasoning behind it: krtffl/renovate-config, docs/security-scanning.md.
+#
+# Why it exists: these repos are private, and on a private personal repo GitHub's
+# secret scanning and code scanning are paid products (`code-scanning/alerts`
+# answers 403 "not enabled" on all six, measured 2026-12-02). The owner chose
+# free, self-run scanners over paying (decision 2026-12-02). Dependabot alerts
+# stay on; OSV-Scanner here is a second, independent advisory feed.
+#
+# Three jobs, all read-only, no secrets used, nothing uploaded except:
+#   - OSV-Scanner sends package names + versions (never code) to api.osv.dev;
+#   - Semgrep downloads its public rule pack from semgrep.dev (--metrics=off,
+#     no code leaves the runner).
+# Every image is pinned to tag + digest. The two `docker run` images are run
+# from a step rather than `uses: docker://`, because each repo's CI rejects any
+# `uses:` not pinned to a 40-hex commit SHA (CI_SHA_PINS); Renovate keeps them
+# current through the `# renovate:` comments (custom manager in
+# krtffl/renovate-config github-actions.json). The semgrep job container is
+# tracked by Renovate's github-actions manager directly.
+#
+# Cost: runs on pull requests, pushes to main and once a week. On a PR the
+# secret scan only reads the PR's own commits; the weekly run reads the full
+# history. Expect ~1-3 min per run.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: secrets · gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # PR: only the PR's commits. Push to main: only the pushed commits.
+      # Schedule / manual: every commit on every ref.
+      - name: gitleaks
+        env:
+          # renovate: datasource=docker depName=ghcr.io/gitleaks/gitleaks
+          IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || (github.event_name == 'push' && !startsWith(github.event.before, '0000000') && format('{0}..{1}', github.event.before, github.sha)) || '--all' }}
+        run: |
+          docker run --rm -v "$PWD:/repo" --entrypoint sh "$IMAGE" -c \
+            'git config --global --add safe.directory /repo && exec gitleaks git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1 --max-target-megabytes 2 --log-opts="$0"' "$RANGE"
+
+  deps:
+    name: deps · osv-scanner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Every lockfile in the repo, recursively. A repo with none (krtffl.dev is
+      # Hugo) passes instead of failing.
+      - name: osv-scanner
+        env:
+          # renovate: datasource=docker depName=ghcr.io/google/osv-scanner
+          IMAGE: ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
+        run: docker run --rm -v "$PWD:/repo" "$IMAGE" scan source --recursive --allow-no-lockfiles /repo
+
+  code:
+    name: code · semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # Two passes over the same public rule pack. The first lists every finding
+      # and never fails; the second fails the job on ERROR-severity findings only
+      # (e.g. shell injection in a workflow). WARNING-level audit rules such as
+      # detect-non-literal-regexp are worth reading, not worth a red check.
+      - name: semgrep (all findings, report only)
+        run: semgrep scan --config p/default --metrics=off --disable-version-check
+      - name: semgrep (ERROR severity blocks)
+        run: semgrep scan --config p/default --metrics=off --disable-version-check --severity ERROR --error --quiet

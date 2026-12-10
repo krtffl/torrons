@@ -1,0 +1,32 @@
+# Shared secret-scanning config for the krtffl site repos (identical in every repo).
+# Extends gitleaks' default ruleset; the allowlists below only cover values that are
+# PUBLIC BY DESIGN. Never allowlist a real secret here: rotate it instead.
+title = "krtffl sites"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Cloudflare Web Analytics beacon token: public, shipped in every page's HTML."
+regexTarget = "line"
+regexes = [
+  '''data-cf-beacon''',
+  '''["']token["']\s*:\s*["'][0-9a-f]{32}["']''',
+]
+
+[[allowlists]]
+description = "IndexNow key: public, served at /<key>.txt to prove site ownership."
+condition = "AND"
+paths = ['''(^|/)scripts/(seo/)?(submit-)?indexnow\.mjs$''']
+regexTarget = "line"
+regexes = ['''KEY\s*=\s*["'][0-9a-f]{32}["']''']
+
+[[allowlists]]
+description = "Content identifiers (translationKey, cross-reference keys, storageKey) whose value is a hyphenated slug, never a credential."
+regexTarget = "line"
+regexes = ['''(?i)\b[a-z_]*key\s*[:=]\s*['"]?[a-z0-9]+(?:-[a-z0-9]+){2,}['"]?[,;]?\s*$''']
+
+[[allowlists]]
+description = "Apiano (Appian of Alexandria) cited in prose: generic-api-key fires on the 'api' inside the name."
+regexTarget = "line"
+regexes = ['''(?i)\bapiano\b''']
