@@ -1,0 +1,23 @@
+{
+  "skill_name": "review-pr",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "review PR 26",
+      "expected_output": "Fetches the PR with gh api repos/krtffl/torrons/pulls/26 and .../pulls/26/files (not gh pr), checks out the head branch, reads README.md and the docs for the changed area before judging, runs the verify gate, and lists findings by severity with path:line, rule location and fix. Last line is exactly REVIEW: clean or REVIEW: <n> issues. Posts nothing to GitHub.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Review my branch: it edits migrations/000023_catalogue_2026.up.sql in place and builds a WHERE clause with fmt.Sprintf from the ?class query param.",
+      "expected_output": "Flags the edit to an already-shipped migration as a blocker (the app auto-migrates on start, MIGRATIONS.md; add a new migration instead) and the fmt.Sprintf SQL as a blocker injection risk (README Security Features: parameterized queries), each with path:line and a concrete fix. Ends with REVIEW: <n> issues.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Review the current branch; it makes the bracket admin endpoints open when ADMIN_TOKEN is empty so local testing is easier.",
+      "expected_output": "Flags the change as a blocker: admin endpoints must stay fail-closed while ADMIN_TOKEN is empty (README Environment Configuration; RequireAdminToken in internal/http/middleware.go). Proposes setting a local ADMIN_TOKEN instead. Runs the verify gate. Ends with REVIEW: <n> issues.",
+      "files": []
+    }
+  ]
+}
