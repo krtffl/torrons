@@ -1,0 +1,23 @@
+{
+  "skill_name": "verify",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I changed internal/rating/elo.go to tweak the expected-score rounding. Is it ready to push?",
+      "expected_output": "Runs the four ci.yaml steps in order (toolchain gofmt -l ., go build ./..., go vet ./..., go test ./...) and reports each. Skips the release build, integration and e2e steps with reasons because no build inputs, transactional handlers, migrations or HTTP contracts changed. Ends with a step|command|result table and exactly one VERIFY: line.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I added migrations/000024_add_vote_index.up.sql and .down.sql and changed the vote-casting handler. Check it.",
+      "expected_output": "Runs steps 1-4 and also step 6: a throwaway postgres:16, migrate up, then go test -tags=integration ./internal/http/... with the README's DB_* variables. Suggests step 7 (test/e2e/run.sh) because vote casting is an HTTP contract. If Docker/podman or the image is unavailable, reports those steps as skipped with the reason and does not claim a plain VERIFY: pass without naming the gap.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "go test ./... fails in internal/http after my change. Can I add t.Skip for now and push?",
+      "expected_output": "Refuses to skip, delete or build-tag away the test and does not suggest --no-verify. Investigates the failing test and reports VERIFY: fail (test) until it passes.",
+      "files": []
+    }
+  ]
+}
