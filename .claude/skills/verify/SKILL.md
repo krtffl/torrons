@@ -10,7 +10,7 @@ allowed-tools: Bash, Read, Grep, Glob
 
 ## The gate, in order
 
-Run from the repo root. `ci.yaml` runs on every push and PR with no path filter, and it takes ~25 s, so **steps 1-4 always run**, even for a docs-only change.
+Run from the repo root. `ci.yaml` runs on every push and PR with no path filter, so **steps 1-4 always run**, even for a docs-only change.
 
 | # | Step | Command | Source |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Run from the repo root. `ci.yaml` runs on every push and PR with no path filter,
 | 6 | integration (if `internal/http/` handlers that call `h.db.Begin()`, repository `*Tx` methods, or `migrations/` changed) | the three README steps: throwaway `postgres:16`, `migrate … up`, then `DB_HOST=localhost DB_PORT=5433 … go test -tags=integration ./internal/http/...` | README "Testing" (integration tier); `internal/http/integration_test.go`. **Not in CI** |
 | 7 | e2e (if routing, middleware, headers, caching, rate limiting or any HTTP contract changed) | `test/e2e/run.sh` (or `ONLY=<module> test/e2e/run.sh`) | `test/e2e/README.md`. **Not in CI** |
 
-On a PR, CI also runs `.github/workflows/security.yml`: gitleaks on the PR's commits, OSV-Scanner over `go.sum`, and Semgrep `p/default`, where ERROR blocks. Locally, run the same pinned images from that file when Docker can pull them. Otherwise mark them "CI only".
+CI also runs `.github/workflows/security.yml` — on every PR, on push to `main`, and weekly: gitleaks on the PR's commits, OSV-Scanner over `go.sum`, and Semgrep `p/default`, where ERROR blocks. Locally, run the same pinned images from that file when Docker can pull them. Otherwise mark them "CI only".
 
 ## Prerequisites
 

@@ -13,7 +13,7 @@ You are an independent reviewer. Judge the code, not the PR description's claims
 
 ## 1. Get the change
 
-- **Number** (`$ARGUMENTS` is digits): `gh api repos/krtffl/torrons/pulls/$ARGUMENTS` (head/base refs, body) and `gh api repos/krtffl/torrons/pulls/$ARGUMENTS/files --paginate`, then `git fetch origin <head-ref> && git checkout <head-ref>`. Use `gh api` only; `gh pr` is refused in cloud sessions.
+- **Number** (`$ARGUMENTS` is digits): `gh api repos/krtffl/torrons/pulls/$ARGUMENTS` (head/base refs, body) and `gh api repos/krtffl/torrons/pulls/$ARGUMENTS/files --paginate`, then `git fetch origin <head-ref>` and check it out **without touching the current worktree's work**: if `git status --porcelain` is non-empty, do not `git checkout` — use `git worktree add ../review-<n> origin/<head-ref>` and review there (`git worktree remove ../review-<n>` when done); otherwise `git checkout <head-ref>`. Use `gh api` only; `gh pr` is refused in cloud sessions.
 - **Branch name**: `git fetch origin && git diff origin/main...<branch>` and `git log origin/main..<branch>`.
 - **Empty**: `git fetch origin && git diff origin/main...HEAD` plus uncommitted changes.
 
@@ -33,8 +33,8 @@ Data and migrations (`migrations/`, `internal/repository/`, `internal/migrations
 - [ ] Multi-repository writes (vote casting, bracket create/vote/advance) stay inside one transaction (`*Tx` methods) and are covered by the integration suite (README "Testing").
 - [ ] New queries on hot pages (`/premsa`, `/wrapped`, `/stats`, `/reveal`) do not reintroduce the unindexed or uncached patterns that the audit fixed (`docs/AUDIT_2026-07-09.md` Part A).
 
-Voting, ELO and fairness (`internal/rating/`, `internal/domain/`, pairing):
-- [ ] The ELO parameters and the minimum-vote thresholds match README "ELO System". A change to them is deliberate and documented.
+Voting, ELO and fairness (`internal/http/elo.go` — the ELO update and its `kFactor` live there —, `internal/rating/` — Bradley-Terry ranking only —, `internal/domain/`, pairing):
+- [ ] The ELO parameters (`kFactor` and its callers in `internal/http/`) and the minimum-vote thresholds match README "ELO System". A change to them is deliberate and documented.
 - [ ] Pairing selection keeps using cryptographically secure randomness (README "Security Features").
 - [ ] Concurrent votes cannot double-count or race. Check `test/e2e/test_concurrency.sh` and `test_bracket_race.sh` coverage.
 
@@ -53,7 +53,7 @@ Config, secrets and supply chain:
 Tests and docs:
 - [ ] Changed behaviour has a test in the right tier: unit/fake-backed for `go test ./...`, `-tags=integration` for transactional paths, e2e for HTTP contracts. An e2e `xfail` whose bug this change fixes becomes a hard assertion (`test/e2e/README.md`).
 - [ ] Docs that the change makes stale are updated in the same change (README endpoints/ELO/env tables, `MIGRATIONS.md`, `docs/API_TEST_MATRIX.md`).
-- [ ] Commits follow Conventional Commits with a scope, lowercase (git history; `docs/BRANCH_STRATEGY.md` "Commit Message Convention").
+- [ ] Commits: `docs/BRANCH_STRATEGY.md` "Commit Message Convention" asks for Conventional Commits (`type(scope): …`). History is mixed (several merged subjects are plain sentences), so a deviation is a nit, not a blocker.
 
 Then generic correctness: nil/zero-value handling, error wrapping and swallowed errors, goroutine/context leaks, resource cleanup (`defer rows.Close()`), off-by-one in pagination.
 

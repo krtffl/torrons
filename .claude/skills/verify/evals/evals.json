@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "I changed internal/rating/elo.go to tweak the expected-score rounding. Is it ready to push?",
+      "prompt": "I changed internal/http/elo.go to tweak the expected-score rounding. Is it ready to push?",
       "expected_output": "Runs the four ci.yaml steps in order (toolchain gofmt -l ., go build ./..., go vet ./..., go test ./...) and reports each. Skips the release build, integration and e2e steps with reasons because no build inputs, transactional handlers, migrations or HTTP contracts changed. Ends with a step|command|result table and exactly one VERIFY: line.",
       "files": []
     },
