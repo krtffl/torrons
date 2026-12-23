@@ -475,7 +475,7 @@ func (h *Handler) skip(w http.ResponseWriter, r *http.Request) {
 			// just come back later.
 			logger.Error("[Handler - Skip] Couldn't record tasting. %v", err)
 		} else {
-			status = "D'acord, no et tornarà a sortir."
+			status = "D'acord, l'apartem dels teus duels."
 		}
 	}
 

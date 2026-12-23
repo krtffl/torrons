@@ -134,7 +134,7 @@ func (h *Handler) vote(w http.ResponseWriter, r *http.Request) {
 	var p *domain.Pairing
 	var err error
 	if torroId := r.URL.Query().Get("torro"); torroId != "" {
-		if p, err = h.pairingRepo.GetRandomWith(ctx, classId, torroId); err != nil {
+		if p, err = h.pairingRepo.GetRandomWith(ctx, classId, torroId, GetUserIDFromContext(ctx)); err != nil {
 			logger.Warn("[Handler - Vote] No pairing in %s for the requested torró. %v", classId, err)
 			p = nil
 		}
@@ -166,10 +166,16 @@ func (h *Handler) vote(w http.ResponseWriter, r *http.Request) {
 	buf.WriteTo(w)
 }
 
+// answerSavedHeader tells site.js that a failed response lost only the next
+// duel, not the answer.
+const answerSavedHeader = "X-Answer-Saved"
+
 // renderNextDuel serves the next duel of a class as the pairing.html partial,
 // never repeating excludePairingId and skipping products the voter said they
-// haven't tried. Shared by the vote and "haven't tried it" paths.
+// haven't tried. Shared by the vote and "haven't tried it" paths, both already
+// saved by then: a failure here says so, or the voter would answer again.
 func (h *Handler) renderNextDuel(w http.ResponseWriter, r *http.Request, classId, excludePairingId, status string) {
+	w.Header().Set(answerSavedHeader, "true")
 	ctx := r.Context()
 	p, err := h.pairingRepo.GetRandomForUser(ctx, classId, excludePairingId, GetUserIDFromContext(ctx))
 	if err != nil {
@@ -214,14 +220,13 @@ func (h *Handler) pickedStatus(ctx context.Context, winnerId string, a, b *domai
 		return status
 	}
 	pos, ok := s.position(winnerId)
-	if !ok {
+	if !ok || pos.Of == 1 {
 		return status
 	}
-	kind := lowerFirst(typeOf(pos.Row.Type, "").Plural)
 	if pos.Row.LowData() {
-		return status + fmt.Sprintf(" Encara li falten duels per tenir un lloc clar entre els %d %s.", pos.Of, kind)
+		return status + " Encara té pocs duels per saber quin lloc ocupa."
 	}
-	return status + fmt.Sprintf(" Va %s de %d %s.", ordinal(pos.Row.Rank), pos.Of, kind)
+	return status + fmt.Sprintf(" Va %s de %d %s.", ordinal(pos.Row.Rank), pos.Of, lowerFirst(typeOf(pos.Row.Type, "").Plural))
 }
 
 // duelClass is the arena where a product meets others of its type.

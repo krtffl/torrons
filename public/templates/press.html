@@ -88,7 +88,7 @@
         </section>
         <section class="panel">
             <h2 class="display display--xs">El que més puja en 7 dies</h2>
-            {{ if and .HasBiggestRiser (gt .RiserPoints 0) }}<p><a href="/torro/{{ .RiserId }}">{{ .RiserName }}</a>, amb {{ .RiserPoints }} punts més.</p>
+            {{ if and .HasBiggestRiser (gt .RiserPoints 0) }}<p><a href="/torro/{{ .RiserId }}">{{ .RiserName }}</a>.</p>
             {{ else }}<p>Encara no hi ha prou dades aquesta setmana.</p>{{ end }}
         </section>
         <section class="panel">

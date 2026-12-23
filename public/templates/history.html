@@ -49,15 +49,15 @@
         {{ if not .Votes }}<p class="lead">{{ if eq .FilterCategory "all" }}Encara no has votat cap duel.{{ else }}Encara no has votat cap duel d'aquesta categoria.{{ end }}</p>{{ end }}
     </div></div>
     {{ if or .Votes (ne .FilterCategory "all") }}
-    <nav class="chips" aria-label="Filtra per categoria">
+    <nav class="chips chips--row" aria-label="Filtra per categoria">
         <a class="chip" href="/history"{{ if eq .FilterCategory "all" }} aria-current="page"{{ end }}>Tots</a>
-        {{ range .Categories }}<a class="chip" href="/history?category={{ .Id }}"{{ if eq $.FilterCategory .Id }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
+        {{ range .Categories }}<a class="chip" href="/history?category={{ .Id }}"{{ if eq $.FilterCategory .Id }} aria-current="page"{{ end }}>{{ trimPrefix .Name "Duel de marques: " }}</a>{{ end }}
     </nav>
     {{ end }}
     {{ if .Votes }}
     <ul class="rows history-list">
         {{ range .Votes }}
-        <li class="rows__item history-item"><span><strong>{{ if .IsWinner2 }}{{ .Torron2Name }}{{ else }}{{ .Torron1Name }}{{ end }}</strong><span class="muted">contra {{ if .IsWinner2 }}{{ .Torron1Name }}{{ else }}{{ .Torron2Name }}{{ end }}. {{ .CategoryName }}</span></span><time class="muted" datetime="{{ .Timestamp.Format "2006-01-02T15:04:05Z07:00" }}">{{ .TimeAgo }}</time></li>
+        <li class="rows__item history-item"><span><strong>{{ if .IsWinner2 }}{{ .Torron2Name }}{{ else }}{{ .Torron1Name }}{{ end }}</strong><span class="muted">contra {{ if .IsWinner2 }}{{ .Torron1Name }}{{ else }}{{ .Torron2Name }}{{ end }}. {{ trimPrefix .CategoryName "Duel de marques: " }}</span></span><time class="muted" datetime="{{ .Timestamp.Format "2006-01-02T15:04:05Z07:00" }}">{{ .TimeAgo }}</time></li>
         {{ end }}
     </ul>
     <div class="history-more" id="history-more">

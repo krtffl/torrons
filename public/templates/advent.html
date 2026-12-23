@@ -55,7 +55,7 @@
 {{ define "advent" }}
 <div class="wrap page" id="advent-container">
     <div class="page__head"><div>
-        <h1 class="display display--l">{{ if .AlreadyVoted }}Ja has fet el duel d'avui{{ else }}El duel d'avui{{ end }}</h1>
+        <h1 class="display display--l"{{ if .AlreadyVoted }} tabindex="-1"{{ if .HX }} autofocus{{ end }}{{ end }}>{{ if .AlreadyVoted }}Ja has fet el duel d'avui{{ else }}El duel d'avui{{ end }}</h1>
         <p class="lead">{{ if not .CampaignActive }}Ara mateix no hi ha cap campanya en marxa. El calendari d'Advent torna quan n'hi hagi una.{{ else if .AlreadyVoted }}Torna demà per al següent.{{ else }}Calendari d'Advent: un duel cada dia, el mateix per a tothom, i un sol vot. Avui toca {{ .ClassName }}.{{ end }}</p>
     </div></div>
     {{ if and .CampaignActive (not .AlreadyVoted) }}

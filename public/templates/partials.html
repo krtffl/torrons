@@ -45,6 +45,11 @@
         <nav class="site-footer__nav" aria-label="Peu">
             <a href="/sobre#com-es-calcula">Com es calcula</a>
             <a href="/tipus-de-torrons">Guies</a>
+            <a href="/classes">Categories</a>
+            <a href="/advent">Duel del dia</a>
+            <a href="/bracket/5">Eliminatòria</a>
+            <a href="/ranquing-de-torrons">Torrons Vicens</a>
+            <a href="/ranquing-torrons-nadal-2026">Nadal 2026</a>
             <a href="/premsa">Premsa</a>
             <a href="/sobre">Sobre el projecte</a>
             <a href="/es/ranking-turrones-navidad-2026" lang="es" hreflang="es">En español</a>
@@ -68,12 +73,13 @@
 {{ define "duel-area" }}
 <div class="duel-area" data-duel-area>
     <div id="duel-status" class="duel-status" role="status"></div>
+    <noscript><p class="note">Per votar, cal que el navegador tingui JavaScript activat. Els rànquings es poden llegir sense.</p></noscript>
     {{ template "duel" . }}
 </div>
 {{ end }}
 
 {{ define "duel-card" }}
-<button type="button" class="duel-card" data-pick aria-label="Trio aquest: {{ .Sub }}, {{ .Title }}"
+<button type="button" class="duel-card" data-pick
         hx-post="{{ .VoteURL }}" hx-trigger="click delay:250ms"
         hx-target="{{ .Target }}" hx-swap="outerHTML" hx-sync="#duel:drop">
     <span class="duel-card__title{{ if gt (len .Title) 22 }} duel-card__title--long{{ end }}">{{ .Title }}</span>

@@ -81,7 +81,7 @@
 <article class="wrap product">
     <div class="product__side">
         <div class="card product__card">
-            {{ if $t.HasPhoto }}<img class="product__photo" src="/public/images/{{ $t.Image }}" alt="{{ $t.Name }}, de {{ $t.BrandName }}">{{ else if $t.TypeId }}{{ slab $t.TypeId }}{{ end }}
+            {{ if $t.HasPhoto }}<img class="product__photo" src="/public/images/{{ $t.Image }}" alt="{{ $t.Name }}, {{ de $t.BrandName }}">{{ else if $t.TypeId }}{{ slab $t.TypeId }}{{ end }}
             <h1 class="display display--s">{{ $t.BrandName }}, {{ $t.Name }}</h1>
             {{ if or $t.Kind $t.HasWeight }}<p>{{ $t.Kind }}{{ if and $t.Kind $t.HasWeight }}, {{ end }}{{ if $t.HasWeight }}{{ $t.Weight }}{{ end }}</p>{{ end }}
             {{ with $t.Standing }}{{ if .LowData }}<p><span class="pill">Provisional: menys de 20 duels</span></p>{{ end }}{{ end }}
@@ -117,7 +117,7 @@
         {{ end }}
 
         {{ with $t.VoteURL }}<a class="button" href="{{ . }}">Posa'l a prova en un duel</a>{{ end }}
-        {{ if $t.HasProductUrl }}<a class="button button--line" href="{{ $t.ProductUrl }}" target="_blank" rel="noopener noreferrer">A la botiga de {{ $t.BrandName }}</a>{{ end }}
+        {{ if $t.HasProductUrl }}<a class="button button--line" href="{{ $t.ProductUrl }}" target="_blank" rel="noopener noreferrer">A la botiga {{ de $t.BrandName }}</a>{{ end }}
 
         {{ if $t.Neighbours }}
         <section>

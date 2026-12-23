@@ -47,7 +47,7 @@
 <div class="wrap page" id="leaderboard-container">
     <div class="page__head"><div>
         <h1 class="display display--l">{{ .Title }}</h1>
-        {{ if .Error }}<p class="lead">{{ .Error }}.{{ if .MinVotes }} Et cal haver fet {{ .MinVotes }} duels en aquesta categoria.{{ end }}</p>
+        {{ if .Error }}<p class="lead">{{ .Error }}.{{ if .MinVotes }} Et cal haver fet {{ .MinVotes }} duels en aquesta categoria.{{ end }}{{ if eq .ViewType "personal" }} Mentrestant, pots mirar <a href="/el-meu-ranquing">el teu rànquing</a> amb els duels que portes.{{ end }}</p>
         {{ else }}<p class="lead">Contra un torró mitjà, quants duels de cada deu guanyaria cada un.</p>{{ end }}
     </div></div>
 

@@ -73,7 +73,7 @@ html { text-transform: lowercase; } /* brand voice, see main.css */
     <p class="note">Duels que guanyaria cada un, de cada 10</p>
     <ol class="list">
       {{ range .Entries }}
-      <li class="entry"><span class="rank">{{ .Rank }}</span><span class="name">{{ .TorronName }}</span><span>{{ tenth .WinsInTen }}</span><span class="bar" aria-hidden="true"><span style="width:{{ .Percent }}%"></span></span></li>
+      <li class="entry"><span class="rank">{{ .Rank }}</span><span class="name">{{ with .BrandName }}{{ . }}, {{ end }}{{ .TorronName }}</span><span>{{ tenth .WinsInTen }}</span><span class="bar" aria-hidden="true"><span style="width:{{ .Percent }}%"></span></span></li>
       {{ end }}
     </ol>
     {{ else }}

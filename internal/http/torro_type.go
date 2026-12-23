@@ -88,13 +88,3 @@ func de(name string) string {
 	}
 	return "de " + name
 }
-
-// upperFirst capitalises the first letter, for a sentence that starts with a
-// name. The page is set in lowercase by CSS; the DOM keeps natural case.
-func upperFirst(s string) string {
-	if s == "" {
-		return s
-	}
-	r := []rune(s)
-	return strings.ToUpper(string(r[0])) + string(r[1:])
-}

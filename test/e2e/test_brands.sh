@@ -7,7 +7,10 @@ PSQL -q -c "INSERT INTO \"Users\"(\"Id\",\"VoteCount\",\"ClassVotes\") VALUES ('
 
 assert_body_contains B01 "classes page lists brand arenas" 'href="/classes/arena-tou/vote"' GET /classes
 assert_status        B02 "arena vote screen"              200 GET /classes/arena-tou/vote
-assert_body_contains B03 "duel card leads with the brand"  'class="duel-card' GET /classes/arena-tou/vote
+# The two sides of an arena duel are different brands, so the brand is the big line.
+_brands="$(PSQL -t -A -c 'SELECT "Name" FROM "Brands"')"
+_title="$(curl_body GET /classes/arena-tou/vote | grep -o 'class="duel-card__title[^>]*>[^<]*' | sed 's/.*>//' | head -1)"
+if [[ -n "$_title" ]] && grep -qxF "$_title" <<<"$_brands"; then _ok "[B03] duel card leads with the brand"; else _no "[B03] duel card title is not a brand ('${_title}')"; fi
 assert_body_contains B04 "duel card offers skip"          "/skip?id=" GET /classes/arena-tou/vote
 
 # Arena pairings are cross-brand only.

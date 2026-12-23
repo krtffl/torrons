@@ -49,9 +49,9 @@ func TestTypeFilters(t *testing.T) {
 
 func TestEntriesTableMovement(t *testing.T) {
 	table := entriesTable([]LeaderboardEntry{
-		{Rank: 1, Rating: 1500, RankChange: 2},
-		{Rank: 2, Rating: 1500, RankChange: -1},
-		{Rank: 3, Rating: 1500},
+		{Rank: 1, WinsInTen: 5, RankChange: 2},
+		{Rank: 2, WinsInTen: 5, RankChange: -1},
+		{Rank: 3, WinsInTen: 5},
 	}, "ca")
 	for i, want := range []string{"Puja 2 llocs", "Baixa 1 lloc", ""} {
 		if got := table.Rows[i].Sub; got != want {
@@ -59,6 +59,6 @@ func TestEntriesTableMovement(t *testing.T) {
 		}
 	}
 	if got := table.Rows[0].Percent(); got != 50 {
-		t.Errorf("an average rating wins half its duels, got %d%%", got)
+		t.Errorf("the bar is the figure, got %d%%", got)
 	}
 }

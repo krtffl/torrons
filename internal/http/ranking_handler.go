@@ -60,7 +60,7 @@ func (c RankingContent) TopTen() RankTable {
 func (c RankingCategory) Card() TopCard {
 	card := TopCard{Title: c.Class.Name, Path: "/classes/" + c.Class.Id + "/vote", More: "Vota aquesta categoria"}
 	for _, e := range c.Entries[:min(3, len(c.Entries))] {
-		card.Rows = append(card.Rows, TopRow{Title: e.TorronName, Path: "/torro/" + e.TorronId, Wins: e.WinsInTen()})
+		card.Rows = append(card.Rows, TopRow{Title: e.TorronName, Path: "/torro/" + e.TorronId, Wins: e.WinsInTen, Provisional: e.Provisional})
 	}
 	return card
 }

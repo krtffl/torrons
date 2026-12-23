@@ -29,7 +29,9 @@
     // ---------- duel ----------
 
     var MESSAGES = {
-        failed: "No s'ha pogut desar el vot. Torna-ho a provar.",
+        failed: "No s'ha pogut desar. Torna-ho a provar.",
+        saved: "La teva resposta s'ha desat, però no hem pogut carregar el duel següent. Recarrega la pàgina.",
+        closed: 'Aquest duel ja està votat o tancat. Recarrega la pàgina.',
         tooFast: 'Vas molt de pressa. Espera un moment.'
     };
 
@@ -57,13 +59,23 @@
         });
     }
 
+    function failure(xhr) {
+        if (xhr && xhr.getResponseHeader('X-Answer-Saved')) { return 'saved'; }
+        if (xhr && xhr.status === 409) { return 'closed'; }
+        return xhr && xhr.status === 429 ? 'tooFast' : 'failed';
+    }
+
     function duelFailed(event) {
         var duel = duelOf(event);
         if (!duel) { return; }
+        var reason = failure(event.detail.xhr);
+        document.getElementById('duel-status').textContent = MESSAGES[reason];
+        // Answering again can't work, or would count twice.
+        if (reason === 'saved' || reason === 'closed') {
+            duel.querySelectorAll('button').forEach(function (button) { button.disabled = true; });
+            return;
+        }
         resetPick(duel);
-        var xhr = event.detail.xhr;
-        document.getElementById('duel-status').textContent =
-            xhr && xhr.status === 429 ? MESSAGES.tooFast : MESSAGES.failed;
     }
 
     function initDuel(area) {

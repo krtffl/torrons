@@ -3,10 +3,13 @@ package http
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"html/template"
+	"net/http"
 	"slices"
 	"testing"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/oxtoacart/bpool"
 
 	torrons "github.com/krtffl/torro"
@@ -52,6 +55,13 @@ func (fakePairingRepo) GetRandomForUser(context.Context, string, string, string)
 	return &domain.Pairing{Id: "p1", Torro1: "v-tou", Torro2: "h-tou", Class: "arena-tou"}, nil
 }
 
+func (fakePairingRepo) GetRandomWith(_ context.Context, class, torroId, _ string) (*domain.Pairing, error) {
+	if torroId != "e-tou" {
+		return nil, sql.ErrNoRows
+	}
+	return &domain.Pairing{Id: "p2", Torro1: "e-tou", Torro2: "v-tou", Class: class}, nil
+}
+
 // productRepo reads single products out of the league fixture.
 type productRepo struct {
 	domain.TorroRepo
@@ -64,7 +74,28 @@ func (f productRepo) Get(_ context.Context, id string) (*domain.Torro, error) {
 			return &domain.Torro{Id: p.Id, Name: p.Name, Brand: p.Brand, BrandName: p.BrandName, Type: &p.Type}, nil
 		}
 	}
-	return nil, sql.ErrNoRows
+	return nil, errors.New(string(domain.NotFoundError))
+}
+
+func (f productRepo) ListFiltered(context.Context, string, domain.TorroFilter) ([]*domain.Torro, error) {
+	var out []*domain.Torro
+	for _, p := range f.products {
+		out = append(out, &domain.Torro{Id: p.Id, Rating: 1500})
+	}
+	return out, nil
+}
+
+// asVisitor adds what the router and the user middleware would.
+func asVisitor(r *http.Request, userId string, params map[string]string) *http.Request {
+	rctx := chi.NewRouteContext()
+	for k, v := range params {
+		rctx.URLParams.Add(k, v)
+	}
+	ctx := context.WithValue(r.Context(), chi.RouteCtxKey, rctx)
+	if userId != "" {
+		ctx = context.WithValue(ctx, userIDKey, userId)
+	}
+	return r.WithContext(ctx)
 }
 
 type fakeTastingRepo struct{ untried []string }

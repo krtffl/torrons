@@ -256,7 +256,7 @@ func (h *Handler) brandPage(w http.ResponseWriter, r *http.Request) {
 
 	lead := fmt.Sprintf("%s té %d torrons al Torrorèndum.", b.Name, len(products))
 	if row != nil && !row.LowData() {
-		lead = fmt.Sprintf("%s va %s de %d marques: de cada deu duels, els seus torrons en guanyarien %s contra un torró mitjà.",
+		lead = fmt.Sprintf("%s va la %s de %d marques: de cada deu duels, els seus torrons en guanyarien %s contra un torró mitjà.",
 			b.Name, feminineOrdinal(row.Rank), len(buildBrandLeague(s.Products, s.Brands, "")), tenth(row.WinsInTen()))
 	}
 	what := "Torrons"

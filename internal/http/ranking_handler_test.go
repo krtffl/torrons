@@ -18,9 +18,9 @@ import (
 func rankingTestContent() RankingContent {
 	return RankingContent{
 		Entries: []LeaderboardEntry{
-			{Rank: 1, TorronId: "1", TorronName: `Crema Cremada "L'Original"`, TorronImage: "a.webp", Rating: 1710.5},
-			{Rank: 2, TorronId: "2", TorronName: "Xocolata & Avellana", TorronImage: "b.webp", Rating: 1650.2},
-			{Rank: 3, TorronId: "3", TorronName: "Praliné", TorronImage: "c.webp", Rating: 1590.9},
+			{Rank: 1, TorronId: "1", TorronName: `Crema Cremada "L'Original"`, WinsInTen: 6.5},
+			{Rank: 2, TorronId: "2", TorronName: "Xocolata & Avellana", WinsInTen: 6.5},
+			{Rank: 3, TorronId: "3", TorronName: "Praliné", WinsInTen: 6.5},
 		},
 		Categories: []RankingCategory{
 			{
@@ -28,11 +28,11 @@ func rankingTestContent() RankingContent {
 				// cap, so the render-time truncation is actually exercised.
 				Class: &domain.Class{Id: "1", Name: "Clàssics"},
 				Entries: []LeaderboardEntry{
-					{Rank: 1, TorronId: "1", TorronName: "CatEntry1", Rating: 1710.5},
-					{Rank: 2, TorronId: "2", TorronName: "CatEntry2", Rating: 1700.0},
-					{Rank: 3, TorronId: "3", TorronName: "CatEntry3", Rating: 1690.0},
-					{Rank: 4, TorronId: "4", TorronName: "CatEntry4", Rating: 1680.0},
-					{Rank: 5, TorronId: "5", TorronName: "CatEntry5", Rating: 1670.0},
+					{Rank: 1, TorronId: "1", TorronName: "CatEntry1", WinsInTen: 6.5},
+					{Rank: 2, TorronId: "2", TorronName: "CatEntry2", WinsInTen: 6.5},
+					{Rank: 3, TorronId: "3", TorronName: "CatEntry3", WinsInTen: 6.5},
+					{Rank: 4, TorronId: "4", TorronName: "CatEntry4", WinsInTen: 6.5},
+					{Rank: 5, TorronId: "5", TorronName: "CatEntry5", WinsInTen: 6.5},
 				},
 			},
 		},

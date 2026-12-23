@@ -128,13 +128,13 @@
         {{ if eq .Kind "type" }}{{ with .Type }}{{ with .Description }}<p>{{ . }}</p>{{ end }}{{ end }}{{ end }}
         <h2>Com es calcula</h2>
         <p>
-            Cada duel compara dos torrons del mateix tipus i de marques diferents. De tots els duels
-            en surt quants en guanyaria cada torró, de cada deu, contra un torró mitjà del seu tipus.
+            La majoria de duels comparen dos torrons del mateix tipus i de marques diferents. També compten
+            els duels entre torrons d'una mateixa marca. De tots els duels en surt quants en guanyaria cada torró, de cada deu, contra un torró mitjà del seu tipus.
             La nota d'una marca surt de la mitjana dels seus torrons comparables. Amb menys de 20 duels,
-            la posició és provisional. <a href="/sobre">Tot el mètode</a>
+            la posició és provisional. <a href="/sobre#com-es-calcula">Tot el mètode</a>
         </p>
         <p>
-            Si no has tastat un torró, digues-ho al duel i no et tornarà a sortir. Els preus són de
+            Si no has tastat un torró, digues-ho al duel i, mentre n'hi hagi d'altres, no et sortirà més. Els preus són de
             prestatgeria o de la botiga de la marca.
         </p>
         <p class="note">Dades del <time datetime="{{ .UpdatedAtISO }}">{{ .UpdatedAt }}</time>. Els noms i productes són marques dels seus propietaris.</p>

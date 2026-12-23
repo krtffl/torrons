@@ -676,3 +676,69 @@ func TestIntegration_BracketLifecycle(t *testing.T) {
 		t.Error("expected bracket.CompletedAt to be set once completed")
 	}
 }
+
+// TestIntegration_UntriedAndOwnDuels covers the queries behind the personal
+// pages: a duel around one torró avoids opponents the voter hasn't tried,
+// unless there is no other.
+func TestIntegration_UntriedAndOwnDuels(t *testing.T) {
+	db := setupIntegrationDB(t)
+	ctx := context.Background()
+	pairings := repository.NewPairingRepo(db)
+	tastings := repository.NewTastingRepo(db)
+
+	classId := insertTestClass(t, db, "Untried Test Class")
+	star := insertTestTorro(t, db, classId, "Protagonista", 1500)
+	known := insertTestTorro(t, db, classId, "Conegut", 1500)
+	unknown := insertTestTorro(t, db, classId, "Desconegut", 1500)
+	byOpponent := map[string]string{}
+	for _, opponent := range []string{known, unknown} {
+		p, err := pairings.Create(ctx, &domain.Pairing{Torro1: star, Torro2: opponent, Class: classId})
+		if err != nil {
+			t.Fatalf("failed to create pairing: %v", err)
+		}
+		byOpponent[opponent] = p.Id
+	}
+	user, err := repository.NewUserRepo(db).Create(ctx, &domain.User{Id: uuid.NewString()})
+	if err != nil {
+		t.Fatalf("failed to create test user: %v", err)
+	}
+
+	if err := tastings.Set(ctx, user.Id, unknown, false); err != nil {
+		t.Fatal(err)
+	}
+	if ids, err := tastings.Untried(ctx, user.Id); err != nil || len(ids) != 1 || ids[0] != unknown {
+		t.Errorf("Untried = %v, %v", ids, err)
+	}
+	for range 10 {
+		p, err := pairings.GetRandomWith(ctx, classId, star, user.Id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p.Id != byOpponent[known] {
+			t.Fatal("drew an opponent the voter hasn't tried while there was another")
+		}
+	}
+	if err := tastings.Set(ctx, user.Id, known, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pairings.GetRandomWith(ctx, classId, star, user.Id); err != nil {
+		t.Errorf("with nothing else left, any opponent will do: %v", err)
+	}
+	if _, err := pairings.GetRandomWith(ctx, classId, uuid.NewString(), user.Id); err == nil {
+		t.Error("a torró outside the class has no duel")
+	}
+
+	if _, err := db.ExecContext(ctx, `
+        INSERT INTO "Results" ("Id", "Pairing", "Torro1RatingBefore", "Torro2RatingBefore", "Winner", "Torro1RatingAfter", "Torro2RatingAfter", "UserId")
+        SELECT gen_random_uuid()::text, $1, 1500, 1500, $2, 1490, 1510, $3 FROM generate_series(1, 2)`,
+		byOpponent[known], known, user.Id); err != nil {
+		t.Fatal(err)
+	}
+	outcomes, err := repository.NewLeagueRepo(db).UserOutcomes(ctx, user.Id)
+	if err != nil || len(outcomes) != 1 {
+		t.Fatalf("UserOutcomes = %v, %v", outcomes, err)
+	}
+	if o := outcomes[0]; o.Winner != known || o.Loser != star || o.N != 2 {
+		t.Errorf("outcome %+v", o)
+	}
+}

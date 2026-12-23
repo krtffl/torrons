@@ -94,7 +94,11 @@ func brandTable(rows []BrandRow, lang string) RankTable {
 // brandProducts ranks one brand's products by how they do within their own
 // type, so a chocolate bar and a turrón de Jijona can share a list.
 func brandProducts(s *leagueSnapshot, brand string) []ProductRow {
-	rows := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Brand == brand })
+	return byWins(filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Brand == brand }))
+}
+
+// byWins ranks products of several types by how they do within their own.
+func byWins(rows []ProductRow) []ProductRow {
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].WinsInTen() > rows[j].WinsInTen() })
 	for i := range rows {
 		rows[i].Rank = i + 1

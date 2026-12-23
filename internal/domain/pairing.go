@@ -30,7 +30,7 @@ type PairingRepo interface {
 
 	// GetRandomWith draws a random pairing of the class that includes
 	// torroId, for "put this one to the test" links.
-	GetRandomWith(ctx context.Context, classId, torroId string) (*Pairing, error)
+	GetRandomWith(ctx context.Context, classId, torroId, userId string) (*Pairing, error)
 
 	// GetDeterministic returns the same pairing for a given (classId, seed)
 	// pair every time it's called, mirroring GetRandom's offset-based query

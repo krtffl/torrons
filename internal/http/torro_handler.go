@@ -68,7 +68,6 @@ type TorroDetail struct {
 
 	HasIntensity   bool
 	IntensityLevel int
-	IntensityDots  []bool // len 5, true = filled dot
 
 	HasPhoto bool
 }
@@ -163,7 +162,6 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 		IsLactoseFree:   t.IsLactoseFree,
 		IsOrganic:       t.IsOrganic,
 		HasDietInfo:     t.IsVegan || t.IsGlutenFree || t.IsLactoseFree || t.IsOrganic,
-		IntensityDots:   make([]bool, 5),
 		HasPhoto:        !strings.HasSuffix(t.Image, ".svg"),
 	}
 
@@ -202,9 +200,6 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 		}
 		detail.HasIntensity = true
 		detail.IntensityLevel = level
-		for i := 0; i < level; i++ {
-			detail.IntensityDots[i] = true
-		}
 	}
 
 	return detail

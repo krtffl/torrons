@@ -102,7 +102,7 @@
             {{ with index .Entries 0 }}
             Segons el Torrorèndum, el millor torró {{ if gt $.TotalVotes 0 }}segons {{ thousands $.TotalVotes }} vots en duels cara a cara{{ else }}segons els duels de la comunitat{{ end }}
             és <a href="/torro/{{ .TorronId }}">{{ .TorronName }}</a>,
-            que guanyaria {{ tenth .WinsInTen }} de cada 10 duels contra un torró mitjà (dada del {{ $.UpdatedAt }}).
+            que guanyaria {{ tenth .WinsInTen }} de cada 10 duels contra un torró mitjà del seu tipus (dada del {{ $.UpdatedAt }}).
             {{ end }}
             El rànquing es mou a mesura que arriben vots nous: la resposta completa és la llista següent.
         </p>
@@ -131,8 +131,7 @@
         <p>
             El Torrorèndum no és un jurat d'experts ni una cata patrocinada: és un joc obert on
             cada visitant compara dos torrons i tria quin prefereix. Guanyar contra un
-            torró ben classificat puja més que guanyar contra un de mal classificat, com als
-            escacs, i la llista canvia a mesura que arriben vots nous. Pots llegir el detall del mètode i les preguntes
+            torró fort val més que guanyar contra un de fluix, i la llista canvia a mesura que arriben vots nous. Pots llegir el detall del mètode i les preguntes
             freqüents a <a href="/sobre">Sobre el projecte</a>.
         </p>
         <p>
