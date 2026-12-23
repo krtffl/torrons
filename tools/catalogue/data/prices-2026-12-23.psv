@@ -1,0 +1,28 @@
+# Price pass of 2026-12-23 for Antiu Xixona and La Fama, applied by migrations/000024_catalogue_prices_photos.
+# weight_g is the weight the price refers to. A row needs a shop page that names the
+# label (or shows the brand's EAN) in the size the brand lists. Regular price if on offer.
+brand_id|product_name|weight_g|price_eur|price_retailer|source_url|notes
+antiu-xixona|Turrón de Chocolate Crujiente Etiqueta Roja|200|5.50|turronesydulces.com|https://turronesydulces.com/antiu-xixona/catalog/product/view/id/769/s/turron-de-chocolate-crujiente-antiu-xixona-calidad-suprema-250g/|Offer 4.24. Sold as "Calidad Suprema", the red-label range; brand page: 200 g, EAN 8410152000926
+antiu-xixona|Turrón Yema Tostada Etiqueta Blanca|200|4.40|turronesydulces.com|https://www.turronesydulces.com/antiu-xixona/yema-tostada-etiqueta-blanca-200g.html|Offer 3.41
+antiu-xixona|Turrón de Alicante Etiqueta Blanca|200|3.91|turronescandelaespi.com|https://www.turronescandelaespi.com/es/inicio/509-antiu-xixona-alicante-200-g.html|Out of stock on the day
+antiu-xixona|Crema de Almendras Sin Azúcares Añadidos|150|5.50|turronescandelaespi.com|https://www.turronescandelaespi.com/es/inicio/523-turron-blando-sin-azucar-antiu-xixona-150g.html|Offer 5.23. Sold as "Turrón blando sin azúcar"; brand page: 150 g, EAN 8410152003101
+antiu-xixona|Turrón de Jijona Etiqueta Roja|250|5.55|coalimentlasecuita.com|https://coalimentlasecuita.com/2339-turron-xixona-etiqueta-roja-jijona-250gr.html|Last units; brand page: 250 g, EAN 8410152001046
+antiu-xixona|Turrón de Alicante Etiqueta Roja|250|5.60|coalimentlasecuita.com|https://coalimentlasecuita.com/2338-turron-xixona-etiqueta-roja-alicante-250gr.html|Last units
+la-fama|Turrón Yema Tostada|200|3.74|russafasingluten.com|https://russafasingluten.com/es/inicio/477-turron-de-yema-tostada-sin-gluten-la-fama-200-grs-8410152050570.html|EAN 8410152050570, same as brand page
+la-fama|Turrón de Alicante|150|2.35|russafasingluten.com|https://russafasingluten.com/es/inicio/127-turron-de-alicante-calidad-suprema-sin-gluten-la-fama-150-grs-8410152050389.html|EAN 8410152050389, page says Maestro Turronero
+la-fama|Turrón de Jijona|150|2.62|russafasingluten.com|https://russafasingluten.com/es/inicio/126-turron-jijona-calidad-suprema-sin-gluten-la-fama-150-grs-8410152050167.html|EAN 8410152050167; out of stock on the day
+la-fama|Turrón Mousse de Chocolate|150|3.24|russafasingluten.com|https://russafasingluten.com/es/inicio/479-turron-mousse-de-chocolate-sin-gluten-la-fama-150-grs-8410152051461.html|EAN 8410152051461
+
+# WEIGHT ONLY (brand page, no euro price found)
+antiu-xixona|Turrón Yema Tostada Etiqueta Roja|250||||EAN 8410152001527; coalimentlasecuita.com sells an older 300 g format at 5.05, not used
+antiu-xixona|Turrón Coco Etiqueta Roja|250||||EAN 8410152000711; only price found is in CHF (iberoal.ch)
+
+# REJECTED
+# La Fama Turrón Café 2.41 (russafasingluten.com): EAN in the link differs from the one another shop gives.
+# Antiu Xixona fruta 250 g 4.75, chocolate 200 g 4.40, yema 200 g 4.51 (turronescandelaespi.com): label colour not stated.
+# Per-bar prices worked out from 12- and 32-bar cases: not a retail price.
+# Condis: missupermercados.com lists 11 own-brand bars, undated, next to a 300 g Suchard at 2.99
+#   (2026: 230 g at 3.95-4.74), so the list is years old. The Condis leaflet of 16 Dec 2026-6 Jan 2027 shows none.
+# Monerris Planelles: only undated export listings and trade-registry sheets. monerris.com is a different
+#   company (Hnos. Mira Iborra, Santander).
+# Torrons Vidal: no page or article found under that name.

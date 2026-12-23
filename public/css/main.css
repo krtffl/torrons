@@ -8036,6 +8036,13 @@ img[src$="/generic.svg"] {
     background: var(--color-background);
 }
 
+/* Pack shots carry the brand and flavour near their edges: show them whole. */
+img[src*="/images/cataleg/"],
+.vote-card .torron-image[src*="/images/cataleg/"] {
+    object-fit: contain;
+    background: #fff;
+}
+
 /* ========================================
    Brand league (/marques, /supermercats, /marques/{id}, /tipus/{id})
    ======================================== */
