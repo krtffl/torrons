@@ -53,6 +53,8 @@ def get(url, accept='*/*'):
         time.sleep(wait)
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': accept}), timeout=30) as r:
+            if r.headers.get('x-amzn-waf-action'):  # a bot check, sent as an empty 202
+                raise PermissionError('bot challenge')
             return r.read(15_000_000)
     finally:
         last_hit[host] = time.time()
@@ -89,6 +91,11 @@ def candidates(page, base):
             m = re.search(r'content\s*=\s*"([^"]*)"|content\s*=\s*\'([^\']*)\'', tag, re.I)
             if m:
                 found.append(html.unescape(m.group(1) or m.group(2) or ''))
+    # Eroski, Familia and Caprabo share a shop with no metadata: the main shot is the zoom link
+    found += re.findall(r'href="([^"]+)" class="product-detail-main zoomable"', page)
+    found += re.findall(r'<img id="bigpic"[^>]*\ssrc="([^"]+)"', page)  # PrestaShop's main shot
+    # WooCommerce's gallery links its first shot to the full-size file
+    found += re.findall(r'<a href="([^"]+)">\s*<img[^>]*class="wp-post-image"', page)[:1]
     if 'antiuxixona.com' in base:  # no metadata there: the product shot lives under its own folder
         found += re.findall(r'(?:src|href)="([^"]*/images/productos/(?:antiuxixona|la_fama)/[^"]+)"', page)
     out = []
