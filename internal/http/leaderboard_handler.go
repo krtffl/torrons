@@ -3,27 +3,64 @@ package http
 import (
 	"encoding/json"
 	"fmt"
-	"math"
 	"net/http"
 	"net/url"
 	"strings"
 
 	"github.com/krtffl/torro/internal/domain"
 	"github.com/krtffl/torro/internal/logger"
+	"github.com/krtffl/torro/internal/rating"
 )
 
 // LeaderboardEntry represents a single entry in the leaderboard display
 type LeaderboardEntry struct {
-	Rank             int     `json:"rank"`
-	TorronId         string  `json:"torron_id"`
-	TorronName       string  `json:"torron_name"`
-	TorronImage      string  `json:"torron_image"`
-	Rating           float64 `json:"rating"`
-	VoteCount        int     `json:"vote_count"`
-	RatingPercentage int     `json:"rating_percentage"` // For visual bar (0-100)
-	RankChange       int     // Positive = up, Negative = down, 0 = no change, 999 = new
-	RankChangeAbs    int     // Absolute value of rank change for display
-	RankChangeSymbol string  // "↑" or "↓" or "—" or "NEW"
+	Rank        int     `json:"rank"`
+	TorronId    string  `json:"torron_id"`
+	TorronName  string  `json:"torron_name"`
+	TorronImage string  `json:"torron_image"`
+	Rating      float64 `json:"rating"`
+	VoteCount   int     `json:"vote_count"`
+	RankChange  int     // places gained (positive) or lost since the last visit
+}
+
+// WinsInTen is how many duels out of ten this torró would win against an
+// average one.
+func (e LeaderboardEntry) WinsInTen() float64 { return rating.WinsInTen(e.Rating, rating.Average) }
+
+// Percent is the length of the bar.
+func (e LeaderboardEntry) Percent() int { return RankRow{Wins: e.WinsInTen()}.Percent() }
+
+// movement says how the place changed since the visitor's last visit, or
+// nothing when it didn't.
+func (e LeaderboardEntry) movement() string {
+	switch {
+	case e.RankChange == 1:
+		return "Puja 1 lloc"
+	case e.RankChange > 1:
+		return fmt.Sprintf("Puja %d llocs", e.RankChange)
+	case e.RankChange == -1:
+		return "Baixa 1 lloc"
+	case e.RankChange < -1:
+		return fmt.Sprintf("Baixa %d llocs", -e.RankChange)
+	}
+	return ""
+}
+
+// entriesTable draws entries with the "rank-table" partial. These standings
+// carry no price, and their duels only when they belong to a voter.
+func entriesTable(entries []LeaderboardEntry, lang string) RankTable {
+	name := "Torró"
+	if lang == "es" {
+		name = "Turrón"
+	}
+	t := RankTable{Head: rankHead(lang, name)}
+	t.Head.Price, t.Head.Duels = "", ""
+	for _, e := range entries {
+		t.Rows = append(t.Rows, RankRow{
+			Rank: e.Rank, Title: e.TorronName, Sub: e.movement(), Path: "/torro/" + e.TorronId, Wins: e.WinsInTen(),
+		})
+	}
+	return t
 }
 
 // LeaderboardContent holds data for template rendering
@@ -37,8 +74,8 @@ type LeaderboardContent struct {
 	Entries            []LeaderboardEntry
 	Error              string
 	MinVotes           int
-	ShareText          string // URL-encoded text for social sharing
-	ShareUrl           string // URL to share
+	Table              RankTable
+	Share              ShareBar
 
 	// Dietary/allergen filter chips state
 	FilterVegan       bool
@@ -109,18 +146,18 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 	if viewType == "personal" {
 		entries, errorMsg, minVotes = h.fetchPersonalLeaderboard(r, userId, category, filter)
 		if category == "global" {
-			title = "Els meus resultats - Global"
+			title = "Els meus resultats"
 		} else {
 			className := h.getClassName(classes, category)
-			title = fmt.Sprintf("Els meus resultats - %s", className)
+			title = fmt.Sprintf("Els meus resultats: %s", className)
 		}
 	} else {
 		entries, errorMsg = h.fetchGlobalLeaderboard(r, category, filter)
 		if category == "global" {
-			title = "Resultats globals - Millor torró absolut"
+			title = "Els resultats de tothom"
 		} else {
 			className := h.getClassName(classes, category)
-			title = fmt.Sprintf("Resultats globals - %s", className)
+			title = fmt.Sprintf("Els resultats de tothom: %s", className)
 		}
 	}
 
@@ -129,15 +166,11 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 		entries = h.calculateRankChanges(r, w, entries, category)
 	}
 
-	// Calculate rating percentages for visual bars
-	entries = calculateRatingPercentages(entries)
-
-	// Generate share content (for personal view with results)
-	shareText := ""
-	shareUrl := "https://torro.cat" // Default to homepage
+	// The link goes to the public ranking: a personal one shows each visitor
+	// their own.
+	var share ShareBar
 	if viewType == "personal" && len(entries) > 0 {
-		shareText = h.generateShareText(entries, category)
-		shareUrl = fmt.Sprintf("https://torro.cat/leaderboard?view=personal&category=%s", category)
+		share = ShareBar{Text: shareText(entries), URL: siteBaseURL + "/ranquing-de-torrons", Lang: "ca"}
 	}
 
 	content := LeaderboardContent{
@@ -150,8 +183,8 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 		Entries:            entries,
 		Error:              errorMsg,
 		MinVotes:           minVotes,
-		ShareText:          url.QueryEscape(strings.ToLower(shareText)),
-		ShareUrl:           url.QueryEscape(shareUrl),
+		Table:              entriesTable(entries, "ca"),
+		Share:              share,
 		FilterVegan:        filter.IsVegan,
 		FilterGlutenFree:   filter.IsGlutenFree,
 		FilterLactoseFree:  filter.IsLactoseFree,
@@ -211,7 +244,7 @@ func (h *Handler) fetchPersonalLeaderboard(r *http.Request, userId, category str
 	}
 
 	if voteCount < minVotes {
-		return nil, fmt.Sprintf("No tens prou vots per veure els resultats personalitzats"), minVotes
+		return nil, "Encara no tens prou vots per veure els teus resultats", minVotes
 	}
 
 	// Fetch personalized leaderboard
@@ -287,32 +320,6 @@ func (h *Handler) fetchGlobalLeaderboard(r *http.Request, category string, filte
 	return entries, ""
 }
 
-// calculateRatingPercentages computes each entry's visual rating-bar
-// percentage (0-100), normalized against the min/max rating in the set.
-// Assumes entries are sorted by rating descending. Shared by the community/
-// personal leaderboard and the friend-circle leaderboard so both render the
-// same "entry-rating" bar consistently.
-func calculateRatingPercentages(entries []LeaderboardEntry) []LeaderboardEntry {
-	if len(entries) == 0 {
-		return entries
-	}
-
-	maxRating := entries[0].Rating // Assuming sorted by rating desc
-	minRating := entries[len(entries)-1].Rating
-	ratingRange := maxRating - minRating
-
-	for i := range entries {
-		if ratingRange > 0 {
-			normalized := (entries[i].Rating - minRating) / ratingRange
-			entries[i].RatingPercentage = int(math.Max(10, normalized*100)) // Min 10% for visibility
-		} else {
-			entries[i].RatingPercentage = 100 // All same rating
-		}
-	}
-
-	return entries
-}
-
 // classExists reports whether classId matches a real class row, so callers can
 // reject a specific-but-unknown class with a 404 instead of an empty 200.
 func classExists(classes []*domain.Class, classId string) bool {
@@ -334,26 +341,13 @@ func (h *Handler) getClassName(classes []*domain.Class, classId string) string {
 	return "Desconegut"
 }
 
-// generateShareText creates a shareable message with top torrons
-func (h *Handler) generateShareText(entries []LeaderboardEntry, category string) string {
-	if len(entries) == 0 {
-		return "He votat al Torrorèndum 2025! Descobreix quin és el millor torró de Torrons Vicens"
+// shareText names the visitor's first three torrons.
+func shareText(entries []LeaderboardEntry) string {
+	names := make([]string, 0, 3)
+	for _, e := range entries[:min(3, len(entries))] {
+		names = append(names, e.TorronName)
 	}
-
-	// Build message with top 3 torrons
-	message := "Els meus torrons favorits al Torrorèndum 2025:\n"
-	limit := 3
-	if len(entries) < 3 {
-		limit = len(entries)
-	}
-
-	medals := []string{"🥇", "🥈", "🥉"}
-	for i := 0; i < limit; i++ {
-		message += fmt.Sprintf("%s %s\n", medals[i], entries[i].TorronName)
-	}
-
-	message += "\nVota els teus favorits!"
-	return message
+	return fmt.Sprintf("Els meus torrons preferits al Torrorèndum %d: %s. I els teus?", lastSeasonYear(), strings.Join(names, ", "))
 }
 
 // calculateRankChanges compares current ranks with previous visit and updates entries
@@ -375,28 +369,7 @@ func (h *Handler) calculateRankChanges(r *http.Request, w http.ResponseWriter, e
 		currentRanks[entries[i].TorronId] = entries[i].Rank
 
 		if prevRank, exists := previousRanks[entries[i].TorronId]; exists {
-			change := prevRank - entries[i].Rank // Positive = moved up, negative = moved down
-			entries[i].RankChange = change
-
-			// Store absolute value for template display
-			if change < 0 {
-				entries[i].RankChangeAbs = -change
-			} else {
-				entries[i].RankChangeAbs = change
-			}
-
-			if change > 0 {
-				entries[i].RankChangeSymbol = "↑"
-			} else if change < 0 {
-				entries[i].RankChangeSymbol = "↓"
-			} else {
-				entries[i].RankChangeSymbol = "—"
-			}
-		} else {
-			// New entry (wasn't in previous rankings)
-			entries[i].RankChange = 999
-			entries[i].RankChangeAbs = 0
-			entries[i].RankChangeSymbol = "NOU"
+			entries[i].RankChange = prevRank - entries[i].Rank
 		}
 	}
 

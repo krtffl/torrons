@@ -11,254 +11,75 @@
 <meta name="robots" content="noindex, follow">
 <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
+<link rel="stylesheet" href="/public/fonts/fonts.css?v=evolucio-1">
 <style>
-html { text-transform: lowercase; } /* brand voice, see main.css "style guide v2.1" */
-  /* Self-contained by design: this document is loaded cross-origin inside a
-     third party's <iframe>, so it carries its own copy of the canonical
-     "Viral Drop" tokens (see public/css/main.css :root) instead of linking
-     the shared stylesheet. Values below are kept in sync with that palette
-     by hand. Light-mode only — this widget has no existing dark-mode path,
-     so none is introduced here (see redesign audit note on Embed Card /
-     Embed Strip: "Foscos alineats al canònic" applies to widgets that
-     already have a dark variant). */
+html { text-transform: lowercase; } /* brand voice, see main.css */
+  /* Loaded inside a third party's <iframe>, so it carries its own copy of the
+     colours of public/css/main.css instead of linking the stylesheet. */
   :root {
-    --embed-accent: #D9BFA0;        /* sand — bars and tracks (style guide v2) */
-    --embed-accent-dark: #6B5A47;   /* AA-contrast secondary */
-    --embed-gold: #D9BFA0;
-    --embed-competition: #7A1F2B;   /* burgundy — reserved for the #1 spot only */
-    --embed-competition-contrast: #FFF8EE;
-    --embed-card: #FFFBF4;
-    --embed-bg: #F6EFE2;
-    --embed-ink: #2B1D14;
-    --embed-ink-muted: #6B5A47;
-    --embed-border: #E2D5BD;
-    --embed-row-border: #EDE3D0;
-    --embed-font: 'Instrument Sans', system-ui, sans-serif;
-    --embed-font-display: 'Young Serif', Georgia, serif;
+    --burgundy: #7A1F2B;
+    --surface: #FFFBF4;
+    --track: #EDE3D0;
+    --border: #E2D5BD;
+    --ink: #2B1D14;
+    --muted: #6B5A47;
+    --display: 'Young Serif', Georgia, serif;
   }
-  * {
-    box-sizing: border-box;
-  }
-  html, body {
+  * { box-sizing: border-box; }
+  body {
     margin: 0;
-    padding: 0;
     background: transparent;
-    color: var(--embed-ink);
-    font-family: var(--embed-font);
+    color: var(--ink);
+    font: 15px/1.35 'Instrument Sans', system-ui, sans-serif;
   }
   .widget {
-    width: 100%;
     max-width: 420px;
-    background: var(--embed-card);
-    border: 1.5px solid var(--embed-border);
-    border-radius: 20px;
-    box-shadow: 0 6px 0 var(--embed-border);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
     overflow: hidden;
   }
-  .widget-header {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 14px 16px 12px;
-    border-bottom: 1px solid var(--embed-border);
-  }
-  .widget-mark {
-    flex: none;
-    width: 17px;
-    height: 17px;
-    border-radius: 50%;
-    background: var(--embed-competition);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .widget-mark span {
-    width: 5.5px;
-    height: 5.5px;
-    border-radius: 50%;
-    background: var(--embed-gold);
-  }
-  .widget-brand {
-    font-family: var(--embed-font-display);
-    font-weight: 800;
-    font-size: 14px;
-    color: var(--embed-ink);
-    white-space: nowrap;
-  }
-  .widget-intro {
-    padding: 10px 16px 2px;
-  }
-  .widget-title {
-    margin: 0;
-    font-family: var(--embed-font-display);
-    font-weight: 800;
-    font-size: 17px;
-    color: var(--embed-ink);
-    line-height: 1.15;
-  }
-  .widget-tagline {
-    margin: 3px 0 0;
-    font-family: var(--embed-font);
-    font-style: italic;
-    font-size: 11.5px;
-    color: var(--embed-ink-muted);
-  }
-  .list {
-    padding: 10px 12px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
+  .title { margin: 0; padding: 16px 16px 2px; font: 20px/1.2 var(--display); }
+  .note { margin: 0; padding: 0 16px 10px; font-size: 14px; color: var(--muted); }
+  .list { margin: 0; padding: 0; list-style: none; }
   .entry {
-    display: flex;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    gap: 4px 10px;
     align-items: center;
-    gap: 9px;
-    min-width: 0;
-    padding: 7px 9px;
-    border-radius: 13px;
-    border: 1px solid var(--embed-border);
-    background: var(--embed-bg);
+    padding: 9px 16px;
+    border-top: 1px solid var(--border);
   }
-  .entry.is-winner {
-    background: var(--embed-competition);
-    border: 1.5px solid var(--embed-gold);
-  }
-  .rank {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--embed-font-display);
-    font-weight: 800;
-    font-size: 11px;
-    background: var(--embed-accent-dark);
-    color: var(--embed-competition-contrast);
-  }
-  .entry.is-winner .rank {
-    background: var(--embed-gold);
-    color: var(--embed-ink);
-  }
-  .thumb {
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    object-fit: cover;
-    background: var(--embed-card);
-    border: 1px solid var(--embed-border);
-  }
-  .entry.is-winner .thumb {
-    border-color: rgba(239, 194, 110, .5);
-  }
-  .info {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  .name {
-    font-family: var(--embed-font-display);
-    font-weight: 700;
-    font-size: 12.5px;
-    color: var(--embed-ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .entry.is-winner .name {
-    color: var(--embed-competition-contrast);
-  }
-  .bar-track {
-    margin-top: 4px;
-    height: 5px;
-    border-radius: 999px;
-    background: rgba(58, 42, 28, .1);
-    overflow: hidden;
-  }
-  .entry.is-winner .bar-track {
-    background: rgba(255, 250, 241, .25);
-  }
-  .bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: var(--embed-accent);
-  }
-  .entry.is-winner .bar-fill {
-    background: var(--embed-gold);
-  }
-  .empty {
-    margin: 0;
-    padding: 12px 16px 16px;
-    font-family: var(--embed-font);
-    font-style: italic;
-    font-size: 12.5px;
-    color: var(--embed-ink-muted);
-  }
+  .rank { font-family: var(--display); color: var(--burgundy); }
+  .name { font-weight: 600; overflow-wrap: anywhere; }
+  .bar { grid-column: 2; height: 6px; border-radius: 3px; background: var(--track); }
+  .bar span { display: block; height: 100%; border-radius: 3px; background: var(--burgundy); }
   .attribution {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    margin: 0;
-    min-height: 44px;
-    padding: 11px 16px;
-    border-top: 1px solid var(--embed-border);
-    text-decoration: none;
-    opacity: .85;
+    min-height: 48px;
+    border-top: 1px solid var(--border);
+    color: var(--burgundy);
+    font-weight: 600;
   }
-  .attribution:hover {
-    opacity: 1;
-  }
-  .attribution:focus-visible {
-    outline: 3px solid var(--embed-accent-dark);
-    outline-offset: -3px;
-  }
-  .attribution-lead {
-    font-family: var(--embed-font);
-    font-style: italic;
-    font-size: 11.5px;
-    color: var(--embed-ink-muted);
-  }
-  .attribution-brand {
-    font-family: var(--embed-font-display);
-    font-weight: 800;
-    font-size: 11.5px;
-    color: var(--embed-ink);
-  }
+  .attribution:focus-visible { outline: 3px solid var(--burgundy); outline-offset: -3px; }
 </style>
 </head>
 <body>
-  <div class="widget">
-    <div class="widget-header">
-      <div class="widget-mark"><span></span></div>
-      <div class="widget-brand">torrorèndum</div>
-    </div>
-    <div class="widget-intro">
-      <p class="widget-title">Classificació</p>
-      <p class="widget-tagline">Rànquing de torrons, en directe</p>
-    </div>
+  <main class="widget">
+    <h1 class="title">Rànquing de torrons</h1>
     {{ if .Entries }}
-    <div class="list">
+    <p class="note">Duels que guanyaria cada un, de cada 10</p>
+    <ol class="list">
       {{ range .Entries }}
-      <div class="entry{{ if eq .Rank 1 }} is-winner{{ end }}">
-        <span class="rank">{{ .Rank }}</span>
-        <img class="thumb" src="/public/images/{{ .TorronImage }}" alt="{{ .TorronName }}" loading="lazy">
-        <div class="info">
-          <div class="name">{{ .TorronName }}</div>
-          <div class="bar-track"><div class="bar-fill" style="width: {{ .RatingPercentage }}%"></div></div>
-        </div>
-      </div>
+      <li class="entry"><span class="rank">{{ .Rank }}</span><span class="name">{{ .TorronName }}</span><span>{{ tenth .WinsInTen }}</span><span class="bar" aria-hidden="true"><span style="width:{{ .Percent }}%"></span></span></li>
       {{ end }}
-    </div>
+    </ol>
     {{ else }}
-    <p class="empty">Encara no hi ha dades disponibles.</p>
+    <p class="note">Encara no hi ha dades disponibles.</p>
     {{ end }}
-    <a class="attribution" href="/" target="_top">
-      <span class="attribution-lead">Veure el rànquing complet a</span>
-      <span class="attribution-brand">torro.cat →</span>
-    </a>
-  </div>
+    <a class="attribution" href="/" target="_top">Mira'l sencer a torro.cat</a>
+  </main>
 </body>
 </html>

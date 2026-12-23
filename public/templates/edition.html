@@ -56,164 +56,93 @@
     <meta name="twitter:description" content="{{ .MetaDesc | lower }}">
     <meta name="twitter:image" content="https://torro.cat{{ .OGImage }}">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>{{ .PageTitle | lower }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <div id="loading-indicator"></div>
-      {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
-          {{ template "edition" . }}
-      </div>
-      {{ template "footer" . }}
+  <body>
+    {{ template "header" . }}
+    <main id="main-content" tabindex="-1">
+        {{ template "edition" . }}
+    </main>
+    {{ template "footer" . }}
   </body>
 </html>
 {{ else }}
-      {{ template "edition" . }}
+    {{ template "edition" . }}
 {{ end }}
-
-{{ define "edition-link" }}href="{{ . }}" hx-get="{{ . }}" hx-target="#main-content" hx-push-url="{{ . }}"{{ end }}
-
-{{ define "edition-score" }}<strong>{{ printf "%.0f" .Score }}</strong> <span class="league-margin">±{{ printf "%.0f" .Margin }}</span>{{ end }}
 
 {{ define "edition" }}
 {{ $es := eq .Lang "es" }}
-<div id="content-page-container" class="league-page edition-page">
-    <nav class="content-breadcrumb" aria-label="{{ if $es }}Ruta de navegación{{ else }}Camí de navegació{{ end }}"><a {{ template "edition-link" "/" }}>{{ if $es }}Inicio{{ else }}Inici{{ end }}</a><span class="content-breadcrumb-sep" aria-hidden="true">&rsaquo;</span><span aria-current="page">{{ .Title }}</span></nav>
-
-    <div class="content-masthead">
-        <span class="content-eyebrow">{{ if .Live }}{{ if $es }}En directo hasta el {{ .Cutoff }}{{ else }}En directe fins al {{ .Cutoff }}{{ end }}{{ else }}{{ if $es }}Edición cerrada{{ else }}Edició tancada{{ end }}{{ end }}</span>
-        <h1 class="content-title">{{ .Title }}</h1>
-        <p class="content-subtitle">{{ .Lead }}
-            <span class="league-asof">{{ if $es }}Datos del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, a partir de {{ thousands .Duels }} duelos.{{ else }}Dades del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, a partir de {{ thousands .Duels }} duels.{{ end }}</span></p>
-        <div class="league-cta">
-            <a class="btn league-cta-btn" href="/vota" hx-get="/vota" hx-target="#main-content">{{ if $es }}Vota a ciegas &rarr;{{ else }}Vota a cegues &rarr;{{ end }}</a>
-            <span class="league-cta-note">{{ if $es }}Dos turrones, eliges el tuyo. Si no lo has probado, «No l'he provat».{{ else }}Dos torrons, tries el teu. Si no l'has tastat, «No l'he provat».{{ end }}</span>
+<div class="wrap page">
+    <div class="page__head">
+        <div>
+            <h1 class="display display--l">{{ .Title }}</h1>
+            <p class="lead">{{ .Lead }}</p>
+            <p class="note">{{ if .Live }}{{ if $es }}Se cierra el {{ .Cutoff }}.{{ else }}Es tanca el {{ .Cutoff }}.{{ end }}{{ else }}{{ if $es }}Ranking cerrado.{{ else }}Rànquing tancat.{{ end }}{{ end }}
+            {{ if $es }}Datos del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, con {{ thousands .Duels }} duelos.{{ else }}Dades del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, amb {{ thousands .Duels }} duels.{{ end }}
+            {{ if $es }}<a href="{{ .PathCa }}" hreflang="ca" lang="ca">Llegeix-ho en català</a>{{ else }}<a href="{{ .PathEs }}" hreflang="es" lang="es">Leer en castellano</a>{{ end }}</p>
         </div>
+    </div>
+    <div class="page__tools">
+        <a class="button" href="/vota">{{ if $es }}Vota ahora{{ else }}Vota ara{{ end }}</a>
         {{ template "share-bar" .Share }}
-        <p class="edition-lang">{{ if $es }}<a href="{{ .PathCa }}" hreflang="ca" lang="ca">Llegeix-ho en català</a>{{ else }}<a href="{{ .PathEs }}" hreflang="es" lang="es">Leer en castellano</a>{{ end }}</p>
     </div>
 
-    {{ if .Supers }}
-    <h2 class="edition-h2">{{ if $es }}El mejor turrón de supermercado{{ else }}El millor torró de supermercat{{ end }}{{ if .SuperTie }} <span class="league-lowdata">{{ if $es }}empate técnico{{ else }}empat tècnic{{ end }}</span>{{ end }}</h2>
-    <div class="league-table-wrap">
-        <table class="league-table">
-            <thead><tr>
-                <th scope="col" class="num">#</th>
-                <th scope="col">{{ if $es }}Supermercado{{ else }}Supermercat{{ end }}</th>
-                <th scope="col" class="num">{{ if $es }}Puntuación{{ else }}Puntuació{{ end }}</th>
-                <th scope="col">{{ if $es }}Mejor turrón{{ else }}Millor torró{{ end }}</th>
-                <th scope="col" class="num col-wide">{{ if $es }}Desde{{ else }}Des de{{ end }}</th>
-            </tr></thead>
-            <tbody>
-            {{ range .Supers }}
-            <tr>
-                <td class="num league-rank">{{ .Rank }}</td>
-                <th scope="row"><a {{ template "edition-link" (printf "/marques/%s" .Brand.Id) }}>{{ deref .Brand.Retailer }}</a>{{ if ne .Brand.Name (deref .Brand.Retailer) }}<span class="league-sub">{{ .Brand.Name }}</span>{{ end }}</th>
-                <td class="num">{{ template "edition-score" . }}</td>
-                <td>{{ with .Best }}<a {{ template "edition-link" (printf "/torro/%s" .Id) }}>{{ .Name }}</a>{{ end }}</td>
-                <td class="num col-wide">{{ if gt .CheapestEurPerKg 0.0 }}{{ eur .CheapestEurPerKg }} €/kg{{ else }}—{{ end }}</td>
-            </tr>
-            {{ end }}
-            </tbody>
-        </table>
-    </div>
-    {{ end }}
-
-    {{ if .Brands }}
-    <h2 class="edition-h2">{{ if $es }}Las mejores marcas de turrón{{ else }}Les millors marques de torró{{ end }}{{ if .BrandTie }} <span class="league-lowdata">{{ if $es }}empate técnico{{ else }}empat tècnic{{ end }}</span>{{ end }}</h2>
-    <div class="league-table-wrap">
-        <table class="league-table">
-            <thead><tr>
-                <th scope="col" class="num">#</th>
-                <th scope="col">{{ if $es }}Marca{{ else }}Marca{{ end }}</th>
-                <th scope="col" class="num">{{ if $es }}Puntuación{{ else }}Puntuació{{ end }}</th>
-                <th scope="col" class="num col-wide">{{ if $es }}Duelos{{ else }}Duels{{ end }}</th>
-                <th scope="col">{{ if $es }}Mejor turrón{{ else }}Millor torró{{ end }}</th>
-            </tr></thead>
-            <tbody>
-            {{ range .Brands }}
-            <tr>
-                <td class="num league-rank">{{ .Rank }}</td>
-                <th scope="row"><a {{ template "edition-link" (printf "/marques/%s" .Brand.Id) }}>{{ .Brand.Name }}</a>{{ with .Brand.Retailer }}<span class="league-sub">{{ . }}</span>{{ end }}</th>
-                <td class="num">{{ template "edition-score" . }}</td>
-                <td class="num col-wide">{{ .Duels }}</td>
-                <td>{{ with .Best }}<a {{ template "edition-link" (printf "/torro/%s" .Id) }}>{{ .Name }}</a>{{ end }}</td>
-            </tr>
-            {{ end }}
-            </tbody>
-        </table>
-    </div>
-    <p class="edition-more"><a {{ template "edition-link" "/marques" }}>{{ if $es }}Ver todas las marcas{{ else }}Totes les marques{{ end }} &rarr;</a></p>
-    {{ end }}
-
-    <div class="edition-types">
-    {{ range .Types }}
-    <section class="edition-type">
-        <h2 class="edition-h2">{{ if $es }}Mejor {{ lower .Name }}{{ else }}Millor {{ lower .Name }}{{ end }}{{ if .Tie }} <span class="league-lowdata">{{ if $es }}empate técnico{{ else }}empat tècnic{{ end }}</span>{{ end }}</h2>
-        <ol class="edition-podium">
-            {{ range .Rows }}
-            <li><a {{ template "edition-link" (printf "/torro/%s" .Id) }}>{{ .Name }}</a> <span class="league-sub">{{ .BrandName }}{{ if .HasPrice }} · {{ eur .Price }} €{{ end }}</span>
-                <span class="edition-podium-score"><strong>{{ printf "%.0f" .Rating }}</strong> <span class="league-margin">±{{ printf "%.0f" .Margin }}</span></span></li>
-            {{ end }}
-        </ol>
-        <p class="edition-more"><a {{ template "edition-link" (printf "/tipus/%s" .Id) }}>{{ if $es }}Ranking completo{{ else }}Rànquing complet{{ end }} &rarr;</a></p>
+    {{ if .SuperTable.Rows }}
+    <section class="edition-block">
+        <div class="heading-row"><h2 class="display">{{ if $es }}El mejor turrón de supermercado{{ else }}El millor torró de supermercat{{ end }}</h2>{{ if .SuperTie }}<span class="pill">{{ if $es }}Empate técnico{{ else }}Empat tècnic{{ end }}</span>{{ end }}</div>
+        {{ template "rank-table" .SuperTable }}
     </section>
     {{ end }}
-    </div>
 
-    <div class="content-body">
+    {{ if .BrandTable.Rows }}
+    <section class="edition-block">
+        <div class="heading-row"><h2 class="display">{{ if $es }}Las mejores marcas de turrón{{ else }}Les millors marques de torró{{ end }}</h2>{{ if .BrandTie }}<span class="pill">{{ if $es }}Empate técnico{{ else }}Empat tècnic{{ end }}</span>{{ end }}</div>
+        {{ template "rank-table" .BrandTable }}
+        <a class="link" href="/marques">{{ if $es }}Todas las marcas{{ else }}Totes les marques{{ end }}</a>
+    </section>
+    {{ end }}
+
+    {{ if .Types }}
+    <section class="edition-block">
+        <h2 class="display">{{ if $es }}Los mejores de cada tipo{{ else }}Els millors de cada tipus{{ end }}</h2>
+        <div class="grid grid--3">
+            {{ range .Types }}{{ template "top-card" .Podium }}{{ end }}
+        </div>
+    </section>
+    {{ end }}
+
+    <div class="prose">
         {{ if $es }}
-        <h2>¿Cómo se calcula?</h2>
+        <h2>Cómo se calcula</h2>
         <p>
-            Cada duelo enfrenta dos turrones del mismo tipo de marcas distintas, y quien vota elige cuál
-            prefiere; si no lo ha probado, lo marca y no vuelve a salir. Un modelo de Bradley-Terry
-            convierte todos los duelos en una puntuación en escala ELO (1500 es la media). El «±» es el
-            intervalo de confianza del 95%: cuando la diferencia entre los dos primeros está dentro del margen de error, lo decimos como empate técnico. La
-            puntuación de una marca es la media de sus turrones comparables. Los precios son de lineal,
-            con fecha y fuente.
+            Cada duelo compara dos turrones del mismo tipo y de marcas distintas. De todos los duelos
+            sale cuántos ganaría cada turrón, de cada diez, contra un turrón medio de su tipo. La nota de
+            una marca sale de la media de sus turrones comparables. Con menos de 20 duelos, el puesto es
+            provisional. Si la diferencia entre los dos primeros está dentro del margen de error, lo
+            decimos como empate técnico. Los precios son de lineal o de la tienda de la marca.
         </p>
         <p>
-            {{ if .Live }}Esta edición se cierra la noche de Reyes y quedará fijada tal como esté el
-            {{ .Cutoff }}.{{ else }}Esta edición se cerró la noche de Reyes; los rankings en directo siguen
-            moviéndose con cada voto.{{ end }}
-            ¿No estás de acuerdo? <a {{ template "edition-link" "/classes" }}>Vota</a>.
+            {{ if .Live }}Este ranking se cierra la noche de Reyes y quedará fijado tal como esté el
+            {{ .Cutoff }}.{{ else }}Este ranking se cerró la noche de Reyes. Los demás siguen moviéndose con
+            cada voto.{{ end }}
         </p>
-        <p class="content-note">
-            Torrorèndum es un proyecto independiente de fans, sin relación con ninguna de las marcas
-            citadas. Los nombres y productos son marcas de sus propietarios.
-        </p>
+        <p class="note">Los nombres y productos son marcas de sus propietarios.</p>
         {{ else }}
-        <h2>Com es calcula?</h2>
+        <h2>Com es calcula</h2>
         <p>
-            Cada duel enfronta dos torrons del mateix tipus de marques diferents, i qui vota tria el que
-            prefereix; si no l'ha tastat, ho marca i no li torna a sortir. Un model de Bradley-Terry
-            converteix tots els duels en una puntuació a l'escala ELO (1500 és la mitjana). El «±» és
-            l'interval de confiança del 95%: quan la diferència entre els dos primers és dins del marge d'error, ho diem com a empat tècnic. La
-            puntuació d'una marca és la mitjana dels seus torrons comparables. Els preus són de
-            prestatgeria, amb data i font.
+            Cada duel compara dos torrons del mateix tipus i de marques diferents. De tots els duels en
+            surt quants en guanyaria cada torró, de cada deu, contra un torró mitjà del seu tipus. La nota
+            d'una marca surt de la mitjana dels seus torrons comparables. Amb menys de 20 duels, la
+            posició és provisional. Si la diferència entre els dos primers és dins del marge d'error, ho
+            diem com a empat tècnic. Els preus són de prestatgeria o de la botiga de la marca.
         </p>
         <p>
-            {{ if .Live }}Aquesta edició es tanca la nit de Reis i quedarà fixada tal com estigui el
-            {{ .Cutoff }}.{{ else }}Aquesta edició es va tancar la nit de Reis; els rànquings en directe
-            continuen movent-se amb cada vot.{{ end }}
-            No hi estàs d'acord? <a {{ template "edition-link" "/classes" }}>Vota</a>.
+            {{ if .Live }}Aquest rànquing es tanca la nit de Reis i quedarà fixat tal com estigui el
+            {{ .Cutoff }}.{{ else }}Aquest rànquing es va tancar la nit de Reis. Els altres es continuen
+            movent amb cada vot.{{ end }}
         </p>
-        <p class="content-note">
-            El Torrorèndum és un projecte de fans independent, sense cap relació amb cap de les marques
-            esmentades. Els noms i productes són marques dels seus propietaris.
-        </p>
+        <p class="note">Els noms i productes són marques dels seus propietaris.</p>
         {{ end }}
     </div>
 </div>

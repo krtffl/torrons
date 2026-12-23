@@ -27,10 +27,23 @@ type ProductStanding struct {
 	RatingHigh float64
 	RatingSE   float64
 	Duels      int
+	// TypeMean is the average Rating of the product's type: the opponent
+	// WinsInTen measures it against.
+	TypeMean float64
 
 	PriceCents       *int
 	PriceWeightGrams *int
 	PriceRetailer    *string
+	// PriceDate and PriceSource say when and where the price was seen.
+	PriceDate   *time.Time
+	PriceSource *string
+}
+
+// WinsInTen is how many of ten duels the product would win against an
+// average torró of its own type. It is the same rating read as a
+// probability, so it never changes the order.
+func (p *ProductStanding) WinsInTen() float64 {
+	return rating.WinsInTen(p.Rating, p.TypeMean)
 }
 
 // EurPerKg is the latest observed price normalised to one kilo, or 0 when
@@ -62,4 +75,6 @@ type LeagueRepo interface {
 	// Outcomes aggregates results before until (nil = all) into
 	// winner/loser counts for the Bradley-Terry fit.
 	Outcomes(ctx context.Context, until *time.Time) ([]rating.Outcome, error)
+	// UserOutcomes is Outcomes for one voter's own duels.
+	UserOutcomes(ctx context.Context, userId string) ([]rating.Outcome, error)
 }

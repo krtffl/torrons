@@ -1,8 +1,9 @@
 package http
 
 import (
-	"context"
+	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
@@ -26,8 +27,23 @@ type TorroDetail struct {
 	Class  string
 	Rating float64
 
-	HasRank bool
-	Rank    int
+	// Kind names the product's type and TypeId draws it; both are empty for a
+	// product without one.
+	Kind       string
+	KindPlural string
+	TypeId     string
+	TypeText   string // what this type of torró is
+	TypePath   string
+
+	// Standing is the product's row in the league: rating, duels and the
+	// latest price. nil when it is discontinued.
+	Standing *ProductRow
+	// Of is how many torrons its type ranking holds, 0 if it has none.
+	Of         int
+	Neighbours []ProductRow
+	PriceSite  string // "mercadona.es"
+	PriceDate  string // "desembre del 2026"
+	VoteURL    string
 
 	HasDescription bool
 	Description    string
@@ -54,19 +70,7 @@ type TorroDetail struct {
 	IntensityLevel int
 	IntensityDots  []bool // len 5, true = filled dot
 
-	HasClassName bool
-	ClassName    string
-
-	RelatedTorros []RelatedTorro
-}
-
-// RelatedTorro is a minimal cross-link entry for other torrons in the same
-// category, shown on the product detail page so it's not an internal-link
-// dead-end.
-type RelatedTorro struct {
-	Id    string
-	Name  string
-	Image string
+	HasPhoto bool
 }
 
 // TorroDetailContent holds data for the product detail page template.
@@ -85,7 +89,7 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if strings.Contains(err.Error(), string(domain.NotFoundError)) {
 			logger.Warn("[Handler - TorroDetail] Torró not found: %s", id)
-			http.Error(w, "Torró no trobat", http.StatusNotFound)
+			h.notFound(w, r)
 			return
 		}
 		logger.Error("[Handler - TorroDetail] Couldn't get torro %s. %v", id, err)
@@ -93,13 +97,12 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rank, related := h.getRankAndRelated(r.Context(), t)
-
-	className := ""
-	if classes, err := h.classRepo.List(r.Context()); err != nil {
-		logger.Warn("[Handler - TorroDetail] Couldn't load classes for breadcrumb. %v", err)
+	detail := newTorroDetail(t)
+	if s, err := h.leagueData(r.Context()); err != nil {
+		// The product's own facts still make a page without its place.
+		logger.Warn("[Handler - TorroDetail] Couldn't load standings. %v", err)
 	} else {
-		className = h.getClassName(classes, t.Class)
+		detail.place(s)
 	}
 
 	buf := h.bpool.Get()
@@ -107,7 +110,7 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.template.ExecuteTemplate(buf, "torro.html", TorroDetailContent{
 		HX:    isHX(r),
-		Torro: newTorroDetail(t, rank, className, related),
+		Torro: detail,
 	}); err != nil {
 		logger.Error("[Handler - TorroDetail] Couldn't execute template. %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -117,46 +120,34 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 	buf.WriteTo(w)
 }
 
-// getRankAndRelated computes a torró's 1-based rank within its own class
-// (based on global rating) and up to 4 other same-category torrons to
-// cross-link from the product detail page, from a single ListFiltered call.
-// Returns (0, nil) if the torró is discontinued, has no class, or the
-// underlying query fails.
-func (h *Handler) getRankAndRelated(ctx context.Context, t *domain.Torro) (int, []RelatedTorro) {
-	if t.Discontinued || t.Class == "" {
-		return 0, nil
+// place fills in what the league knows about the product.
+func (d *TorroDetail) place(s *leagueSnapshot) {
+	if t := s.productType(d.TypeId); t != nil {
+		d.TypeText = deref(t.Description)
 	}
-
-	torrons, err := h.torroRepo.ListFiltered(ctx, t.Class, domain.TorroFilter{})
-	if err != nil {
-		logger.Warn("[Handler - TorroDetail] Couldn't compute rank for %s. %v", t.Id, err)
-		return 0, nil
+	if pos, ok := s.position(d.Id); ok {
+		row := pos.Row
+		d.Standing, d.Of, d.Neighbours = &row, pos.Of, pos.neighbours()
+	} else if rows := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Id == d.Id }); len(rows) > 0 {
+		d.Standing = &rows[0]
+	} else {
+		return
 	}
-
-	rank := 0
-	position := 0
-	var related []RelatedTorro
-	for _, candidate := range torrons {
-		if candidate.Discontinued {
-			continue
-		}
-		position++
-		if candidate.Id == t.Id {
-			rank = position
-			continue
-		}
-		if len(related) < 4 {
-			related = append(related, RelatedTorro{Id: candidate.Id, Name: candidate.Name, Image: candidate.Image})
-		}
+	if class := duelClass(d.TypeId); class != "" {
+		d.VoteURL = "/classes/" + class + "/vote?torro=" + url.QueryEscape(d.Id)
 	}
-
-	return rank, related
+	if src, err := url.Parse(deref(d.Standing.PriceSource)); err == nil {
+		d.PriceSite = strings.TrimPrefix(src.Hostname(), "www.")
+	}
+	if at := d.Standing.PriceDate; at != nil {
+		d.PriceDate = catalanMonths[at.Month()] + fmt.Sprintf(" del %d", at.Year())
+	}
 }
 
 // newTorroDetail builds the presentation model for the detail page from the
 // domain torró, resolving nullable/optional fields defensively so nothing
 // ever renders as a bare pointer or "undefined".
-func newTorroDetail(t *domain.Torro, rank int, className string, related []RelatedTorro) TorroDetail {
+func newTorroDetail(t *domain.Torro) TorroDetail {
 	detail := TorroDetail{
 		Id:              t.Id,
 		Brand:           t.Brand,
@@ -173,17 +164,15 @@ func newTorroDetail(t *domain.Torro, rank int, className string, related []Relat
 		IsOrganic:       t.IsOrganic,
 		HasDietInfo:     t.IsVegan || t.IsGlutenFree || t.IsLactoseFree || t.IsOrganic,
 		IntensityDots:   make([]bool, 5),
-		RelatedTorros:   related,
+		HasPhoto:        !strings.HasSuffix(t.Image, ".svg"),
 	}
 
-	if rank > 0 {
-		detail.HasRank = true
-		detail.Rank = rank
-	}
-
-	if className != "" {
-		detail.HasClassName = true
-		detail.ClassName = className
+	if id := deref(t.Type); id != "" {
+		kind := typeOf(id, "")
+		detail.TypeId, detail.Kind, detail.KindPlural = id, kind.Singular, kind.Plural
+		if isArenaType(id) {
+			detail.TypePath = "/tipus/" + id
+		}
 	}
 
 	if t.Description != nil && *t.Description != "" {
@@ -191,9 +180,9 @@ func newTorroDetail(t *domain.Torro, rank int, className string, related []Relat
 		detail.Description = *t.Description
 	}
 
-	if t.Weight != nil && *t.Weight != "" {
+	if w := weightLabel(t); w != "" {
 		detail.HasWeight = true
-		detail.Weight = *t.Weight
+		detail.Weight = w
 	}
 
 	if t.Price != nil {

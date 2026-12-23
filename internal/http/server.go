@@ -316,6 +316,15 @@ func (srv *Server) Run() error {
 		// Product detail page
 		r.Get("/torro/{id}", srv.handler.torroDetail)
 
+		r.Post("/torro/{id}/provat", srv.handler.markTried)
+
+		// Search across brands and torrons
+		r.Get("/cerca", srv.handler.search)
+
+		// The visitor's own ranking, and what they have left out of it
+		r.Get("/el-meu-ranquing", srv.handler.myRanking)
+		r.Get("/no-provats", srv.handler.untried)
+
 		// Leaderboard visualization
 		r.Get("/leaderboard", srv.handler.leaderboard)
 
@@ -327,6 +336,7 @@ func (srv *Server) Run() error {
 		r.Get("/marques", srv.handler.brandLeague)
 		r.Get("/marques/{id}", srv.handler.brandPage)
 		r.Get("/supermercats", srv.handler.supermarketLeague)
+		r.Get("/tipus", typeRedirect)
 		r.Get("/tipus/{id}", srv.handler.typePage)
 
 		// Seasonal editions ("Rànquing torrons Nadal 2026"), live until the
@@ -408,7 +418,7 @@ func (srv *Server) Run() error {
 
 		// Evergreen static content pages (SEO/AEO cluster): About/FAQ, an
 		// IGP explainer, a regional-varieties comparison, and a torró
-		// glossary. All zero-DB, same static-page pattern as index().
+		// glossary. The glossary opens with every type's ranking.
 		r.Get("/sobre", srv.handler.about)
 		r.Get("/torro-agramunt-igp", srv.handler.igpExplainer)
 		r.Get("/torro-agramunt-vs-xixona", srv.handler.agramuntVsXixona)

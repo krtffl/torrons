@@ -23,13 +23,13 @@ func NewLeagueRepo(db *sql.DB) domain.LeagueRepo {
 func (r *postgresLeagueRepo) ProductStandings(ctx context.Context) ([]*domain.ProductStanding, error) {
 	rows, err := r.db.QueryContext(ctx, `
         WITH latest_price AS (
-            SELECT DISTINCT ON ("Torro") "Torro", "PriceCents", "WeightGrams", "Retailer"
+            SELECT DISTINCT ON ("Torro") "Torro", "PriceCents", "WeightGrams", "Retailer", "ObservedAt", "SourceUrl"
             FROM "ProductPrices"
             ORDER BY "Torro", "ObservedAt" DESC
         )
         SELECT t."Id", t."Name", t."Image", t."Brand", b."Name", b."Kind", b."Retailer",
                COALESCE(t."Type", ''), t."Rating",
-               lp."PriceCents", lp."WeightGrams", lp."Retailer"
+               lp."PriceCents", lp."WeightGrams", lp."Retailer", lp."ObservedAt", lp."SourceUrl"
         FROM "Torrons" t
         JOIN "Brands" b ON b."Id" = t."Brand"
         LEFT JOIN latest_price lp ON lp."Torro" = t."Id"
@@ -46,7 +46,7 @@ func (r *postgresLeagueRepo) ProductStandings(ctx context.Context) ([]*domain.Pr
 		if err := rows.Scan(
 			&p.Id, &p.Name, &p.Image, &p.Brand, &p.BrandName, &p.BrandKind, &p.Retailer,
 			&p.Type, &p.Rating,
-			&p.PriceCents, &p.PriceWeightGrams, &p.PriceRetailer,
+			&p.PriceCents, &p.PriceWeightGrams, &p.PriceRetailer, &p.PriceDate, &p.PriceSource,
 		); err != nil {
 			return nil, handleErrors(err)
 		}
@@ -73,6 +73,27 @@ func (r *postgresLeagueRepo) Outcomes(ctx context.Context, until *time.Time) ([]
 	if err != nil {
 		return nil, handleErrors(err)
 	}
+	return scanOutcomes(rows)
+}
+
+// UserOutcomes aggregates one voter's results (via idx_results_user).
+func (r *postgresLeagueRepo) UserOutcomes(ctx context.Context, userId string) ([]rating.Outcome, error) {
+	rows, err := r.db.QueryContext(ctx, `
+        SELECT r."Winner",
+               CASE WHEN r."Winner" = p."Torro1" THEN p."Torro2" ELSE p."Torro1" END,
+               COUNT(*)
+        FROM "Results" r
+        JOIN "Pairings" p ON p."Id" = r."Pairing"
+        WHERE r."UserId" = $1 AND r."Winner" IN (p."Torro1", p."Torro2")
+        GROUP BY 1, 2`, userId)
+	if err != nil {
+		return nil, handleErrors(err)
+	}
+	return scanOutcomes(rows)
+}
+
+// scanOutcomes reads and closes a (winner, loser, count) result set.
+func scanOutcomes(rows *sql.Rows) ([]rating.Outcome, error) {
 	defer rows.Close()
 
 	var out []rating.Outcome

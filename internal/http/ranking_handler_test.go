@@ -18,9 +18,9 @@ import (
 func rankingTestContent() RankingContent {
 	return RankingContent{
 		Entries: []LeaderboardEntry{
-			{Rank: 1, TorronId: "1", TorronName: `Crema Cremada "L'Original"`, TorronImage: "a.webp", Rating: 1710.5, RatingPercentage: 100},
-			{Rank: 2, TorronId: "2", TorronName: "Xocolata & Avellana", TorronImage: "b.webp", Rating: 1650.2, RatingPercentage: 61},
-			{Rank: 3, TorronId: "3", TorronName: "Praliné", TorronImage: "c.webp", Rating: 1590.9, RatingPercentage: 10},
+			{Rank: 1, TorronId: "1", TorronName: `Crema Cremada "L'Original"`, TorronImage: "a.webp", Rating: 1710.5},
+			{Rank: 2, TorronId: "2", TorronName: "Xocolata & Avellana", TorronImage: "b.webp", Rating: 1650.2},
+			{Rank: 3, TorronId: "3", TorronName: "Praliné", TorronImage: "c.webp", Rating: 1590.9},
 		},
 		Categories: []RankingCategory{
 			{
@@ -62,7 +62,7 @@ func TestRankingTemplate(t *testing.T) {
 		for _, want := range []string{
 			"<!DOCTYPE html>",
 			"Rànquing de torrons",
-			"12345",
+			"12.345",
 			`rel="canonical" href="https://torro.cat/ranquing-de-torrons"`,
 			`"@type": "ItemList"`,
 			"/torro/1",

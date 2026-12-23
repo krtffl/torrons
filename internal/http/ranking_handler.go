@@ -45,6 +45,26 @@ type RankingContent struct {
 	UpdatedAtISO string
 }
 
+// Table draws the overall ranking on the Catalan page.
+func (c RankingContent) Table() RankTable { return entriesTable(c.Entries, "ca") }
+
+// TableES draws it on the Spanish one.
+func (c RankingContent) TableES() RankTable { return entriesTable(c.Entries, "es") }
+
+// TopTen draws the ten best, for the buying guide.
+func (c RankingContent) TopTen() RankTable {
+	return entriesTable(c.Entries[:min(10, len(c.Entries))], "ca")
+}
+
+// Card draws the three leaders of a category.
+func (c RankingCategory) Card() TopCard {
+	card := TopCard{Title: c.Class.Name, Path: "/classes/" + c.Class.Id + "/vote", More: "Vota aquesta categoria"}
+	for _, e := range c.Entries[:min(3, len(c.Entries))] {
+		card.Rows = append(card.Rows, TopRow{Title: e.TorronName, Path: "/torro/" + e.TorronId, Wins: e.WinsInTen()})
+	}
+	return card
+}
+
 // rankingCacheTTL is how long a computed ranking payload is served before
 // being recomputed. The standings move slowly relative to this window and
 // the page is public/crawlable, so staleness is preferable to per-request
@@ -163,7 +183,6 @@ func (h *Handler) computeRankingContent(r *http.Request) (RankingContent, error)
 	if len(global) > rankingTopN {
 		global = global[:rankingTopN]
 	}
-	global = calculateRatingPercentages(global)
 
 	classes, err := h.classRepo.List(ctx)
 	if err != nil {

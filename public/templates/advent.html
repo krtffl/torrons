@@ -24,7 +24,7 @@
     <meta property="og:url" content="https://torro.cat/advent">
     <meta property="og:title" content="duel de l'advent - torrorèndum {{ seasonYear }}">
     <meta property="og:description" content="el duel de l'advent - torrorèndum {{ seasonYear }}">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -35,30 +35,16 @@
     <meta name="twitter:url" content="https://torro.cat/advent">
     <meta name="twitter:title" content="duel de l'advent - torrorèndum {{ seasonYear }}">
     <meta name="twitter:description" content="el duel de l'advent - torrorèndum {{ seasonYear }}">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>duel de l'advent - el calendari d'advent del torró · torrorèndum {{ seasonYear }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "advent" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -67,215 +53,23 @@
 {{ end }}
 
 {{ define "advent" }}
-<div id="advent-container" class="advent-page">
-
-    <div class="advent-hero">
-        <div class="advent-badge">
-            <span class="advent-badge-dot" aria-hidden="true"></span>Calendari d'Advent
+<div class="wrap page" id="advent-container">
+    <div class="page__head"><div>
+        <h1 class="display display--l">{{ if .AlreadyVoted }}Ja has fet el duel d'avui{{ else }}El duel d'avui{{ end }}</h1>
+        <p class="lead">{{ if not .CampaignActive }}Ara mateix no hi ha cap campanya en marxa. El calendari d'Advent torna quan n'hi hagi una.{{ else if .AlreadyVoted }}Torna demà per al següent.{{ else }}Calendari d'Advent: un duel cada dia, el mateix per a tothom, i un sol vot. Avui toca {{ .ClassName }}.{{ end }}</p>
+    </div></div>
+    {{ if and .CampaignActive (not .AlreadyVoted) }}
+    <div class="duel-area" data-duel-area>
+        <div id="duel-status" class="duel-status" role="status"></div>
+        <div class="duel" id="duel">
+            <div class="duel__pair" role="group" aria-label="Dos torrons, tria'n un">
+                {{ range .Sides }}{{ template "duel-card" . }}{{ end }}
+                <span class="duel__vs" aria-hidden="true">vs</span>
+            </div>
         </div>
-        <h1 class="advent-title">24 dies, 24 duels</h1>
-        <p class="advent-subtitle">Cada dia de campanya s'obre una nova porta amb un duel exclusiu. Un sol vot per dia!</p>
-    </div>
-
-    {{ if not .CampaignActive }}
-    <!-- No active campaign right now -->
-    <div class="countdown-inactive">
-        <div class="countdown-icon">🎄</div>
-        <div class="countdown-text">Ara mateix no hi ha cap campanya activa</div>
-        <p class="description-text">El duel de l'Advent només està disponible mentre hi ha una campanya en marxa. Torna-ho a provar més endavant!</p>
-    </div>
-    {{ else if .AlreadyVoted }}
-    <!-- Already completed today's duel -->
-    <div class="history-empty">
-        <div class="empty-icon">🎄</div>
-        <div class="empty-message">Ja has fet el duel d'avui!</div>
-        <div class="empty-hint">Torna demà per un nou duel de l'Advent</div>
-        <button class="btn mt-lg" hx-get="/classes" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/classes">
-            Continua votant
-        </button>
     </div>
     {{ else }}
-    <!-- Today's featured duel -->
-
-    <p class="sr-only">Calendari amb 24 portes: avui pots obrir el duel destacat de més avall; la resta es van revelant durant tot desembre.</p>
-
-    <div class="advent-legend">
-        <div class="advent-legend-item">
-            <span class="advent-legend-swatch advent-legend-swatch--today" aria-hidden="true"></span>
-            <span class="advent-legend-label">Avui</span>
-        </div>
-        <div class="advent-legend-item">
-            <span class="advent-legend-swatch advent-legend-swatch--locked" aria-hidden="true"></span>
-            <span class="advent-legend-label">Tancada</span>
-        </div>
-    </div>
-
-    <div class="advent-grid">
-        <a href="#advent-duel-today" class="advent-door advent-door--today" aria-label="Obre el duel destacat d'avui: {{ .ClassName }}">
-            <span class="advent-door-ribbon">Avui</span>
-            <span class="advent-door-vs" aria-hidden="true">
-                <span class="advent-door-swatch advent-door-swatch--a"></span>
-                <span class="advent-door-vs-badge">VS</span>
-                <span class="advent-door-swatch advent-door-swatch--b"></span>
-            </span>
-            <span class="advent-door-today-label">{{ .ClassName }}<br>Toca per obrir →</span>
-        </a>
-
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">1</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">2</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">3</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">4</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">5</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">6</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">7</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">8</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">9</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">10</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">11</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">12</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">13</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">14</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">15</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">16</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">17</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">18</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">19</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">20</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">21</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">22</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-        <div class="advent-door advent-door--locked" aria-hidden="true">
-            <span class="advent-door-lock"></span>
-            <span class="advent-door-num">23</span>
-            <span class="advent-door-hint">Encara tancada</span>
-        </div>
-    </div>
-
-    <div id="advent-duel-today" class="advent-duel">
-        <div class="stats-header">
-            <h2 class="stats-title">Duel d'avui</h2>
-            <p class="stats-subtitle">El duel d'avui: {{ .ClassName }}. Un sol vot per dia!</p>
-        </div>
-
-        <div id="voting-instructions" class="sr-only">
-            Escull un dels dos torrons fent clic o prement Enter. També pots usar Tab per navegar entre opcions.
-        </div>
-        <div class="torron-comparison advent-torron-comparison" role="group" aria-label="Duel de l'Advent d'avui">
-            {{ range $i, $t := .Torrons }}
-                {{ if $i }}<div class="advent-vs-badge" aria-hidden="true">VS</div>{{ end }}
-                {{ template "advent-torro" $t }}
-            {{ end }}
-        </div>
-    </div>
+    <a class="button" href="/vota">Vota altres duels</a>
     {{ end }}
-
-    <div class="advent-footer">
-        <span class="advent-footer-tag">torrorèndum · el referèndum del torró</span>
-    </div>
-</div>
-{{ end }}
-
-{{ define "advent-torro" }}
-<div class="torron-card advent-torron-card"
-     hx-post="/pairings/{{ .Pairing }}/vote?id={{ .Id }}&advent=true"
-     hx-trigger="click delay:0.2s"
-     hx-target="#advent-container"
-     hx-swap="outerHTML"
-     tabindex="0"
-     role="button"
-     aria-label="Vota per {{ .Name }}"
-     aria-describedby="voting-instructions"
-     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
-    <div class="torron-name">
-       {{ .Name }}
-    </div>
-    <img class="torron-image" src="/public/images/{{ .Image }}" alt="{{ .Name }}">
 </div>
 {{ end }}

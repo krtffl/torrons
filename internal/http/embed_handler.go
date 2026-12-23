@@ -103,8 +103,6 @@ func (h *Handler) embedLeaderboard(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	entries = calculateRatingPercentages(entries)
-
 	buf := h.bpool.Get()
 	defer h.bpool.Put(buf)
 

@@ -28,6 +28,7 @@ type FriendsContent struct {
 	SelectedCategory string
 	Categories       []*domain.Class
 	Entries          []LeaderboardEntry
+	Table            RankTable
 	Error            string
 }
 
@@ -200,7 +201,6 @@ func (h *Handler) friendsLeaderboard(w http.ResponseWriter, r *http.Request) {
 			VoteCount:   e.VoteCount,
 		}
 	}
-	entries = calculateRatingPercentages(entries)
 
 	errorMsg := ""
 	if len(entries) == 0 {
@@ -214,6 +214,7 @@ func (h *Handler) friendsLeaderboard(w http.ResponseWriter, r *http.Request) {
 		SelectedCategory: category,
 		Categories:       classes,
 		Entries:          entries,
+		Table:            entriesTable(entries, "ca"),
 		Error:            errorMsg,
 	})
 }

@@ -59,6 +59,8 @@ type EditionType struct {
 	Rows []ProductRow
 	// Tie is true when the top two are within the margin of error.
 	Tie bool
+	// Podium is Rows as drawn.
+	Podium TopCard
 }
 
 // EditionContent is the payload for edition.html.
@@ -83,6 +85,9 @@ type EditionContent struct {
 	Brands []BrandRow
 	Supers []BrandRow
 	Types  []EditionType
+	// BrandTable and SuperTable are the same leagues as drawn.
+	BrandTable RankTable
+	SuperTable RankTable
 	// BrandTie / SuperTie flag a technical tie at the top of each league.
 	BrandTie bool
 	SuperTie bool
@@ -192,16 +197,19 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	c.Supers = buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand)
 	c.SuperTie = len(c.Supers) > 1 && !c.Supers[1].LowData() && brandsTooClose(c.Supers[0], c.Supers[1])
 
+	c.BrandTable = brandTable(c.Brands, lang)
+	c.SuperTable = brandTable(c.Supers, lang)
+
 	for _, id := range arenaTypes {
 		t := s.productType(id)
 		if t == nil {
 			continue
 		}
-		rows := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Type == id })
+		rows := s.ofType(id)
 		if len(rows) == 0 {
 			continue
 		}
-		et := EditionType{Id: id, Name: shortName(t.NameCa)}
+		et := EditionType{Id: id, Name: typeOf(id, t.NameCa).Singular}
 		if es {
 			et.Name = shortName(t.NameEs)
 		}
@@ -210,13 +218,14 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 			rows = rows[:editionTopPerType]
 		}
 		et.Rows = rows
+		et.Podium = editionPodium(et, es)
 		c.Types = append(c.Types, et)
 	}
 
 	if es {
 		c.Title = fmt.Sprintf("Ranking de turrones Navidad %d", ed.Year)
 		c.PageTitle = fmt.Sprintf("Mejor turrón %d: ranking de marcas y supermercados por votos", ed.Year)
-		c.MetaDesc = fmt.Sprintf("El mejor turrón de la Navidad %d según miles de duelos a ciegas entre marcas: Hacendado (Mercadona), Lidl, Carrefour, Vicens, El Almendro, 1880 y más, con el precio por kilo.", ed.Year)
+		c.MetaDesc = fmt.Sprintf("El mejor turrón de la Navidad %d según los duelos de la comunidad entre marcas: Hacendado (Mercadona), Lidl, Carrefour, Vicens, El Almendro, 1880 y más, con el precio por kilo.", ed.Year)
 	} else {
 		c.Title = fmt.Sprintf("Rànquing de torrons Nadal %d", ed.Year)
 		c.PageTitle = fmt.Sprintf("Millor torró %d: rànquing de marques i supermercats per vots", ed.Year)
@@ -224,13 +233,32 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	}
 	c.Lead = editionLead(c, es)
 	c.Share = ShareBar{URL: siteBaseURL + c.Path, Lang: lang}
-	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=2", ed.Year, lang)
-	if es {
-		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... a ciegas. Vota antes de Reyes", ed.Year)
-	} else {
-		c.Share.Text = fmt.Sprintf("Rànquing de torrons Nadal %d: totes les marques, a cegues. Vota abans de Reis", ed.Year)
+	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=3", ed.Year, lang)
+	switch {
+	case es && live:
+		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... Vota antes de Reyes", ed.Year)
+	case es:
+		c.Share.Text = fmt.Sprintf("Los mejores turrones de Navidad %d, según %s duelos", ed.Year, thousands(s.Duels))
+	case live:
+		c.Share.Text = fmt.Sprintf("Rànquing de torrons Nadal %d: totes les marques, cara a cara. Vota abans de Reis", ed.Year)
+	default:
+		c.Share.Text = fmt.Sprintf("Els millors torrons de Nadal %d, segons %s duels", ed.Year, thousands(s.Duels))
 	}
 	return c
+}
+
+func editionPodium(t EditionType, es bool) TopCard {
+	card := TopCard{Title: "Millor " + lowerFirst(t.Name), TypeId: t.Id, Path: "/tipus/" + t.Id, More: "Rànquing complet"}
+	if es {
+		card.Title, card.More = "Mejor "+lowerFirst(t.Name), "Ranking completo"
+	}
+	for _, p := range t.Rows {
+		card.Rows = append(card.Rows, TopRow{
+			Title: p.BrandName, Sub: p.Name, Path: "/torro/" + p.Id,
+			Wins: p.WinsInTen(), Provisional: p.LowData(),
+		})
+	}
+	return card
 }
 
 // editionLead is the direct answer the page opens with: the best brand and

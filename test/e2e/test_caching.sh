@@ -38,11 +38,15 @@ _assert_not_gzip CACHE06 /public/assets/og-image.jpg "og-image JPEG"
 _assert_cc CACHE07 /public/css/main.css        "max-age"
 _assert_cc CACHE08 /public/assets/og-image.jpg "max-age=2592000"
 
-# Static pages (index + the About/IGP/comparison/glossary cluster) now carry
+# Static pages (the About/IGP/comparison/glossary cluster) carry
 # a Cache-Control too, plus Vary: HX-Request since their templates render a
 # full page shell or an htmx partial depending on that header.
-for p in / /sobre /torro-agramunt-igp /torro-agramunt-vs-xixona /tipus-de-torrons; do
+for p in /sobre /torro-agramunt-igp /torro-agramunt-vs-xixona /tipus-de-torrons; do
 	_assert_cc CACHE09 "$p" "max-age=3600"
+done
+# Each visitor gets their own duel on the home page, and these three are personal.
+for p in / /cerca?q=tou /el-meu-ranquing /no-provats; do
+	_assert_cc CACHE09b "$p" "private, no-cache"
 done
 _vary="$(curl -s -o /dev/null -D - -H "$(_xff)" "${BASE_URL}/sobre" | grep -i '^vary:' | tr -d '\r')"
 if grep -qi 'HX-Request' <<<"$_vary"; then _ok "[CACHE10] /sobre Vary: HX-Request present"; else _no "[CACHE10] /sobre missing Vary: HX-Request ($_vary)"; fi

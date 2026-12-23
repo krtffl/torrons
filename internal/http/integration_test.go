@@ -248,6 +248,7 @@ func TestIntegration_VoteCasting(t *testing.T) {
 		t.Fatalf("failed to create test campaign: %v", err)
 	}
 
+	resetLeagueCache(t)
 	h := &Handler{
 		db:           db,
 		template:     newIntegrationTemplate(t),
@@ -259,6 +260,11 @@ func TestIntegration_VoteCasting(t *testing.T) {
 		userRepo:     userRepo,
 		userEloRepo:  userEloRepo,
 		campaignRepo: campaignRepo,
+
+		// The answer to a vote places the pick in its ranking.
+		leagueRepo:      repository.NewLeagueRepo(db),
+		brandRepo:       repository.NewBrandRepo(db),
+		productTypeRepo: repository.NewProductTypeRepo(db),
 	}
 
 	// torro1 wins: winnerId is passed as the *query string* "id" param,
@@ -392,6 +398,7 @@ func TestIntegration_VoteCasting_NoActiveCampaign(t *testing.T) {
 		t.Fatalf("failed to create test user: %v", err)
 	}
 
+	resetLeagueCache(t)
 	h := &Handler{
 		db:           db,
 		template:     newIntegrationTemplate(t),
@@ -403,6 +410,11 @@ func TestIntegration_VoteCasting_NoActiveCampaign(t *testing.T) {
 		userRepo:     userRepo,
 		userEloRepo:  userEloRepo,
 		campaignRepo: campaignRepo, // no Campaigns rows exist - GetActive will error
+
+		// The answer to a vote places the pick in its ranking.
+		leagueRepo:      repository.NewLeagueRepo(db),
+		brandRepo:       repository.NewBrandRepo(db),
+		productTypeRepo: repository.NewProductTypeRepo(db),
 	}
 
 	target := fmt.Sprintf("/pairings/%s/vote?id=%s", pairing.Id, torro1Id)
