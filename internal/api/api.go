@@ -19,6 +19,7 @@ import (
 	torrons "github.com/krtffl/torro"
 	"github.com/krtffl/torro/internal/config"
 	"github.com/krtffl/torro/internal/domain"
+	"github.com/krtffl/torro/internal/game"
 	"github.com/krtffl/torro/internal/http"
 	"github.com/krtffl/torro/internal/logger"
 	"github.com/krtffl/torro/internal/metrics"
@@ -101,6 +102,11 @@ func New(c *config.Config, runMigrations bool) *Torrons {
 		leagueRepo,
 		c.AdminToken,
 	)
+
+	if c.GameEnabled {
+		handler.EnableGame(game.NewService(repository.NewGameRepo(db), brandRepo, productTypeRepo))
+		logger.Info("[API - New] - 2.0 game enabled under /api/game")
+	}
 
 	if c.AdminToken == "" {
 		logger.Warn("[API - New] ADMIN_TOKEN is not set - bracket admin endpoints (create/advance) will reject all requests")

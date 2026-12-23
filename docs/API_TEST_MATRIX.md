@@ -157,6 +157,9 @@ votes via `POST /pairings/{id}/vote`, but direct SQL is the reproducible path.
 
 ---
 
+The 2.0 game API (`/api/game/*`, only served with `GAME_ENABLED=true`) is
+described in `docs/GAME.md` and covered by `test/e2e/test_game.sh`.
+
 ## WEB UI ROUTES
 
 ## R1 — `GET /healthcheck` → `handleHealthcheck` (`healthcheck.go:19`)

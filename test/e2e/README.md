@@ -52,6 +52,7 @@ So when you fix, say, the `/classes/{id}/vote` 500→404 bug, the suite will
 | `test_errors.sh` | validation, status-code correctness | **S1/S2** bad-id→500, **S7** negative offset→500, **S6** unknown-class contract |
 | `test_security.sh` | rate limiting, admin auth, injection safety | **SEC07** XFF rate-limit bypass, admin fail-closed, injection inert |
 | `test_seo.sh` | SEO surface | **SEO01–03** sitemap/robots/llms 404 (URLFormat strip); assets unaffected |
+| `test_game.sh` | the 2.0 game API (`docs/GAME.md`): rounds, swap, undo, championships | the server is booted with `GAME_ENABLED=true` |
 | `test_concurrency.sh` | the ELO lost-update race | **RACE1** fires N concurrent votes, compares vs. serialized-correct ELO |
 | `test_perf.sh` | per-request latency budgets | `/premsa` hotspot + a small concurrent burst (non-200 = pool/timeout exhaustion) |
 

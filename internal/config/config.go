@@ -81,6 +81,10 @@ type Config struct {
 	// separate port so the public router never exposes it; 0 disables it.
 	MetricsPort uint `mapstructure:"metrics_port" yaml:"metrics_port"`
 
+	// GameEnabled serves the 2.0 game's API under /api/game. Off by default:
+	// while off, those routes don't exist and nothing is written to its tables.
+	GameEnabled bool `mapstructure:"game_enabled" yaml:"game_enabled"`
+
 	// Database contains the configuration to connect to the
 	// database instance
 	Database Database `mapstructure:"database" yaml:"database"`
@@ -167,6 +171,13 @@ func overrideWithEnvVars(config *Config) {
 			config.MetricsPort = uint(v)
 		} else {
 			log.Printf("[Config - Load] - Ignoring invalid METRICS_PORT %q: %v", mp, err)
+		}
+	}
+	if on := os.Getenv("GAME_ENABLED"); on != "" {
+		if v, err := strconv.ParseBool(on); err == nil {
+			config.GameEnabled = v
+		} else {
+			log.Printf("[Config - Load] - Ignoring invalid GAME_ENABLED %q: %v", on, err)
 		}
 	}
 	if key := secretEnv("INDEXNOW_KEY"); key != "" {
