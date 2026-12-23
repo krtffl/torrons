@@ -11,10 +11,13 @@ the menu clearer. It launches after the Nadal 2026 vote closes on 6 January 2027
   read normally.
 - **One sentence, one style.** Never emphasise part of a sentence with another
   weight, size or colour.
-- **No text under 12px and no control under 44px**, at any width.
+- **No text under 12px and no control under 44px**, at any width. Links inside a
+  paragraph follow the text.
 - **Figures say what they mean.** A rating is shown as "duels que guanyaria, de
-  cada 10" (`internal/rating.WinsInTen`), never as points. Under 20 duels it is
-  marked "provisional".
+  cada 10" (`internal/rating.WinsInTen`), never as points. It is the same figure, from
+  the same fit, on every public ranking, always against an average torró of the
+  same type. Under 20 duels it is marked "provisional". A personal or circle
+  ranking rests on its own duels: it says so and shows how many.
 - **The brand is always visible**, so nothing may claim the vote is blind.
 - **A duel does not mix a photo with a drawing.** Most products have no photo, so
   both cards show the slab of their type, drawn by `slab` in

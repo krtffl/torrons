@@ -689,6 +689,18 @@ Path `{classId}`. Validates class existence → 404 if unknown. JSON.
 
 ---
 
+## R44 — search and personal pages (`search_handler.go`, `my_ranking_handler.go`)
+
+| ID | Request | Expected |
+|---|---|---|
+| R44-01 | `GET /cerca` | **200**, `private, no-cache`; empty form |
+| R44-02 | `GET /cerca?q=mercadona` | **200**; brands and torrons whose name, brand, shop or type contain every word |
+| R44-03 | `GET /el-meu-ranquing` | **200**, `private, no-cache`; the visitor's own ranking, or an invitation to vote |
+| R44-04 | `GET /no-provats` | **200**, `private, no-cache`; torrons marked as untried |
+| R44-05 | `POST /torro/{id}/provat` with a user cookie | **303** to `/no-provats`; the torró returns to the duels |
+| R44-06 | `POST /torro/unknown/provat` with a user cookie | **404** |
+| R44-07 | `GET /tipus?id=tou` | **302** to `/tipus/tou`; an unknown type goes to `/tipus-de-torrons` |
+
 ## R43 — `GET /public/*` → static `http.FileServer` (`server.go:151`)
 
 Serves the embedded `public/` FS. No user dependency (still passes through
