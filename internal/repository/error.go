@@ -87,3 +87,7 @@ func errNotFound() error {
 func errUnknown(err error) error {
 	return fmt.Errorf("%s: %v", domain.UnknownError, err)
 }
+
+func errValidation(details string) error {
+	return fmt.Errorf("%s: %s", domain.ValidationError, details)
+}

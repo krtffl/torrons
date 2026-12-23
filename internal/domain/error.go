@@ -20,6 +20,9 @@ const (
 	ValidationError ErrorMsg = "ValidationError"
 	// Authorization errors
 	UnauthorizedError ErrorMsg = "UnauthorizedError"
+	// Game errors
+	RoundClosedError    ErrorMsg = "RoundClosedError"
+	NotEnoughCardsError ErrorMsg = "NotEnoughCardsError"
 	// PostgreSQL errors
 	NonExistentTableError  ErrorMsg = "NonExistentPostgreSQLTableError"
 	NonExistentColumnError ErrorMsg = "NonExistentPostgreSQLColumnError"
@@ -34,6 +37,9 @@ var ErrorCodes = map[ErrorMsg]ErrorCode{
 	ValidationError: 2400,
 	// Authorization
 	UnauthorizedError: 2401,
+	// Game
+	RoundClosedError:    2601,
+	NotEnoughCardsError: 2602,
 	// PostgresQL
 	NonExistentTableError:  2501,
 	NonExistentColumnError: 2502,
