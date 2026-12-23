@@ -118,7 +118,7 @@ def slug(s):
 
 
 def to_jpeg(raw):
-    im = Image.open(io.BytesIO(raw))
+    im = Image.open(io.BytesIO(raw), formats=('JPEG', 'PNG', 'WEBP'))  # never EPS: Pillow runs Ghostscript on it
     im.load()
     if min(im.size) < MIN_SIDE:
         raise ValueError(f'too small {im.size[0]}x{im.size[1]}')
