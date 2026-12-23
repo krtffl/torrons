@@ -1,0 +1,42 @@
+# Design
+
+How torro.cat looks and why. The approved design (dídac, 2026-12-23) keeps the
+cream, burgundy and serif of the 2026 site and makes the duel, the rankings and
+the menu clearer. It launches after the Nadal 2026 vote closes on 6 January 2027.
+
+## Rules
+
+- **Everything visible is lowercase**, by CSS (`html { text-transform: lowercase }`).
+  The HTML keeps natural case, so screen readers, search engines and copied text
+  read normally.
+- **One sentence, one style.** Never emphasise part of a sentence with another
+  weight, size or colour.
+- **No text under 12px and no control under 44px**, at any width.
+- **Figures say what they mean.** A rating is shown as "duels que guanyaria, de
+  cada 10" (`internal/rating.WinsInTen`), never as points. Under 20 duels it is
+  marked "provisional".
+- **The brand is always visible**, so nothing may claim the vote is blind.
+- **A duel does not mix a photo with a drawing.** Most products have no photo, so
+  both cards show the slab of their type, drawn by `slab` in
+  `internal/http/torro_type.go`.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Colours, type scale, spacing | `public/css/main.css` (tokens and base only) |
+| Components | `public/css/site.css` |
+| Header, bottom bar, footer, duel, ranking table, top card | `public/templates/partials.html` |
+| Voting, keyboard, share, search and filters in the browser | `public/js/site.js` |
+| Type names and drawings | `internal/http/torro_type.go` |
+| Link-preview cards | `tools/og/render.js` writes `public/assets/og/` |
+
+Templates and assets are embedded in the binary: rebuild after changing them,
+and bump the `?v=` in `head-assets` when a stylesheet or script changes.
+
+## Seasons
+
+The home page opens with a duel while a vote is open. From an edition's `Cutoff`
+(`internal/http/edition_handler.go`) until the end of January it opens with the
+winners instead. A podium with too few duels is left out, and a technical tie
+names both. Nothing has to be switched by hand.
