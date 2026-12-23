@@ -66,6 +66,10 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 	vars := map[string]float64{}
 	for _, p := range products {
 		row, ok := byId[p.Brand]
+		// The first of the brand's own page, which lists every type.
+		if ok && (row.Best == nil || p.WinsInTen() > row.Best.WinsInTen()) {
+			row.Best = p
+		}
 		// Like-for-like only: a type counts toward a brand's score only if
 		// it has a cross-brand arena, so every counted product has met rivals.
 		if !ok || !isArenaType(p.Type) {
@@ -75,9 +79,6 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		row.Duels += p.Duels
 		sums[p.Brand] += p.Rating
 		vars[p.Brand] += p.RatingSE * p.RatingSE
-		if row.Best == nil || p.Rating > row.Best.Rating {
-			row.Best = p
-		}
 		if e := p.EurPerKg(); e > 0 && (row.CheapestEurPerKg == 0 || e < row.CheapestEurPerKg) {
 			row.CheapestEurPerKg = e
 		}

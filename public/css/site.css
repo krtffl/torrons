@@ -515,6 +515,7 @@ input:not([type="submit"]), textarea { text-transform: none; }
 .top-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .top-card__head .slab { width: 72px; }
 .top-card .note { margin-top: 6px; }
+.top-card > .pill { align-self: flex-start; }
 .top-card > .link { margin-top: auto; padding-top: 6px; border-top: 1px solid var(--color-border); }
 .top-list { list-style: none; margin: 14px 0 0; padding: 0; }
 .top-list li { position: relative; display: grid; gap: 8px; padding: 12px 0 14px 34px; border-top: 1px solid var(--color-border); }
@@ -600,7 +601,7 @@ td.rank-table__place { font-family: var(--font-family-heading); font-size: 28px;
 .facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px 28px; }
 .facts dt { font-size: 15px; color: var(--color-text-light); }
 .facts dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
-.facts a { color: inherit; text-underline-offset: 4px; }
+.facts a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 4px; }
 
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
 .tiles li { display: grid; }

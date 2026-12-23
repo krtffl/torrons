@@ -80,8 +80,8 @@
     <div class="content-masthead">
         <h1 class="display display--l">{{ .Page.Title }}</h1>
         <p class="lead">
-            {{ if .Entries }}{{ with index .Entries 0 }}Ara mateix el número 1 és
-            {{ .TorronName }} (guanyaria {{ tenth .WinsInTen }} de cada 10 duels, dada del {{ $.UpdatedAt }}).{{ end }}{{ end }}
+            {{ if .Entries }}{{ with index .Entries 0 }}{{ if .Provisional }}Encara no hi ha prou duels per dir quin és el millor.{{ else }}Ara mateix el número 1 és
+            {{ .TorronName }} (guanyaria {{ tenth .WinsInTen }} de cada 10 duels, dada del {{ $.UpdatedAt }}).{{ end }}{{ end }}{{ end }}
             {{ .Page.Intro }}
         </p>
     </div>

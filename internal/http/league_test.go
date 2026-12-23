@@ -23,6 +23,13 @@ func TestBuildBrandLeague(t *testing.T) {
 		{Id: "c1", Brand: "c", Type: domain.ProductTypeSpecialty, Rating: 1900, Duels: 40},
 	}
 
+	// The specialty has the highest rating but does no better than the average
+	// of its type, so the brand's best is a1.
+	means := map[string]float64{"tou": 1570, "dur": 1500, domain.ProductTypeSpecialty: 2000}
+	for _, p := range products {
+		p.TypeMean = means[p.Type]
+	}
+
 	league := buildBrandLeague(products, brands, "")
 	if len(league) != 2 {
 		t.Fatalf("want 2 ranked brands (Gamma has only specialties), got %d", len(league))
@@ -39,6 +46,12 @@ func TestBuildBrandLeague(t *testing.T) {
 	}
 	if top.Best.Id != "a1" {
 		t.Errorf("want best a1, got %s", top.Best.Id)
+	}
+	if first := brandProducts(&leagueSnapshot{Products: products}, "a")[0]; first.Id != top.Best.Id {
+		t.Errorf("best is %s, but the brand's page opens with %s", top.Best.Id, first.Id)
+	}
+	if rows := brandTable(league, "ca").Rows; rows[0].Sub == "" || rows[1].Sub != "" {
+		t.Errorf("10 duels must not name a best product: %q, %q", rows[0].Sub, rows[1].Sub)
 	}
 	if top.CheapestEurPerKg != 12 {
 		t.Errorf("want cheapest 12 €/kg, got %v", top.CheapestEurPerKg)

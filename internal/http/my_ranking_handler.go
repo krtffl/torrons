@@ -70,7 +70,7 @@ func (h *Handler) fillMyRanking(ctx context.Context, userId string, c *MyRanking
 	if err != nil {
 		return err
 	}
-	c.Untried = len(untried)
+	c.Untried = len(untriedRows(s, untried))
 	for _, o := range outcomes {
 		c.Duels += o.N
 	}
@@ -156,6 +156,21 @@ type UntriedRow struct {
 	Path  string
 }
 
+// untriedRows leaves out what is no longer sold: it can't come up in a duel.
+func untriedRows(s *leagueSnapshot, ids []string) []UntriedRow {
+	byId := make(map[string]*domain.ProductStanding, len(s.Products))
+	for _, p := range s.Products {
+		byId[p.Id] = p
+	}
+	var rows []UntriedRow
+	for _, id := range ids {
+		if p, ok := byId[id]; ok {
+			rows = append(rows, UntriedRow{Id: id, Title: p.BrandName, Sub: p.Name, Path: "/torro/" + id})
+		}
+	}
+	return rows
+}
+
 // untried handles GET /no-provats: what the visitor has left out of their
 // duels, with a way to bring each one back.
 func (h *Handler) untried(w http.ResponseWriter, r *http.Request) {
@@ -173,15 +188,7 @@ func (h *Handler) untried(w http.ResponseWriter, r *http.Request) {
 			h.renderErrorPage(w)
 			return
 		}
-		byId := make(map[string]*domain.ProductStanding, len(s.Products))
-		for _, p := range s.Products {
-			byId[p.Id] = p
-		}
-		for _, id := range ids {
-			if p, ok := byId[id]; ok {
-				content.Rows = append(content.Rows, UntriedRow{Id: id, Title: p.BrandName, Sub: p.Name, Path: "/torro/" + id})
-			}
-		}
+		content.Rows = untriedRows(s, ids)
 	}
 	h.renderPersonal(w, "no_provats.html", content)
 }

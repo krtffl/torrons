@@ -52,6 +52,7 @@ html { text-transform: lowercase; } /* brand voice, see main.css */
   }
   .rank { font-family: var(--display); color: var(--burgundy); }
   .name { font-weight: 600; overflow-wrap: anywhere; }
+  .pill { display: inline-block; padding: 1px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--track); font-size: 12px; font-weight: 600; }
   .bar { grid-column: 2; height: 6px; border-radius: 3px; background: var(--track); }
   .bar span { display: block; height: 100%; border-radius: 3px; background: var(--burgundy); }
   .attribution {
@@ -73,7 +74,7 @@ html { text-transform: lowercase; } /* brand voice, see main.css */
     <p class="note">Duels que guanyaria cada un, de cada 10</p>
     <ol class="list">
       {{ range .Entries }}
-      <li class="entry"><span class="rank">{{ .Rank }}</span><span class="name">{{ with .BrandName }}{{ . }}, {{ end }}{{ .TorronName }}</span><span>{{ tenth .WinsInTen }}</span><span class="bar" aria-hidden="true"><span style="width:{{ .Percent }}%"></span></span></li>
+      <li class="entry"><span class="rank">{{ .Rank }}</span><span class="name">{{ with .BrandName }}{{ . }}, {{ end }}{{ .TorronName }}{{ if .Provisional }} <span class="pill">Provisional</span>{{ end }}</span><span>{{ tenth .WinsInTen }}</span><span class="bar" aria-hidden="true"><span style="width:{{ .Percent }}%"></span></span></li>
       {{ end }}
     </ol>
     {{ else }}

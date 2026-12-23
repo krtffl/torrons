@@ -21,11 +21,9 @@ type TorroDetail struct {
 	Brand     string
 	BrandName string
 
-	Id     string
-	Name   string
-	Image  string
-	Class  string
-	Rating float64
+	Id    string
+	Name  string
+	Image string
 
 	// Kind names the product's type and TypeId draws it; both are empty for a
 	// product without one.
@@ -35,7 +33,7 @@ type TorroDetail struct {
 	TypeText   string // what this type of torró is
 	TypePath   string
 
-	// Standing is the product's row in the league: rating, duels and the
+	// Standing is the product's row in the league: figure, duels and the
 	// latest price. nil when it is discontinued.
 	Standing *ProductRow
 	// Of is how many torrons its type ranking holds, 0 if it has none.
@@ -50,9 +48,6 @@ type TorroDetail struct {
 
 	HasWeight bool
 	Weight    string
-
-	HasPrice bool
-	Price    float64
 
 	HasProductUrl bool
 	ProductUrl    string
@@ -153,8 +148,6 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 		BrandName:       t.BrandName,
 		Name:            t.Name,
 		Image:           t.Image,
-		Class:           t.Class,
-		Rating:          t.Rating,
 		Allergens:       t.Allergens,
 		MainIngredients: t.MainIngredients,
 		IsVegan:         t.IsVegan,
@@ -181,11 +174,6 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 	if w := weightLabel(t); w != "" {
 		detail.HasWeight = true
 		detail.Weight = w
-	}
-
-	if t.Price != nil {
-		detail.HasPrice = true
-		detail.Price = *t.Price
 	}
 
 	if t.ProductUrl != nil && *t.ProductUrl != "" {

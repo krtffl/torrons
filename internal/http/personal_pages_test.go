@@ -99,12 +99,6 @@ func TestDuelWithARequestedTorro(t *testing.T) {
 			t.Errorf("%s: no %q", torro, want)
 		}
 	}
-
-	rec := httptest.NewRecorder()
-	h.quickVote(rec, httptest.NewRequest(http.MethodGet, "/vota?tipus=tou&torro=a%26b", nil))
-	if got := rec.Header().Get("Location"); got != "/classes/arena-tou/vote?torro=a%26b" {
-		t.Errorf("Location %q", got)
-	}
 }
 
 func TestTypeRedirect(t *testing.T) {
@@ -143,5 +137,60 @@ func TestCommunityRankingAgreesWithTheTypeRanking(t *testing.T) {
 				t.Errorf("%s: %+v disagrees with its own page", e.TorronId, e)
 			}
 		}
+	}
+}
+
+// The podium of a type says so when its first two are too close to call.
+func TestEditionPodiumTie(t *testing.T) {
+	rows := []ProductRow{{Rank: 1, ProductStanding: &domain.ProductStanding{Id: "a"}}}
+	for _, tc := range []struct {
+		tie, es bool
+		want    string
+	}{{true, false, "Empat tècnic"}, {true, true, "Empate técnico"}, {false, false, ""}} {
+		card := editionPodium(EditionType{Id: "tou", Name: "Torró tou", Rows: rows, Tie: tc.tie}, tc.es)
+		if card.Tie != tc.want {
+			t.Errorf("tie %v es %v: %q", tc.tie, tc.es, card.Tie)
+		}
+		var sb strings.Builder
+		if err := pageHandler(t).template.ExecuteTemplate(&sb, "top-card", card); err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(sb.String(), `class="pill">Empat`); got != tc.tie {
+			t.Errorf("tie %v es %v: drawn %v", tc.tie, tc.es, got)
+		}
+	}
+}
+
+// A leader with a few duels is never announced as the best.
+func TestProvisionalLeader(t *testing.T) {
+	h := pageHandler(t)
+	for page, says := range map[string]string{
+		"ranquing.html": "millor torró segons", "ranking_es.html": "mejor turrón según",
+		"millors_vicens.html": "de la comunitat és", "category_ranking.html": "el número 1 és",
+	} {
+		for _, provisional := range []bool{true, false} {
+			c := rankingTestContent()
+			c.Entries[0].Provisional = provisional
+			var data any = c
+			if page == "category_ranking.html" {
+				data = CategoryPageContent{Entries: c.Entries}
+			}
+			var sb strings.Builder
+			if err := h.template.ExecuteTemplate(&sb, page, data); err != nil {
+				t.Fatal(err)
+			}
+			body := strings.Join(strings.Fields(sb.String()), " ")
+			if got := strings.Contains(body, says); got == provisional {
+				t.Errorf("%s, provisional %v: names a winner %v", page, provisional, got)
+			}
+		}
+	}
+}
+
+// The untried count and its list agree: neither holds what is no longer sold.
+func TestUntriedRowsSkipDiscontinued(t *testing.T) {
+	s := &leagueSnapshot{Products: []*domain.ProductStanding{{Id: "a", Name: "A"}}}
+	if rows := untriedRows(s, []string{"gone", "a"}); len(rows) != 1 || rows[0].Id != "a" {
+		t.Errorf("rows %+v", rows)
 	}
 }

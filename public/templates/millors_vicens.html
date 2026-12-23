@@ -80,10 +80,10 @@
     <div class="content-masthead">
         <h1 class="display display--l">Els millors torrons Vicens {{ seasonYear }} segons els vots</h1>
         <p class="lead">
-            {{ if .Entries }}{{ with index .Entries 0 }}El torró de Torrons Vicens més ben valorat
+            {{ if .Entries }}{{ with index .Entries 0 }}{{ if .Provisional }}Encara no hi ha prou duels per dir quin és el millor.{{ else }}El torró de Torrons Vicens més ben valorat
             {{ if gt $.TotalVotes 0 }}pels {{ thousands $.TotalVotes }} vots{{ else }}pels duels{{ end }} de la
             comunitat és {{ .TorronName }} (guanyaria {{ tenth .WinsInTen }} de cada 10 duels,
-            dada del {{ $.UpdatedAt }}).{{ end }}{{ end }}
+            dada del {{ $.UpdatedAt }}).{{ end }}{{ end }}{{ end }}
             Aquesta guia independent resumeix el top 10 i el millor de cada categoria perquè
             triïs sense haver de tastar els 107.
         </p>

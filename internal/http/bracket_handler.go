@@ -74,6 +74,8 @@ type BracketVoteContent struct {
 	NoMoreMatches bool
 	// Sides is the open match being voted, nil in every other state.
 	Sides []DuelSide
+	// Status says what the vote just cast did, "" when nothing was.
+	Status string
 }
 
 // bracketOverview handles GET /bracket/{classId}: current round, every
@@ -199,15 +201,15 @@ func (h *Handler) bracketVote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.serveBracketVoteCard(w, r, classId, userId)
+	h.serveBracketVoteCard(w, r, classId, userId, "")
 }
 
 // serveBracketVoteCard renders the current voting state for a class: a
 // random still-open match, or a message if none are left for this viewer,
 // or the champion if the bracket already concluded.
-func (h *Handler) serveBracketVoteCard(w http.ResponseWriter, r *http.Request, classId string, userId string) {
+func (h *Handler) serveBracketVoteCard(w http.ResponseWriter, r *http.Request, classId, userId, status string) {
 	ctx := r.Context()
-	content := BracketVoteContent{HX: isHX(r), ClassId: classId}
+	content := BracketVoteContent{HX: isHX(r), ClassId: classId, Status: status}
 
 	bracket, err := h.bracketRepo.GetLatestByClass(ctx, classId)
 	if err != nil {
@@ -395,7 +397,11 @@ func (h *Handler) bracketMatchVote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.serveBracketVoteCard(w, r, bracket.ClassId, userId)
+	status := "El teu vot s'ha desat."
+	if winner, err := h.torroRepo.Get(ctx, winnerId); err == nil {
+		status = fmt.Sprintf("Has triat %s, %s.", winner.BrandName, winner.Name)
+	}
+	h.serveBracketVoteCard(w, r, bracket.ClassId, userId, status)
 }
 
 // checkAndAdvanceIfRoundFullyVoted resolves and cascades the bracket's

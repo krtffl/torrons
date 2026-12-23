@@ -99,11 +99,13 @@
              claim, a number, a date - the shape assistants can quote. -->
         <h2>Quin és el millor torró?</h2>
         <p>
-            {{ with index .Entries 0 }}
+            {{ with index .Entries 0 }}{{ if .Provisional }}
+            Encara no hi ha prou duels per dir quin és el millor.
+            {{ else }}
             Segons el Torrorèndum, el millor torró {{ if gt $.TotalVotes 0 }}segons {{ thousands $.TotalVotes }} vots en duels cara a cara{{ else }}segons els duels de la comunitat{{ end }}
             és <a href="/torro/{{ .TorronId }}">{{ .TorronName }}</a>,
             que guanyaria {{ tenth .WinsInTen }} de cada 10 duels contra un torró mitjà del seu tipus (dada del {{ $.UpdatedAt }}).
-            {{ end }}
+            {{ end }}{{ end }}
             El rànquing es mou a mesura que arriben vots nous: la resposta completa és la llista següent.
         </p>
         {{ end }}

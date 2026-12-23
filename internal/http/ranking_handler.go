@@ -65,19 +65,14 @@ func (c RankingCategory) Card() TopCard {
 	return card
 }
 
-// rankingCacheTTL is how long a computed ranking payload is served before
-// being recomputed. The standings move slowly relative to this window and
-// the page is public/crawlable, so staleness is preferable to per-request
-// aggregate queries (same reasoning as pressCache).
-const rankingCacheTTL = 5 * time.Minute
-
-// rankingCache memoizes the public ranking payload across requests. Same
-// serve-stale-on-error pattern as pressCache: a transient DB failure serves
-// the last good value rather than a 500.
+// rankingCache memoizes the public ranking payload for as long as the league
+// snapshot it was built from, so these pages always show the figures of the
+// type, brand and product pages. Same serve-stale-on-error pattern as
+// pressCache: a transient DB failure serves the last good value, not a 500.
 var rankingCache struct {
 	mu      sync.RWMutex
 	content RankingContent
-	expiry  time.Time
+	at      time.Time // the snapshot's own At
 	hasData bool
 }
 
@@ -136,35 +131,32 @@ func (h *Handler) rankingES(w http.ResponseWriter, r *http.Request) {
 }
 
 // rankingContent returns the cached ranking payload, recomputing it when the
-// TTL lapses. On recompute failure it serves the last good value if one
-// exists, only surfacing the error when there is nothing cached at all.
+// standings have been refreshed. On failure it serves the last good value if
+// one exists, only surfacing the error when there is nothing cached at all.
 func (h *Handler) rankingContent(r *http.Request) (RankingContent, error) {
+	standings, err := h.leagueData(r.Context())
+
 	rankingCache.mu.RLock()
-	if rankingCache.hasData && time.Now().Before(rankingCache.expiry) {
-		content := rankingCache.content
-		rankingCache.mu.RUnlock()
-		return content, nil
-	}
+	cached, at, hasData := rankingCache.content, rankingCache.at, rankingCache.hasData
 	rankingCache.mu.RUnlock()
 
-	content, err := h.computeRankingContent(r)
-
-	rankingCache.mu.Lock()
-	defer rankingCache.mu.Unlock()
-
-	if err != nil {
-		if rankingCache.hasData {
-			logger.Warn("[Handler - PublicRanking] Serving stale ranking after refresh failure. %v", err)
-			return rankingCache.content, nil
+	if err == nil {
+		if hasData && at.Equal(standings.At) {
+			return cached, nil
 		}
-		return RankingContent{}, err
+		var content RankingContent
+		if content, err = h.computeRankingContent(r); err == nil {
+			rankingCache.mu.Lock()
+			defer rankingCache.mu.Unlock()
+			rankingCache.content, rankingCache.at, rankingCache.hasData = content, standings.At, true
+			return content, nil
+		}
 	}
-
-	rankingCache.content = content
-	rankingCache.expiry = time.Now().Add(rankingCacheTTL)
-	rankingCache.hasData = true
-
-	return content, nil
+	if hasData {
+		logger.Warn("[Handler - PublicRanking] Serving stale ranking after refresh failure. %v", err)
+		return cached, nil
+	}
+	return RankingContent{}, err
 }
 
 // computeRankingContent assembles the overall top-N, the per-category

@@ -3,7 +3,6 @@ package http
 import (
 	"math/rand/v2"
 	"net/http"
-	"net/url"
 )
 
 // quickVoteArenas are the brand arenas a first-time visitor is dropped
@@ -21,14 +20,9 @@ var quickVoteArenas = []struct {
 
 // quickVote handles GET /vota: straight into a duel, no category picker.
 // It is the short link for sharing ("torro.cat/vota") and the target of the
-// "vote now" calls to action. ?tipus=<type> picks that type's arena,
-// and ?torro=<id> asks for a duel with that product in it.
+// "vote now" calls to action. ?tipus=<type> picks that type's arena.
 func (h *Handler) quickVote(w http.ResponseWriter, r *http.Request) {
-	class := pickQuickVoteArena(r.URL.Query().Get("tipus"), rand.IntN)
-	target := "/classes/" + class + "/vote"
-	if id := r.URL.Query().Get("torro"); id != "" {
-		target += "?torro=" + url.QueryEscape(id)
-	}
+	target := "/classes/" + pickQuickVoteArena(r.URL.Query().Get("tipus"), rand.IntN) + "/vote"
 	// Redirects are not cached: every visit should draw a fresh arena.
 	w.Header().Set("Cache-Control", "no-store")
 	if isHX(r) {

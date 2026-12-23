@@ -107,8 +107,8 @@
     <div class="product__main">
         {{ with $t.Standing }}
         <dl class="stats-grid">
-            {{ if $t.Of }}<div><dt>De {{ $t.Of }} {{ lower $t.KindPlural }}</dt><dd>{{ ordinal .Rank }}</dd></div>
-            <div><dt>Duels que guanyaria, de cada 10</dt><dd>{{ tenth .WinsInTen }}</dd></div>{{ end }}
+            {{ if $t.Of }}<div><dt>De {{ $t.Of }} {{ lower $t.KindPlural }}</dt><dd>{{ ordinal .Rank }}</dd></div>{{ end }}
+            <div><dt>Duels que guanyaria, de cada 10</dt><dd>{{ tenth .WinsInTen }}</dd></div>
             {{ if .HasPrice }}<div><dt>Preu{{ with $t.PriceSite }} a {{ . }}{{ end }}{{ with $t.PriceDate }}, {{ . }}{{ end }}</dt><dd>{{ if gt .EurPerKg 0.0 }}{{ eur .EurPerKg }} €/kg{{ else }}{{ eur .Price }} €{{ end }}</dd></div>{{ end }}
             <div><dt>Duels fets fins ara</dt><dd>{{ thousands .Duels }}</dd></div>
         </dl>
@@ -124,7 +124,7 @@
             <h2 class="display display--xs">Al rànquing</h2>
             <ol class="neighbours">
                 {{ range $t.Neighbours }}
-                <li><a href="/torro/{{ .Id }}"{{ if eq .Id $t.Id }} aria-current="page"{{ end }}><span>{{ .Rank }}</span><span>{{ .BrandName }}<span class="muted">{{ .Name }}</span></span><span>{{ tenth .WinsInTen }}</span></a></li>
+                <li><a href="/torro/{{ .Id }}"{{ if eq .Id $t.Id }} aria-current="page"{{ end }}><span>{{ .Rank }}</span><span>{{ .BrandName }}<span class="muted">{{ .Name }}</span>{{ if .LowData }}<span class="pill">Provisional</span>{{ end }}</span><span>{{ tenth .WinsInTen }}</span></a></li>
                 {{ end }}
             </ol>
         </section>

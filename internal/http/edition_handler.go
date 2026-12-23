@@ -252,6 +252,12 @@ func editionPodium(t EditionType, es bool) TopCard {
 	if es {
 		card.Title, card.More = "Mejor "+lowerFirst(t.Name), "Ranking completo"
 	}
+	switch {
+	case t.Tie && es:
+		card.Tie = "Empate técnico"
+	case t.Tie:
+		card.Tie = "Empat tècnic"
+	}
 	for _, p := range t.Rows {
 		card.Rows = append(card.Rows, TopRow{
 			Title: p.BrandName, Sub: p.Name, Path: "/torro/" + p.Id,

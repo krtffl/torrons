@@ -21,6 +21,8 @@ type RankTable struct {
 type RankHead struct {
 	Place, Name, Wins, Price, Duels string
 	Provisional, NoPrice, More      string
+	// Unit and Units follow the duels on phones, where the title is gone.
+	Unit, Units string
 }
 
 // RankRow is one line of a RankTable.
@@ -48,11 +50,13 @@ func rankHead(lang, name string) RankHead {
 		return RankHead{
 			Place: "Puesto", Name: name, Wins: "Duelos que ganaría, de cada 10", Price: "Precio", Duels: "Duelos hechos",
 			Provisional: "Provisional", NoPrice: "Sin precio", More: "Muestra los %d que faltan",
+			Unit: "duelo", Units: "duelos",
 		}
 	}
 	return RankHead{
 		Place: "Lloc", Name: name, Wins: "Duels que guanyaria, de cada 10", Price: "Preu", Duels: "Duels fets",
 		Provisional: "Provisional", NoPrice: "Sense preu", More: "Mostra els %d que falten",
+		Unit: "duel", Units: "duels",
 	}
 }
 
@@ -82,8 +86,8 @@ func brandTable(rows []BrandRow, lang string) RankTable {
 			Rank: b.Rank, Title: superName(b.Brand), Path: "/marques/" + b.Brand.Id,
 			Wins: b.WinsInTen(), Provisional: b.LowData(), EurPerKg: b.CheapestEurPerKg, PriceFrom: true, Duels: b.Duels,
 		}
-		// With no votes the "best" product is only the first one.
-		if b.Best != nil && b.Best.Duels > 0 {
+		// A few duels are not enough to name a brand's best.
+		if b.Best != nil && b.Best.Duels >= lowDataDuels {
 			row.Sub = fmt.Sprintf(best, b.Best.Name)
 		}
 		t.Rows = append(t.Rows, row)

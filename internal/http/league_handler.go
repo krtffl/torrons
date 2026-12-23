@@ -45,10 +45,9 @@ func isArenaType(t string) bool {
 
 // TypeLink is a cross-link to one type ranking.
 type TypeLink struct {
-	Id     string
-	Name   string
-	Leader *domain.ProductStanding
-	Count  int
+	Id    string
+	Name  string
+	Count int
 }
 
 // LeagueContent is the payload for marques.html. Kind selects the block:
@@ -123,12 +122,7 @@ func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
 		if t == nil {
 			continue
 		}
-		rows := s.ofType(id)
-		link := TypeLink{Id: id, Name: typeOf(id, t.NameCa).Label, Count: len(rows)}
-		if len(rows) > 0 {
-			link.Leader = rows[0].ProductStanding
-		}
-		links = append(links, link)
+		links = append(links, TypeLink{Id: id, Name: typeOf(id, t.NameCa).Label, Count: len(s.ofType(id))})
 	}
 	return links
 }

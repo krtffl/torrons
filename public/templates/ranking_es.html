@@ -95,11 +95,13 @@
         {{ if .Entries }}
         <h2>¿Cuál es el mejor turrón?</h2>
         <p>
-            {{ with index .Entries 0 }}
+            {{ with index .Entries 0 }}{{ if .Provisional }}
+            Todavía no hay suficientes duelos para decir cuál es el mejor.
+            {{ else }}
             Según el Torrorèndum, el mejor turrón {{ if gt $.TotalVotes 0 }}según {{ thousands $.TotalVotes }} votos en duelos cara a cara{{ else }}según los duelos de la comunidad{{ end }}
             es <a href="/torro/{{ .TorronId }}">{{ .TorronName }}</a>,
             que ganaría {{ tenth .WinsInTen }} de cada 10 duelos contra un turrón medio de su tipo (dato del {{ $.UpdatedAtES }}).
-            {{ end }}
+            {{ end }}{{ end }}
             El ranking se mueve a medida que llegan votos nuevos: la respuesta completa es la lista siguiente.
         </p>
         {{ end }}

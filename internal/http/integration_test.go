@@ -63,6 +63,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -589,6 +590,9 @@ func TestIntegration_BracketLifecycle(t *testing.T) {
 	if voteRec.Code != http.StatusOK {
 		t.Fatalf("bracketMatchVote status = %d, want %d; body: %s", voteRec.Code, http.StatusOK, voteRec.Body.String())
 	}
+	if !strings.Contains(voteRec.Body.String(), `<div id="duel-status" hx-swap-oob="innerHTML">Has triat `) {
+		t.Error("the answer must say what was picked in the status region")
+	}
 
 	// Only one of the two round-1 matches has a vote, so the round isn't
 	// "fully voted" yet -- the bracket must still be sitting at round 1.
@@ -660,6 +664,9 @@ func TestIntegration_BracketLifecycle(t *testing.T) {
 
 	if finalVoteRec.Code != http.StatusOK {
 		t.Fatalf("final bracketMatchVote status = %d, want %d; body: %s", finalVoteRec.Code, http.StatusOK, finalVoteRec.Body.String())
+	}
+	if !strings.Contains(finalVoteRec.Body.String(), `tabindex="-1" autofocus`) {
+		t.Error("with no duel left, focus must move to the closing message")
 	}
 
 	completed, err := bracketRepo.Get(ctx, bracket.Id)

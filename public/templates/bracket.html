@@ -138,6 +138,7 @@
 </html>
 {{ else }}
     {{ template "bracket-vote" . }}
+    {{ with .Status }}<div id="duel-status" hx-swap-oob="innerHTML">{{ . }}</div>{{ end }}
 {{ end }}
 {{ end }}
 
@@ -152,7 +153,7 @@
 </div>
 {{ else }}
 <div class="duel" id="duel">
-    <p class="lead">{{ if not .BracketExists }}Encara no ha començat. Torna quan es tanqui la votació oberta.
+    <p class="lead"{{ if .Status }} tabindex="-1" autofocus{{ end }}>{{ if not .BracketExists }}Encara no ha començat. Torna quan es tanqui la votació oberta.
     {{- else if .Completed }}Ja hi ha campió: {{ .ChampionName }}.
     {{- else }}Ja has votat tots els duels oberts d'aquesta ronda. Torna quan comenci la següent.{{ end }}</p>
 </div>

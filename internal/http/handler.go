@@ -102,11 +102,8 @@ func lastSeasonYear() int {
 const K = 42
 
 type Content struct {
-	Torrons  []*domain.Torro
-	Pairing  *domain.Pairing
-	Pairings []*domain.Pairing
-	Classes  []*domain.Class
-	HX       bool
+	Classes []*domain.Class
+	HX      bool
 }
 
 type Handler struct {

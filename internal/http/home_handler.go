@@ -44,7 +44,9 @@ type Season struct {
 
 // TopCard is one podium on the home page.
 type TopCard struct {
-	Title  string
+	Title string
+	// Tie labels a technical tie at the top, "" when there is none.
+	Tie    string
 	TypeId string
 	Rows   []TopRow
 	Path   string
