@@ -117,6 +117,12 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', ''.join(c for c in s if not unicodedata.combining(c))).strip('-')
 
 
+def file_name(brand, product):
+    """At most 36 characters with the folder: "Torrons"."Image" is VARCHAR(36)."""
+    tag = hashlib.sha256((brand + product).encode()).hexdigest()[:6]
+    return f"{slug(product)[:17].strip('-')}-{tag}.jpg"
+
+
 def to_jpeg(raw):
     im = Image.open(io.BytesIO(raw), formats=('JPEG', 'PNG', 'WEBP'))  # never EPS: Pillow runs Ghostscript on it
     im.load()
@@ -182,8 +188,7 @@ def fetch(target):
                         drop(t, 'shared image')
                     row['status'] = 'shared image'
                     break
-                name = f"{slug(p['brand_id'])}-{slug(p['product_name'])}"[:90].strip('-')
-                name += '-' + hashlib.sha256((p['brand_id'] + p['product_name']).encode()).hexdigest()[:6] + '.jpg'
+                name = file_name(p['brand_id'], p['product_name'])
                 with open(os.path.join(OUT, name), 'wb') as f:
                     f.write(jpg)
                 row['status'], row['file'] = 'ok', f'{SUBDIR}/{name}'

@@ -1,4 +1,4 @@
-# Price pass of 2026-12-23 for Antiu Xixona and La Fama, applied by migrations/000024.
+# Price pass of 2026-12-23 for Antiu Xixona and La Fama, applied by migrations/000024_catalogue_prices_photos.
 # weight_g is the weight the price refers to. A row needs a shop page that names the
 # label (or shows the brand's EAN) in the size the brand lists. Regular price if on offer.
 brand_id|product_name|weight_g|price_eur|price_retailer|source_url|notes
