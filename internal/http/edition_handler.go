@@ -189,13 +189,13 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	c.AsOfISO = s.At.In(madrid).Format("2006-01-02")
 
 	league := buildBrandLeague(s.Products, s.Brands, "")
-	c.BrandTie = len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1])
+	c.BrandTie = len(league) > 1 && !league[0].LowData() && !league[1].LowData() && brandsTooClose(league[0], league[1])
 	if len(league) > editionTopBrands {
 		league = league[:editionTopBrands]
 	}
 	c.Brands = league
 	c.Supers = buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand)
-	c.SuperTie = len(c.Supers) > 1 && !c.Supers[1].LowData() && brandsTooClose(c.Supers[0], c.Supers[1])
+	c.SuperTie = len(c.Supers) > 1 && !c.Supers[0].LowData() && !c.Supers[1].LowData() && brandsTooClose(c.Supers[0], c.Supers[1])
 
 	c.BrandTable = brandTable(c.Brands, lang)
 	c.SuperTable = brandTable(c.Supers, lang)
@@ -213,7 +213,7 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 		if es {
 			et.Name = shortName(t.NameEs)
 		}
-		et.Tie = len(rows) > 1 && !rows[1].LowData() && tooClose(rows[0].ProductStanding, rows[1].ProductStanding)
+		et.Tie = len(rows) > 1 && !rows[0].LowData() && !rows[1].LowData() && tooClose(rows[0].ProductStanding, rows[1].ProductStanding)
 		if len(rows) > editionTopPerType {
 			rows = rows[:editionTopPerType]
 		}

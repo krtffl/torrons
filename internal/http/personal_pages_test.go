@@ -1,11 +1,13 @@
 package http
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/krtffl/torro/internal/domain"
 )
@@ -192,5 +194,65 @@ func TestUntriedRowsSkipDiscontinued(t *testing.T) {
 	s := &leagueSnapshot{Products: []*domain.ProductStanding{{Id: "a", Name: "A"}}}
 	if rows := untriedRows(s, []string{"gone", "a"}); len(rows) != 1 || rows[0].Id != "a" {
 		t.Errorf("rows %+v", rows)
+	}
+}
+
+// A leader still marked provisional can't share a technical tie either.
+func TestNoTieWithAProvisionalLeader(t *testing.T) {
+	for duels, want := range map[int]bool{lowDataDuels - 1: false, lowDataDuels: true} {
+		s := &leagueSnapshot{
+			Types:  []*domain.ProductType{{Id: "tou", NameCa: "Torró tou", NameEs: "Turrón blando"}},
+			Brands: []*domain.Brand{{Id: "a", Name: "A", Kind: domain.BrandKindOwnBrand}, {Id: "b", Name: "B", Kind: domain.BrandKindOwnBrand}},
+			Products: []*domain.ProductStanding{
+				{Id: "1", Brand: "a", Type: "tou", Rating: 1510, RatingSE: 80, Duels: duels},
+				{Id: "2", Brand: "b", Type: "tou", Rating: 1500, RatingSE: 80, Duels: 90},
+			},
+		}
+		c := buildEdition(editions[0], "ca", true, s)
+		if c.Types[0].Tie != want || c.BrandTie != want || c.SuperTie != want {
+			t.Errorf("leader with %d duels: type %v, brands %v, supermarkets %v", duels, c.Types[0].Tie, c.BrandTie, c.SuperTie)
+		}
+	}
+}
+
+// countingVotes counts how often the ranking payload is rebuilt.
+type countingVotes struct {
+	domain.PressStatsRepo
+	calls int
+}
+
+func (c *countingVotes) TotalVotes(context.Context) (int, error) { c.calls++; return c.calls, nil }
+
+// The ranking pages are rebuilt when the standings are, and only then.
+func TestRankingFollowsTheStandings(t *testing.T) {
+	h := pageHandler(t)
+	votes := &countingVotes{}
+	h.pressStatsRepo, h.classRepo = votes, &fakeClassRepo{}
+	reset := func() {
+		rankingCache.mu.Lock()
+		rankingCache.content, rankingCache.at, rankingCache.hasData = RankingContent{}, time.Time{}, false
+		rankingCache.mu.Unlock()
+	}
+	reset()
+	t.Cleanup(reset)
+
+	get := func(step string, want int) {
+		t.Helper()
+		c, err := h.rankingContent(httptest.NewRequest(http.MethodGet, "/ranquing-de-torrons", nil))
+		if err != nil || votes.calls != want || c.TotalVotes != want {
+			t.Errorf("%s: err %v, built %d times, got build %d, want %d", step, err, votes.calls, c.TotalVotes, want)
+		}
+	}
+	get("first request", 1)
+	get("same standings", 1)
+	resetLeagueCache(t)
+	get("new standings", 2)
+	h.leagueRepo = &failingLeagueRepo{}
+	resetLeagueCache(t)
+	get("standings unavailable", 2)
+
+	reset()
+	if _, err := h.rankingContent(httptest.NewRequest(http.MethodGet, "/", nil)); err == nil {
+		t.Error("with nothing stored, a failure must surface")
 	}
 }
