@@ -587,7 +587,7 @@ h1, h2, h3, h4, h5, h6 {
     text-transform: lowercase;
     letter-spacing: 1.5px;
     margin-bottom: var(--spacing-sm);
-    color: var(--color-primary);
+    color: var(--color-brand-gold);
 }
 
 .countdown-label::before {
@@ -597,10 +597,6 @@ h1, h2, h3, h4, h5, h6 {
     flex: none;
     border-radius: 50%;
     background: currentColor;
-}
-
-.countdown-ended .countdown-label {
-    color: var(--color-brand-gold);
 }
 
 .countdown-inactive .countdown-label {
@@ -720,7 +716,7 @@ h1, h2, h3, h4, h5, h6 {
     height: 6px;
     flex: none;
     border-radius: 50%;
-    background-color: var(--color-text);
+    background-color: currentColor;
 }
 
 .hero-copy {
@@ -2344,7 +2340,7 @@ button.arena-card-action:focus-visible {
     height: 6px;
     flex: none;
     border-radius: 50%;
-    background-color: var(--color-text);
+    background-color: currentColor;
     animation: leaderboardLivePulse 2s ease-out infinite;
 }
 
@@ -5828,7 +5824,7 @@ button.arena-card-action:focus-visible {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--color-text);
+    background: currentColor;
 }
 
 .advent-title {
