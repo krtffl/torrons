@@ -752,6 +752,10 @@ h1, h2, h3, h4, h5, h6 {
     gap: clamp(8px, 3vw, 14px);
 }
 
+.hero-torro {
+    width: clamp(104px, 34vw, 172px);
+}
+
 .hero-torro--a {
     transform: none;
 }
@@ -764,7 +768,7 @@ h1, h2, h3, h4, h5, h6 {
     position: relative;
     /* Landscape like the photos, which are shown whole: the pack carries the
        brand and flavour near its edges. */
-    width: clamp(112px, 34vw, 172px);
+    width: 100%;
     aspect-ratio: 4 / 3;
     border-radius: var(--radius-card);
     background-color: #fff;
@@ -9170,7 +9174,6 @@ h1, h2, h3 { letter-spacing: -0.005em; }
     #description { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     #description .hero-headline { font-size: 64px; }
     #description .hero-torro { flex: 0 1 240px; min-width: 0; }
-    #description .hero-torro-photo { width: 100%; }
     #description .hero-torro-name { font-size: 16px; }
     #description .hero-vs-badge { width: 44px; height: 44px; }
 }

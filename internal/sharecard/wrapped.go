@@ -105,7 +105,7 @@ func (d WrappedData) toFrame() frame {
 		cols: 2,
 		tiles: []tile{
 			{value: fmt.Sprintf("%d", d.BracketRoundsVoted), label: plural(d.BracketRoundsVoted, "RONDA VOTADA", "RONDES VOTADES") + " A LA FASE FINAL"},
-			{value: bracketScore(d.BracketPicksCorrect, d.BracketMatchesDecided), label: plural(d.BracketPicksCorrect, "ENCERT", "ENCERTS") + " A LA FASE FINAL"},
+			{value: bracketScore(d.BracketPicksCorrect, d.BracketMatchesDecided), label: "ENCERTS A LA FASE FINAL"},
 		},
 	}
 
