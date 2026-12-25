@@ -15,6 +15,9 @@ type PressKitData struct {
 
 	ChampionName  string
 	ChampionVotes int
+	// ChampionPhoto is that torró's encoded JPEG/PNG photo. Nil when
+	// it has none; the card then drops the photo box.
+	ChampionPhoto []byte
 }
 
 // RenderPressKit draws data onto a CanvasWidth x CanvasHeight canvas and
@@ -45,16 +48,16 @@ func (d PressKitData) toFrame() frame {
 	f.hero = heroContent{
 		intro:     "El torrorèndum ha arribat a la Gran Final.",
 		big:       fmt.Sprintf("%d", d.ChampionVotes),
-		unitBelow: "VOTS GUANYADORS",
+		unitBelow: plural(d.ChampionVotes, "VOT GUANYADOR", "VOTS GUANYADORS"),
 		tagline:   "El poble ha parlat.",
 		pill:      fmt.Sprintf("CAMPIÓ: %s", d.ChampionName),
 	}
 	f.dividerLabel = "TORRÓ CAMPIÓ"
 	f.cards = []infoCard{{
 		headline: d.ChampionName,
-		photo:    true,
+		photo:    d.ChampionPhoto,
 		columns: []statColumn{
-			{value: fmt.Sprintf("%d", d.ChampionVotes), label: "VOTS EMESOS"},
+			{value: fmt.Sprintf("%d", d.ChampionVotes), label: plural(d.ChampionVotes, "VOT EMÈS", "VOTS EMESOS")},
 		},
 	}}
 

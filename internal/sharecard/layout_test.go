@@ -57,7 +57,7 @@ func TestDrawInfoCardWithPhotoAndColumns(t *testing.T) {
 	y := c.drawInfoCard(infoCard{
 		headline: "Torró d'Ametlla i Xocolata Negra 70%",
 		sub:      "CACAU · PER ALS GOLAFRES",
-		photo:    true,
+		photo:    testPhoto(t, 60, 40),
 		columns: []statColumn{
 			{value: "16", label: "VOTS EMESOS"},
 			{value: "9–1", label: "EN DUELS", accent: true},

@@ -199,26 +199,3 @@ func dashedPill(img *image.RGBA, r image.Rectangle, dotRadius int, col color.NRG
 		fillCircle(img, x, y, dotRadius, col)
 	}
 }
-
-// fillDiagonalStripesRounded fills a rounded rectangle with a two-tone
-// 45-degree diagonal stripe pattern, matching the mockup's torró-photo
-// placeholder (`repeating-linear-gradient(135deg, ...)` inside a
-// border-radius box).
-func fillDiagonalStripesRounded(img *image.RGBA, r image.Rectangle, radius, stripeWidth int, a, b color.NRGBA) {
-	if stripeWidth <= 0 {
-		stripeWidth = 1
-	}
-	for y := r.Min.Y; y < r.Max.Y; y++ {
-		for x := r.Min.X; x < r.Max.X; x++ {
-			if !insideRoundedRect(x, y, r.Min.X, r.Min.Y, r.Max.X, r.Max.Y, radius) {
-				continue
-			}
-			idx := ((x - r.Min.X) + (y - r.Min.Y)) / stripeWidth
-			col := a
-			if idx%2 != 0 {
-				col = b
-			}
-			blendOver(img, x, y, col)
-		}
-	}
-}

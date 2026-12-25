@@ -300,7 +300,7 @@ type statColumn struct {
 type infoCard struct {
 	headline string
 	sub      string // "" => omit (category tag line)
-	photo    bool   // whether to draw the diagonal-stripe photo placeholder
+	photo    []byte // encoded JPEG/PNG product photo; nil or undecodable => no photo box
 	columns  []statColumn
 	footnote string // "" => omit
 }

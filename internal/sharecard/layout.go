@@ -351,8 +351,9 @@ func (c *canvas) drawInfoCard(card infoCard, y int) int {
 	innerW := cardW - 2*cardPadX
 
 	headlineFace := c.face(styleSansBold, sizeCardHeadline)
+	photo := decodePhoto(card.photo)
 	headlineAreaW := innerW
-	if card.photo {
+	if photo != nil {
 		headlineAreaW = innerW - cardPhotoW - 28
 	}
 	headlineLines := wrapText(headlineFace, card.headline, headlineAreaW, 0)
@@ -364,7 +365,7 @@ func (c *canvas) drawInfoCard(card infoCard, y int) int {
 	if card.sub != "" {
 		topBlockH += cardHeadlineGap + int(sizeCardTag) + 4
 	}
-	if card.photo && cardPhotoH > topBlockH {
+	if photo != nil && cardPhotoH > topBlockH {
 		topBlockH = cardPhotoH
 	}
 
@@ -386,10 +387,11 @@ func (c *canvas) drawInfoCard(card infoCard, y int) int {
 	contentTopY := y + cardPadY
 	textX := contentX
 
-	if card.photo {
+	if photo != nil {
 		photoRect := image.Rect(contentX, contentTopY, contentX+cardPhotoW, contentTopY+cardPhotoH)
-		fillDiagonalStripesRounded(c.img, photoRect, cardPhotoRadius, cardPhotoStripe, colorPhotoA, colorPhotoB)
-		c.drawCenteredInRect(photoRect, "FOTO", styleSansBold, 15, trackTag, colorPhotoInk)
+		fillRoundedRect(c.img, photoRect, cardPhotoRadius, colorPhotoBg)
+		drawPhotoContained(c.img, photoRect.Inset(cardPhotoPad), photo)
+		strokeRoundedRect(c.img, photoRect, cardPhotoRadius, cardBorderWidth, colorTileBorder)
 		textX = contentX + cardPhotoW + 28
 	}
 
@@ -410,13 +412,8 @@ func (c *canvas) drawInfoCard(card infoCard, y int) int {
 
 	if len(card.columns) > 0 {
 		y += cardStatsGapTop
-		// The mockup's card divider rule (`border-top:1px solid #F0DFC2`)
-		// happens to reuse the exact same tan as the photo placeholder's
-		// lighter stripe (colorPhotoA) - not a coincidence, the mockup
-		// reuses that hex for both, so this does too rather than adding a
-		// near-duplicate constant.
 		for x := contentX; x < CanvasWidth-cardPaddingX-cardPadX; x++ {
-			blendOver(c.img, x, y, colorPhotoA)
+			blendOver(c.img, x, y, colorCardRule)
 		}
 		y += cardStatsPadTop
 		colW := innerW / len(card.columns)
@@ -438,7 +435,7 @@ func (c *canvas) drawInfoCard(card infoCard, y int) int {
 
 	if card.footnote != "" {
 		y += cardFootnoteGap
-		c.drawCenteredBlock(card.footnote, y, styleSerifItalic, sizeCardFootnote, 0, colorPhotoInk, innerW, 2, 6)
+		c.drawCenteredBlock(card.footnote, y, styleSerifItalic, sizeCardFootnote, 0, colorFootnote, innerW, 2, 6)
 	}
 
 	return contentTopY + cardH - cardPadY

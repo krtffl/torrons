@@ -239,18 +239,6 @@ func (c *canvas) drawLeftBlock(text string, x, y int, style fontStyle, size, tra
 	return c.drawBlock(text, x, maxWidthPx, y, style, size, tracking, col, maxLines, lineGap, false)
 }
 
-// drawCenteredInRect draws a single line of (optionally tracked) text
-// centered both horizontally and vertically within r - used for the small
-// "FOTO" placeholder label inside the torró-card photo box.
-func (c *canvas) drawCenteredInRect(r image.Rectangle, text string, style fontStyle, size, tracking float64, col color.Color) {
-	face := c.face(style, size)
-	w := measure(face, text, tracking)
-	h := face.Metrics().Height.Ceil()
-	x := r.Min.X + (r.Dx()-w)/2
-	y := r.Min.Y + (r.Dy()-h)/2
-	c.drawLine(text, x, y, style, size, tracking, col)
-}
-
 // wrapText greedily wraps text into lines that fit within maxWidthPx at the
 // given style/size/tracking, breaking on word boundaries. It never splits a
 // single word, so a word wider than maxWidthPx will still overflow on its
@@ -276,4 +264,17 @@ func wrapText(face font.Face, text string, maxWidthPx int, tracking float64) []s
 	lines = append(lines, current)
 
 	return lines
+}
+
+// plural picks the form that agrees with n ("1 vot", "2 vots").
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
+}
+
+// votesRemaining is the locked cards' "how many more votes" line.
+func votesRemaining(n int) string {
+	return fmt.Sprintf("%s %d %s", plural(n, "Et falta", "Et falten"), n, plural(n, "vot", "vots"))
 }
