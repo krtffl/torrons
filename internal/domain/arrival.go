@@ -17,9 +17,9 @@ type Arrival struct {
 
 // ArrivalRepo stores arrivals.
 type ArrivalRepo interface {
-	// Record saves an arrival and reports whether it was new: a visitor
-	// counts once per day and source, and a direct arrival only counts on a
-	// day with no other one.
+	// Record saves an arrival and reports whether it was new, or newly
+	// confirmed. A visitor counts once per day and source, and one with no
+	// known origin only counts on a day with no other arrival.
 	Record(ctx context.Context, a *Arrival) (bool, error)
 
 	// DeleteBefore removes the arrivals older than t.

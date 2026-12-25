@@ -38,7 +38,10 @@ WhatsApp messages carry no origin, so a link pasted by hand counts as
 - **Confirmed** arrivals carry the `Sec-Fetch-*` headers that browsers send
   when opening a page (Chrome, Firefox, and Safari since 16.4, 2023).
 - **Unconfirmed** ones claim to be a browser without them: mostly scripts,
-  plus a few old phones. The report leaves them out of the source table.
+  plus a few old phones. Also pages Google loads ahead of a click: a click on
+  one sends nothing, so it can't be told from no click. The source table counts
+  unconfirmed arrivals only when that visitor voted, so visitors from search
+  are undercounted; voters are not.
 - A bot driving a real browser under a normal name still passes. Voters are
   the number to trust.
 
@@ -49,6 +52,13 @@ makes a new visitor.
 
 The visitor id, time, channel, source, referring host, landing page and the
 confirmed flag. No IP address, no user agent, no full referring address, and
-the code in a friend invite link is dropped. Nothing goes to a third party and
-no new cookie is set. Rows are deleted after 14 months. `/sobre` tells
-visitors about it.
+the code in a friend invite link is dropped. No new cookie is set and no
+analytics service is involved. Rows are deleted after 14 months; the encrypted
+off-site database backups keep them a little longer, until they expire.
+`/sobre` tells visitors about it.
+
+This describes the table. Traefik's access log is separate, and records IP
+addresses for a short time.
+
+Anyone can invent a `via` or `utm_source` value, so be wary of unfamiliar
+source names with many visitors and no votes.

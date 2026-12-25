@@ -3,10 +3,9 @@
 -- No IP address and no user agent, on purpose. See docs/TRAFFIC.md.
 CREATE TABLE "Arrivals" (
     "Id"        BIGINT       GENERATED ALWAYS AS IDENTITY CONSTRAINT pk_arrivals PRIMARY KEY,
-    -- SET NULL, not CASCADE: clearing out users who never voted must not
-    -- lower past visitor counts.
-    "UserId"    VARCHAR(36)
-        CONSTRAINT fk_arrivals_user REFERENCES "Users" ("Id") ON DELETE SET NULL,
+    -- "Users"."Id", without a foreign key: clearing out users who never
+    -- voted must not change past visitor counts.
+    "UserId"    VARCHAR(36)  NOT NULL,
     "ArrivedAt" TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     -- Calendar day in Catalonia.
     "Day"       DATE         NOT NULL DEFAULT (NOW() AT TIME ZONE 'Europe/Madrid')::date,
@@ -17,7 +16,8 @@ CREATE TABLE "Arrivals" (
     -- Referring host only, never the full address.
     "Host"      VARCHAR(100) NOT NULL DEFAULT '',
     "Landing"   VARCHAR(200) NOT NULL,
-    -- The request looked like a real browser opening a page.
+    -- A real browser opened the page. False for likely scripts and for
+    -- pages a search engine loaded ahead of a click.
     "Confirmed" BOOLEAN      NOT NULL
 );
 CREATE UNIQUE INDEX idx_arrivals_once ON "Arrivals" ("UserId", "Day", "Source");

@@ -2,11 +2,14 @@ package http
 
 import (
 	"context"
+	"html/template"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
+	torrons "github.com/krtffl/torro"
 	"github.com/krtffl/torro/internal/domain"
 )
 
@@ -35,6 +38,8 @@ func TestArrivalSource(t *testing.T) {
 		{name: "facebook link shim", path: "/", referer: "https://l.facebook.com/", channel: "social", source: "facebook", host: "l.facebook.com"},
 		{name: "another site", path: "/", referer: "https://www.forocoches.com/foro/x?id=1", channel: "link", source: "forocoches.com", host: "www.forocoches.com"},
 		{name: "chatgpt tag", path: "/?utm_source=chatgpt.com", channel: "ai", source: "chatgpt"},
+		{name: "instagram's own tag", path: "/?utm_source=ig", referer: "https://l.instagram.com/", channel: "social", source: "instagram", host: "l.instagram.com"},
+		{name: "bare name tag", path: "/?utm_source=perplexity", channel: "ai", source: "perplexity"},
 		{name: "campaign tag", path: "/?utm_source=Newsletter", channel: "campaign", source: "newsletter"},
 		{name: "junk tag is ignored", path: "/?utm_source=%3Cscript%3E", channel: "direct", source: "direct"},
 		{name: "share button", path: "/marques?via=whatsapp", channel: "shared", source: "whatsapp"},
@@ -112,7 +117,7 @@ func TestArrivalMiddleware(t *testing.T) {
 		{name: "scanner", path: "/.env", headers: navigation},
 		{name: "json", path: "/api/campaign/info", headers: navigation, contentType: "application/json"},
 		{name: "htmx fragment", path: "/", headers: with(map[string]string{"HX-Request": "true"})},
-		{name: "prefetch", path: "/", headers: with(map[string]string{"Sec-Purpose": "prefetch;anonymous-client-ip"})},
+		{name: "prefetch", path: "/", headers: with(map[string]string{"Sec-Purpose": "prefetch;anonymous-client-ip"}), wantRecorded: true, wantLanding: "/"},
 		{name: "vote", method: "POST", path: "/pairings/1/vote", headers: navigation},
 		{name: "widget itself", path: "/embed/leaderboard", headers: navigation},
 	} {
@@ -157,5 +162,31 @@ func TestArrivalMiddleware(t *testing.T) {
 				t.Errorf("got %+v", a)
 			}
 		})
+	}
+}
+
+// The share buttons' address was escaped twice, so the copy button copied
+// "https%3A%2F%2F..." instead of a link.
+func TestLeaderboardShareLinks(t *testing.T) {
+	tmpl := template.Must(template.New("").Funcs(templateFuncs).ParseFS(torrons.Public, "public/templates/*.html"))
+	var out strings.Builder
+	err := tmpl.ExecuteTemplate(&out, "leaderboard.html", LeaderboardContent{
+		ViewType:  "personal",
+		Entries:   []LeaderboardEntry{{Rank: 1, TorronName: "x"}},
+		ShareText: "a & b",
+		ShareUrl:  withVia("https://torro.cat/leaderboard?view=personal", "leaderboard"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const escaped = "https%3a%2f%2ftorro.cat%2fleaderboard%3fview%3dpersonal%26via%3dleaderboard"
+	html := strings.ToLower(out.String())
+	for _, want := range []string{"sharer.php?u=" + escaped, "text=a%20%26%20b%20" + escaped} {
+		if !strings.Contains(html, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+	if strings.Contains(html, "%253a") || strings.Contains(html, "copytoclipboard('https%3a") {
+		t.Error("share address is escaped twice")
 	}
 }

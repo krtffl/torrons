@@ -95,6 +95,25 @@ func sourceOfHost(host string) (channel, source string) {
 	return "link", strings.TrimPrefix(host, "www.")
 }
 
+// sourceAliases are short names apps put in utm_source.
+var sourceAliases = map[string]string{"ig": "instagram", "fb": "facebook", "twitter": "x", "openai": "chatgpt"}
+
+// sourceOfName finds a source by its own name ("perplexity").
+func sourceOfName(name string) (channel, source string, ok bool) {
+	if alias := sourceAliases[name]; alias != "" {
+		name = alias
+	}
+	if name == "google" {
+		return "search", name, true
+	}
+	for _, s := range trafficSources {
+		if s.name == name {
+			return s.channel, s.name, true
+		}
+	}
+	return "", "", false
+}
+
 // arrivalSource says where a page request came from. ok is false when the
 // visitor was already on the site.
 func arrivalSource(r *http.Request) (channel, source, host string, ok bool) {
@@ -128,6 +147,9 @@ func arrivalSource(r *http.Request) (channel, source, host string, ok bool) {
 	if utm := strings.ToLower(q.Get("utm_source")); hostName.MatchString(utm) {
 		// ChatGPT tags its links with utm_source=chatgpt.com.
 		if c, s := sourceOfHost(utm); c != "link" {
+			return c, s, host, true
+		}
+		if c, s, known := sourceOfName(utm); known {
 			return c, s, host, true
 		}
 		return "campaign", utm, host, true
@@ -199,9 +221,7 @@ func (h *Handler) ArrivalMiddleware(next http.Handler) http.Handler {
 		// A dot means a file, or a scanner asking for one ("/.env").
 		if h.arrivalRepo == nil || r.Method != http.MethodGet || isHX(r) ||
 			isAssetPath(r.URL.Path) || strings.HasPrefix(r.URL.Path, "/embed/") ||
-			strings.Contains(r.URL.Path, ".") ||
-			// Search engines prefetch results nobody may click.
-			strings.Contains(r.Header.Get("Sec-Purpose"), "prefetch") {
+			strings.Contains(r.URL.Path, ".") {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -224,12 +244,15 @@ func (h *Handler) ArrivalMiddleware(next http.Handler) http.Handler {
 		}
 
 		// Browsers since 2023 say they are opening a page; scripts posing
-		// as one usually don't.
-		confirmed := r.Header.Get("Sec-Fetch-Mode") == "navigate" &&
+		// as one usually don't. A search engine may also load a result before
+		// anyone clicks it, and the click then sends nothing.
+		confirmed := !strings.Contains(r.Header.Get("Sec-Purpose"), "prefetch") &&
+			r.Header.Get("Sec-Fetch-Mode") == "navigate" &&
 			r.Header.Get("Sec-Fetch-Dest") == "document"
 
-		// The visitor may already have closed the page.
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), time.Second)
+		// The visitor may already have closed the page. The short limit keeps
+		// a busy database from holding the page back.
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 250*time.Millisecond)
 		defer cancel()
 		isNew, err := h.arrivalRepo.Record(ctx, &domain.Arrival{
 			UserId:    userId,

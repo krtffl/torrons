@@ -13,22 +13,25 @@ SELECT (NOW() AT TIME ZONE 'Europe/Madrid')::date - 29 AS since \gset
 BEGIN READ ONLY;
 
 \echo 'By source. A visitor counts once, under the first source that is not direct.'
-WITH arrivals AS (
-    SELECT * FROM "Arrivals"
-    WHERE "Confirmed" AND "Day" BETWEEN :'since'::date AND :'until'::date
-), visitors AS (
-    -- Rows whose user was deleted since then still count as visitors.
-    SELECT DISTINCT ON (COALESCE("UserId", "Id"::text))
-           "UserId", "Channel", "Source",
-           MIN("ArrivedAt") OVER (PARTITION BY COALESCE("UserId", "Id"::text)) AS first_at
-    FROM arrivals
-    ORDER BY COALESCE("UserId", "Id"::text), ("Channel" = 'direct'), "ArrivedAt"
-), votes AS (
+WITH votes AS (
     SELECT "UserId", "Timestamp" AT TIME ZONE 'UTC' AS at FROM "Results"
     UNION ALL
     SELECT "UserId", "CreatedAt" AT TIME ZONE 'UTC' FROM "BracketMatchVotes"
     UNION ALL
     SELECT "UserId", "ClosedAt" FROM "Rounds" WHERE "Status" = 'picked'
+), arrivals AS (
+    SELECT * FROM "Arrivals" a
+    -- Unconfirmed arrivals only count for people who went on to vote.
+    WHERE ("Confirmed" OR EXISTS (
+            SELECT 1 FROM votes
+            WHERE votes."UserId" = a."UserId" AND votes.at >= a."ArrivedAt" - INTERVAL '1 minute'))
+      AND "Day" BETWEEN :'since'::date AND :'until'::date
+), visitors AS (
+    SELECT DISTINCT ON ("UserId")
+           "UserId", "Channel", "Source",
+           MIN("ArrivedAt") OVER (PARTITION BY "UserId") AS first_at
+    FROM arrivals
+    ORDER BY "UserId", ("Channel" = 'direct'), "ArrivedAt"
 ), counted AS (
     SELECT v."Channel", v."Source", v."UserId", COUNT(votes.at) AS n
     FROM visitors v
@@ -53,7 +56,7 @@ FROM "Arrivals"
 WHERE "Confirmed" AND "Day" BETWEEN :'since'::date AND :'until'::date
 GROUP BY 1, 2 ORDER BY 3 DESC, 1, 2 LIMIT 25;
 
-\echo 'Arrivals per day. Unconfirmed: probably scripts posing as a browser, left out above.'
+\echo 'Arrivals per day. Unconfirmed: likely scripts, or results loaded by a search engine and maybe never opened.'
 SELECT "Day" AS day, COUNT(*) FILTER (WHERE "Confirmed") AS confirmed,
        COUNT(*) FILTER (WHERE NOT "Confirmed") AS unconfirmed
 FROM "Arrivals"
