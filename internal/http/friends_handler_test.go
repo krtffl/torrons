@@ -388,6 +388,18 @@ func TestFriendsJoin(t *testing.T) {
 
 // -- friendsIndex --
 
+func TestCatalanDay(t *testing.T) {
+	for in, want := range map[string]string{
+		"2026-12-25T13:49:11Z": "25 de desembre de 2026",
+		"2027-04-01T22:30:00Z": "2 d'abril de 2027",
+		"not a date":           "not a date",
+	} {
+		if got := catalanDay(in); got != want {
+			t.Errorf("catalanDay(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestFriendsIndex(t *testing.T) {
 	t.Run("no user in context is rejected", func(t *testing.T) {
 		h := newFriendsTestHandler(t, newFakeFriendCircleRepo(), newFakeUserRepo(), &fakeClassRepo{})
@@ -434,6 +446,9 @@ func TestFriendsIndex(t *testing.T) {
 		}
 		if !strings.Contains(rec.Body.String(), "/friends/"+circle.Id) {
 			t.Errorf("expected the owned circle to be listed, got: %s", rec.Body.String())
+		}
+		if strings.Contains(rec.Body.String(), circle.CreatedAt) {
+			t.Errorf("the creation date shows as a raw timestamp: %s", circle.CreatedAt)
 		}
 	})
 }

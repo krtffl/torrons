@@ -2,11 +2,14 @@
      head-assets > header > main#main-content > footer. */}}
 
 {{ define "head-assets" }}
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
+    <meta name="theme-color" content="#7A1F2B">
+    {{/* Icons are cached for 30 days: raise ?v= when the drawing changes, here and in site.webmanifest. */}}
+    <link rel="icon" href="/public/icons/favicon.ico?v=branca" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png?v=branca">
+    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png?v=branca">
+    <link rel="icon" type="image/svg+xml" href="/public/icons/favicon.svg?v=branca">
+    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png?v=branca">
+    <link rel="manifest" href="/public/icons/site.webmanifest?v=branca">
     <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/public/fonts/fonts.css?v=evolucio-1">
@@ -19,10 +22,11 @@
 {{/* data-nav lists the path prefixes each item stands for; site.js marks the
      current one. */}}
 {{ define "header" }}
-<a class="skip-link" href="#main-content">Salta al contingut</a>
-<header class="site-header">
+{{/* Always in Catalan, also around the Spanish pages. */}}
+<a class="skip-link" href="#main-content" lang="ca">Salta al contingut</a>
+<header class="site-header" lang="ca">
     <div class="wrap site-header__inner">
-        <a class="wordmark" href="/">torrorèndum</a>
+        <a class="wordmark" href="/"><img src="/public/icons/mark.svg?v=branca" width="40" height="40" alt="">torrorèndum</a>
         <nav class="site-nav" aria-label="Principal">
             <a href="/tipus/tou" data-nav="/tipus/ /ranquing /torro/ /millor /torrons-albert /es/ranking /leaderboard">Rànquings</a>
             <a href="/marques" data-nav="/marques /supermercats /sabors/">Marques</a>
@@ -36,10 +40,10 @@
 {{ end }}
 
 {{ define "footer" }}
-<footer class="site-footer">
+<footer class="site-footer" lang="ca">
     <div class="wrap site-footer__inner">
         <div class="site-footer__brand">
-            <a class="wordmark" href="/">torrorèndum</a>
+            <a class="wordmark" href="/"><img src="/public/icons/mark.svg?v=branca" width="40" height="40" alt="">torrorèndum</a>
             <p>Projecte de fans independent, sense relació amb cap marca.</p>
         </div>
         <nav class="site-footer__nav" aria-label="Peu">
@@ -56,7 +60,7 @@
         </nav>
     </div>
 </footer>
-<nav class="tab-bar" aria-label="Principal, a baix">
+<nav class="tab-bar" lang="ca" aria-label="Principal, a baix">
     <a href="/vota" data-nav="/ /classes /vota /bracket /advent"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 5h6v12H3zM13 5h6v12h-6z"/></svg>Vota</a>
     <a href="/tipus/tou" data-nav="/tipus /ranquing /torro /millor /torrons-albert /es/ /leaderboard"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 5h16M3 11h11M3 17h7"/></svg>Rànquings</a>
     <a href="/marques" data-nav="/marques /supermercats /sabors/"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 10l8-7h8v8l-8 8zM15 7h.01"/></svg>Marques</a>
@@ -139,7 +143,7 @@
             {{ if $h.Place }}<td role="cell" class="rank-table__place">{{ .Rank }}</td>{{ end }}
             <th scope="row" role="rowheader" class="rank-table__name"><a href="{{ .Path }}"><strong>{{ .Title }}</strong>{{ with .Sub }}<span class="muted">{{ . }}</span>{{ end }}</a>{{ if .Provisional }}<span class="pill">{{ $h.Provisional }}</span>{{ end }}</th>
             <td role="cell" class="rank-table__wins"><span class="wins">{{ template "bar" .Percent }}<b>{{ tenth .Wins }}</b></span></td>
-            {{ if $h.Price }}<td role="cell" class="rank-table__price num">{{ if gt .EurPerKg 0.0 }}{{ if .PriceFrom }}<span class="muted">Des de</span> {{ end }}{{ eur .EurPerKg }} €/kg{{ else }}<span class="muted">{{ $h.NoPrice }}</span>{{ end }}</td>{{ end }}
+            {{ if $h.Price }}<td role="cell" class="rank-table__price num">{{ if gt .EurPerKg 0.0 }}{{ if .PriceFrom }}{{ $h.PriceFrom }} {{ end }}{{ eur .EurPerKg }} €/kg{{ else }}<span class="muted">{{ $h.NoPrice }}</span>{{ end }}</td>{{ end }}
             {{ if $h.Duels }}<td role="cell" class="rank-table__duels num muted">{{ thousands .Duels }}<span class="only-narrow"> {{ if eq .Duels 1 }}{{ $h.Unit }}{{ else }}{{ $h.Units }}{{ end }}</span></td>{{ end }}
         </tr>
         {{ end }}

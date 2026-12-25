@@ -62,7 +62,7 @@
 </div></div>
 {{ if .Circles }}
 <ul class="rows">
-    {{ range .Circles }}<li><a class="rows__item" href="/friends/{{ .Id }}"><span>Cercle creat el {{ .CreatedAt }}</span><span aria-hidden="true">→</span></a></li>{{ end }}
+    {{ range .Circles }}<li><a class="rows__item" href="/friends/{{ .Id }}"><span>Cercle creat el {{ catalanDay .CreatedAt }}</span><span aria-hidden="true">→</span></a></li>{{ end }}
 </ul>
 {{ end }}
 <button type="button" class="button" hx-post="/friends/create" hx-target="#friends-container" hx-swap="outerHTML">Crea un cercle nou</button>

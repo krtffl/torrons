@@ -201,23 +201,27 @@ input:not([type="submit"]), textarea { text-transform: none; }
     color: var(--color-text);
     text-decoration: none;
 }
+.wordmark img { flex: none; margin-right: 8px; }
 
 .site-header { border-bottom: 1px solid var(--color-border); }
 .site-header__inner { display: flex; align-items: center; gap: 44px; padding-block: 12px; }
 .site-header .wordmark { font-size: 28px; }
 .site-nav { display: flex; gap: 32px; }
 .site-nav a {
+    min-width: 44px;
     padding: 11px 0;
     border-bottom: 2px solid transparent;
     color: var(--color-text);
     font-size: 17px;
     font-weight: 500;
     line-height: 1.3;
+    text-align: center;
     text-decoration: none;
     white-space: nowrap;
 }
 .site-nav a[aria-current] { color: var(--color-competition); border-color: currentColor; }
 .site-search {
+    flex: none;
     display: grid;
     place-items: center;
     width: 44px;
@@ -238,6 +242,11 @@ input:not([type="submit"]), textarea { text-transform: none; }
 @media (max-width: 899px) {
     .site-header__inner { gap: 24px; }
     .site-nav { gap: 22px; }
+}
+
+/* On a small tablet the menu needs the room the mark takes. */
+@media (min-width: 760px) and (max-width: 823px) {
+    .site-header .wordmark img { display: none; }
 }
 
 @media (max-width: 759px) {
@@ -438,7 +447,8 @@ input:not([type="submit"]), textarea { text-transform: none; }
 
 @media (max-width: 759px) {
     .duel-area, .duel { gap: 14px; }
-    .duel__pair { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    /* Equal rows keep "vs" in the gap, off the text of a longer card. */
+    .duel__pair { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 18px; }
     .duel-card {
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: auto 1fr;
@@ -527,7 +537,7 @@ input:not([type="submit"]), textarea { text-transform: none; }
 .top-list a:not(:has(.muted)) { margin-bottom: -14px; }
 .top-list .pill { justify-self: start; }
 
-.type-select { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
+.type-select { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 16px; font-weight: 500; }
 .type-select button { flex: none; }
 .type-select label { display: contents; }
 .type-select select, .embed__form select {
@@ -554,7 +564,8 @@ input:not([type="submit"]), textarea { text-transform: none; }
 .rank-table thead th.rank-table__wins { width: 36%; }
 .rank-table thead th.rank-table__price { width: 178px; }
 .rank-table thead th.rank-table__duels { width: 90px; }
-.rank-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rank-table th.num { text-align: right; }
 td.rank-table__place { font-family: var(--font-family-heading); font-size: 28px; line-height: 1.1; color: var(--color-competition); }
 .rank-table__name a { display: block; min-height: 44px; color: var(--color-text); font-size: 18px; line-height: 1.3; text-decoration: none; overflow-wrap: break-word; }
 @media (min-width: 760px) {
@@ -598,7 +609,16 @@ td.rank-table__place { font-family: var(--font-family-heading); font-size: 28px;
     .rank-table__wins .bar { height: 12px; }
     .rank-table__wins b { font-size: 18px; }
     .only-narrow { display: inline; }
-    
+}
+
+@media (max-width: 379px) {
+    /* The price goes under the name, which needs the whole line. */
+    .rank-table tbody tr { grid-template-rows: auto; }
+    .rank-table tbody .rank-table__name { grid-area: 1 / 2 / span 1 / span 2; }
+    .rank-table tbody .rank-table__price { grid-area: 2 / 2; padding-top: 4px; text-align: left; }
+    .rank-table tbody .rank-table__duels { grid-area: 2 / 3; padding-top: 4px; }
+    .rank-table--unranked tbody .rank-table__name { grid-column: 1 / span 3; }
+    .rank-table--unranked tbody .rank-table__price { grid-column: 1 / span 2; }
 }
 
 .facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px 28px; }
@@ -715,7 +735,7 @@ td.rank-table__place { font-family: var(--font-family-heading); font-size: 28px;
 .rows__item strong, .rows__item .muted { display: block; }
 .rows__item strong { font-weight: 600; }
 .rows__item .muted { font-size: 16px; }
-.rows__item a { color: inherit; text-decoration: none; }
+.rows__item a { min-height: 44px; color: inherit; text-decoration: none; }
 .rows form { margin: 0; flex: none; }
 
 .search { display: flex; gap: 10px; max-width: 640px; }
@@ -768,7 +788,7 @@ td.rank-table__place { font-family: var(--font-family-heading); font-size: 28px;
 
 .content { padding-block: 24px 76px; }
 .content-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 14px; font-size: 15px; color: var(--color-text-light); }
-.content-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.content-breadcrumb a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .content-breadcrumb-sep { margin: 0 8px; }
 .content-masthead { display: flex; flex-direction: column; gap: 14px; margin-bottom: 36px; }
 .content-masthead .display--l { font-size: clamp(32px, 4.2vw, 48px); }

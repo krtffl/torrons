@@ -21,6 +21,7 @@ type RankTable struct {
 type RankHead struct {
 	Place, Name, Wins, Price, Duels string
 	Provisional, NoPrice, More      string
+	PriceFrom                       string // "from", before the lowest price of several
 	// Unit and Units follow the duels on phones, where the title is gone.
 	Unit, Units string
 }
@@ -49,13 +50,13 @@ func rankHead(lang, name string) RankHead {
 	if lang == "es" {
 		return RankHead{
 			Place: "Puesto", Name: name, Wins: "Duelos que ganaría, de cada 10", Price: "Precio", Duels: "Duelos hechos",
-			Provisional: "Provisional", NoPrice: "Sin precio", More: "Muestra los %d que faltan",
+			Provisional: "Provisional", NoPrice: "Sin precio", PriceFrom: "Desde", More: "Muestra los %d que faltan",
 			Unit: "duelo", Units: "duelos",
 		}
 	}
 	return RankHead{
 		Place: "Lloc", Name: name, Wins: "Duels que guanyaria, de cada 10", Price: "Preu", Duels: "Duels fets",
-		Provisional: "Provisional", NoPrice: "Sense preu", More: "Mostra els %d que falten",
+		Provisional: "Provisional", NoPrice: "Sense preu", PriceFrom: "Des de", More: "Mostra els %d que falten",
 		Unit: "duel", Units: "duels",
 	}
 }
