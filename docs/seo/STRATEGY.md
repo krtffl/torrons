@@ -119,6 +119,16 @@ FAQ block, interlinked hub-and-spoke):
       diabetics/gluten entries if sources are nailed down.
 - [x] **P1-d** /torrons-albert-adria Adrià Natura line hub (class-backed
       standings, current line name) — DONE 2026-08-17.
+- [x] **P1-f** Flavour pages `/sabors/{slug}` (dubai, tiramisú, formatge, cafè,
+      taronja, crema catalana, sense sucre) — DONE 2026-12-25: one flavour across
+      every brand, with prices. A flavour needs 5+ products from 3+ brands
+      (`internal/http/flavour_handler.go`).
+- [x] **P1-g** Product pages answer "I tasted this one" searches — DONE
+      2026-12-25: title carries brand, supermarket and price; the main button is a
+      duel with that product.
+- [ ] **P1-h** Spanish product and flavour pages. Product searches look mostly
+      Spanish, but this doubles the site's near-identical pages. Decide on Search
+      Console data (impressions of Spanish queries on Catalan pages), not before.
 - [ ] **P1-e** Fira del Torró d'Agramunt 2026 section on the IGP page (dates
       published ~Sept; reliable pre-season traffic).
 - [ ] **P2** English one-pager (what is torró, turron vs torrone, "best turron in
@@ -173,6 +183,7 @@ backlinks — so PR is the lever, not link-begging.
 | **November** | Season opens: freshness updates on all money pages; press outreach round 1 (novetats angle); advent page pre-launch; **full check run** (CHECK_PROTOCOL) — first in-season snapshot. |
 | **Dec 1–24** | Advent duels live (daily social clips); mid-December data-story pitch timed against the OCU echo week; monitor Discover. |
 | **Jan 6** | Reveal/Gran Final press push ("el guanyador del Torrorèndum 2026"); freeze "Classificació Nadal 2026" edition page. |
+| **Jan 7 – Feb** | Search shifts to "what was that torró I tasted". Home and edition pages say voting is still open (automatic, from the edition cutoff); titles keep the season's year until July. |
 | **Late Jan** | Post-season check run; year-over-year diff; update this doc. |
 
 ## 4. What we will NOT do

@@ -276,6 +276,27 @@ func (r *postgresPairingRepo) GetRandomForUser(ctx context.Context, classId, exc
 	return pairing, nil
 }
 
+// GetRandomWith draws a random active pairing of the class that includes
+// torroId, against an opponent userId hasn't marked as untried if there is one.
+func (r *postgresPairingRepo) GetRandomWith(ctx context.Context, classId, torroId, userId string) (*domain.Pairing, error) {
+	pairing := &domain.Pairing{}
+	// At most a few hundred rows match, so sorting them is cheap.
+	if err := r.db.QueryRowContext(ctx, `
+        SELECT p."Id", p."Torro1", p."Torro2", p."Class"
+        FROM "Pairings" p
+        WHERE p."Class" = $1 AND $2 IN (p."Torro1", p."Torro2")`+activeSQL("p.")+`
+        ORDER BY EXISTS (
+            SELECT 1 FROM "Tastings" t
+            WHERE t."UserId" = $3 AND NOT t."Tried"
+              AND t."Torro" IN (p."Torro1", p."Torro2") AND t."Torro" <> $2
+        ), random()
+        LIMIT 1`, classId, torroId, userId,
+	).Scan(&pairing.Id, &pairing.Torro1, &pairing.Torro2, &pairing.Class); err != nil {
+		return nil, handleErrors(err)
+	}
+	return pairing, nil
+}
+
 // GetDeterministic returns the same pairing for a given (classId, seed) pair
 // every time, mirroring GetRandom's offset-based query but using a caller
 // supplied seed instead of crypto/rand. An explicit ORDER BY is required

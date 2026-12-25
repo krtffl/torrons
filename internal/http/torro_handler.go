@@ -1,9 +1,10 @@
 package http
 
 import (
-	"context"
+	"fmt"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
 
@@ -35,8 +36,11 @@ type TorroDetail struct {
 	HasWeight bool
 	Weight    string
 
+	// Price is the latest shelf price seen, at PriceAt when known.
 	HasPrice bool
 	Price    float64
+	EurPerKg float64
+	PriceAt  string
 
 	HasProductUrl bool
 	ProductUrl    string
@@ -54,19 +58,70 @@ type TorroDetail struct {
 	IntensityLevel int
 	IntensityDots  []bool // len 5, true = filled dot
 
-	HasClassName bool
-	ClassName    string
+	// TypeId, TypeName ("torró tou") and TypePath are empty for a product
+	// without a like-for-like type.
+	TypeId   string
+	TypeName string
+	TypePath string
+
+	// Seller is the brand, with its supermarket for an own-brand:
+	// "Hacendado (Mercadona)". People search for the shop as often as for
+	// the label.
+	Seller string
+	// Duels is how many duels the published rating rests on; LowData hides
+	// the rank and score until there are enough to mean something.
+	Duels   int
+	LowData bool
+	// VoteURL is a duel that includes this product, "" when it has none.
+	VoteURL      string
+	Discontinued bool
+	Flavours     []flavour
 
 	RelatedTorros []RelatedTorro
 }
 
-// RelatedTorro is a minimal cross-link entry for other torrons in the same
-// category, shown on the product detail page so it's not an internal-link
+// SearchTitle is the <title>: product, brand and shop, which is what people
+// type, then what the page answers.
+func (d TorroDetail) SearchTitle() string {
+	what := "vots"
+	switch {
+	case d.Discontinued:
+		what = "ja no es ven"
+	case d.HasPrice:
+		what = "preu i vots"
+	}
+	title := fmt.Sprintf("%s · %s", d.Name, d.Seller)
+	// Search results cut titles at about 60 characters: a long name keeps
+	// the room for itself.
+	if full := title + ": " + what; d.Discontinued || utf8.RuneCountInString(full) <= 65 {
+		title = full
+	}
+	return strings.ToLower(title)
+}
+
+// SearchDesc is the meta description.
+func (d TorroDetail) SearchDesc() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s, %s.", d.Name, d.Seller)
+	if d.Discontinued {
+		b.WriteString(" ja no es ven: mira quins torrons s'hi assemblen.")
+	} else {
+		b.WriteString(" l'has tastat? vota'l en un duel i mira on queda al rànquing.")
+	}
+	if d.HasPrice {
+		fmt.Fprintf(&b, " preu: %s € (%s €/kg).", eur(d.Price), eur(d.EurPerKg))
+	}
+	return strings.ToLower(b.String())
+}
+
+// RelatedTorro is a minimal cross-link entry for other torrons of the same
+// type, shown on the product detail page so it's not an internal-link
 // dead-end.
 type RelatedTorro struct {
-	Id    string
-	Name  string
-	Image string
+	Id        string
+	Name      string
+	BrandName string
+	Image     string
 }
 
 // TorroDetailContent holds data for the product detail page template.
@@ -93,13 +148,12 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rank, related := h.getRankAndRelated(r.Context(), t)
-
-	className := ""
-	if classes, err := h.classRepo.List(r.Context()); err != nil {
-		logger.Warn("[Handler - TorroDetail] Couldn't load classes for breadcrumb. %v", err)
+	detail := newTorroDetail(t)
+	if s, err := h.leagueData(r.Context()); err != nil {
+		// The product's own facts still make a page without its place.
+		logger.Warn("[Handler - TorroDetail] Couldn't load standings. %v", err)
 	} else {
-		className = h.getClassName(classes, t.Class)
+		detail.place(s)
 	}
 
 	buf := h.bpool.Get()
@@ -107,7 +161,7 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.template.ExecuteTemplate(buf, "torro.html", TorroDetailContent{
 		HX:    isHX(r),
-		Torro: newTorroDetail(t, rank, className, related),
+		Torro: detail,
 	}); err != nil {
 		logger.Error("[Handler - TorroDetail] Couldn't execute template. %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
@@ -117,46 +171,56 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 	buf.WriteTo(w)
 }
 
-// getRankAndRelated computes a torró's 1-based rank within its own class
-// (based on global rating) and up to 4 other same-category torrons to
-// cross-link from the product detail page, from a single ListFiltered call.
-// Returns (0, nil) if the torró is discontinued, has no class, or the
-// underlying query fails.
-func (h *Handler) getRankAndRelated(ctx context.Context, t *domain.Torro) (int, []RelatedTorro) {
-	if t.Discontinued || t.Class == "" {
-		return 0, nil
-	}
+// relatedTorros is how many other products a page links to.
+const relatedTorros = 4
 
-	torrons, err := h.torroRepo.ListFiltered(ctx, t.Class, domain.TorroFilter{})
-	if err != nil {
-		logger.Warn("[Handler - TorroDetail] Couldn't compute rank for %s. %v", t.Id, err)
-		return 0, nil
+// place fills in what the league knows about the product: brand and shop,
+// price, position among its type, and its neighbours there.
+func (d *TorroDetail) place(s *leagueSnapshot) {
+	if b := s.brand(d.Brand); b != nil {
+		d.Seller = brandLabel(b.Name, deref(b.Retailer))
 	}
-
-	rank := 0
-	position := 0
-	var related []RelatedTorro
-	for _, candidate := range torrons {
-		if candidate.Discontinued {
+	if t := s.productType(d.TypeId); t != nil {
+		d.TypeName = lowerFirst(shortName(t.NameCa))
+		if isArenaType(t.Id) {
+			d.TypePath = "/tipus/" + t.Id
+		}
+	}
+	sameType := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Type == d.TypeId })
+	at := -1
+	for i, p := range sameType {
+		if p.Id == d.Id {
+			at = i
+		}
+	}
+	// The products right after this one, wrapping round: every page links
+	// to different ones, so crawlers and visitors reach the whole list, not
+	// the same leaders each time. A product no longer sold starts at the top.
+	for i := 1; i <= len(sameType) && len(d.RelatedTorros) < relatedTorros; i++ {
+		p := sameType[(at+i)%len(sameType)]
+		if p.Id == d.Id {
 			continue
 		}
-		position++
-		if candidate.Id == t.Id {
-			rank = position
-			continue
-		}
-		if len(related) < 4 {
-			related = append(related, RelatedTorro{Id: candidate.Id, Name: candidate.Name, Image: candidate.Image})
-		}
+		d.RelatedTorros = append(d.RelatedTorros, RelatedTorro{Id: p.Id, Name: p.Name, BrandName: p.BrandName, Image: p.Image})
 	}
-
-	return rank, related
+	if at < 0 {
+		return
+	}
+	own := sameType[at]
+	d.Rating, d.Duels, d.LowData = own.Rating, own.Duels, own.LowData()
+	if d.TypePath != "" && !d.LowData {
+		d.HasRank, d.Rank = true, own.Rank
+	}
+	if own.HasPrice() {
+		d.HasPrice, d.Price, d.EurPerKg, d.PriceAt = true, own.Price(), own.EurPerKg(), deref(own.PriceRetailer)
+	}
+	d.VoteURL = duelURL(own.ProductStanding)
 }
 
 // newTorroDetail builds the presentation model for the detail page from the
 // domain torró, resolving nullable/optional fields defensively so nothing
 // ever renders as a bare pointer or "undefined".
-func newTorroDetail(t *domain.Torro, rank int, className string, related []RelatedTorro) TorroDetail {
+func newTorroDetail(t *domain.Torro) TorroDetail {
 	detail := TorroDetail{
 		Id:              t.Id,
 		Brand:           t.Brand,
@@ -173,17 +237,10 @@ func newTorroDetail(t *domain.Torro, rank int, className string, related []Relat
 		IsOrganic:       t.IsOrganic,
 		HasDietInfo:     t.IsVegan || t.IsGlutenFree || t.IsLactoseFree || t.IsOrganic,
 		IntensityDots:   make([]bool, 5),
-		RelatedTorros:   related,
-	}
-
-	if rank > 0 {
-		detail.HasRank = true
-		detail.Rank = rank
-	}
-
-	if className != "" {
-		detail.HasClassName = true
-		detail.ClassName = className
+		TypeId:          deref(t.Type),
+		Seller:          t.BrandName,
+		Discontinued:    t.Discontinued,
+		Flavours:        flavoursOf(t.Name),
 	}
 
 	if t.Description != nil && *t.Description != "" {
@@ -194,11 +251,6 @@ func newTorroDetail(t *domain.Torro, rank int, className string, related []Relat
 	if t.Weight != nil && *t.Weight != "" {
 		detail.HasWeight = true
 		detail.Weight = *t.Weight
-	}
-
-	if t.Price != nil {
-		detail.HasPrice = true
-		detail.Price = *t.Price
 	}
 
 	if t.ProductUrl != nil && *t.ProductUrl != "" {

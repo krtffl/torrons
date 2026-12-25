@@ -45,6 +45,18 @@ var editions = []edition{
 	},
 }
 
+// closedEditionAt returns the last played season's edition once its vote has
+// closed, nil before that and from November, when the next season starts. Voting itself never
+// closes; pages use this to say so.
+func closedEditionAt(now time.Time) *edition {
+	for i := range editions {
+		if ed := &editions[i]; ed.Year == lastSeasonYearAt(now) && !now.Before(ed.Cutoff) {
+			return ed
+		}
+	}
+	return nil
+}
+
 // editionTopBrands caps the brand table: the edition is a summary, the full
 // league lives at /marques.
 const editionTopBrands = 10
@@ -216,7 +228,7 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	if es {
 		c.Title = fmt.Sprintf("Ranking de turrones Navidad %d", ed.Year)
 		c.PageTitle = fmt.Sprintf("Mejor turrón %d: ranking de marcas y supermercados por votos", ed.Year)
-		c.MetaDesc = fmt.Sprintf("El mejor turrón de la Navidad %d según miles de duelos a ciegas entre marcas: Hacendado (Mercadona), Lidl, Carrefour, Vicens, El Almendro, 1880 y más, con el precio por kilo.", ed.Year)
+		c.MetaDesc = fmt.Sprintf("El mejor turrón de la Navidad %d según los duelos de la comunidad entre marcas: Hacendado (Mercadona), Lidl, Carrefour, Vicens, El Almendro, 1880 y más, con el precio por kilo.", ed.Year)
 	} else {
 		c.Title = fmt.Sprintf("Rànquing de torrons Nadal %d", ed.Year)
 		c.PageTitle = fmt.Sprintf("Millor torró %d: rànquing de marques i supermercats per vots", ed.Year)
@@ -225,10 +237,15 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	c.Lead = editionLead(c, es)
 	c.Share = ShareBar{URL: siteBaseURL + c.Path, Lang: lang}
 	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=2", ed.Year, lang)
-	if es {
-		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... a ciegas. Vota antes de Reyes", ed.Year)
-	} else {
-		c.Share.Text = fmt.Sprintf("Rànquing de torrons Nadal %d: totes les marques, a cegues. Vota abans de Reis", ed.Year)
+	switch {
+	case es && live:
+		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... Vota antes de Reyes", ed.Year)
+	case es:
+		c.Share.Text = fmt.Sprintf("Los mejores turrones de Navidad %d, según %s duelos", ed.Year, thousands(s.Duels))
+	case live:
+		c.Share.Text = fmt.Sprintf("Rànquing de torrons Nadal %d: totes les marques, cara a cara. Vota abans de Reis", ed.Year)
+	default:
+		c.Share.Text = fmt.Sprintf("Els millors torrons de Nadal %d, segons %s duels", ed.Year, thousands(s.Duels))
 	}
 	return c
 }

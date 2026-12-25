@@ -98,8 +98,8 @@
         <p class="content-subtitle">{{ .Lead }}
             <span class="league-asof">{{ if $es }}Datos del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, a partir de {{ thousands .Duels }} duelos.{{ else }}Dades del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, a partir de {{ thousands .Duels }} duels.{{ end }}</span></p>
         <div class="league-cta">
-            <a class="btn league-cta-btn" href="/vota" hx-get="/vota" hx-target="#main-content">{{ if $es }}Vota a ciegas &rarr;{{ else }}Vota a cegues &rarr;{{ end }}</a>
-            <span class="league-cta-note">{{ if $es }}Dos turrones, eliges el tuyo. Si no lo has probado, «No l'he provat».{{ else }}Dos torrons, tries el teu. Si no l'has tastat, «No l'he provat».{{ end }}</span>
+            <a class="btn league-cta-btn" href="/vota" hx-get="/vota" hx-target="#main-content">Vota &rarr;</a>
+            <span class="league-cta-note">{{ if not .Live }}{{ if $es }}¿Probaste alguno en Navidad? Los rankings en directo siguen abiertos y tu voto cuenta. {{ else }}N'has tastat algun per Nadal? Els rànquings en directe segueixen oberts i el teu vot compta. {{ end }}{{ end }}{{ if $es }}Dos turrones, eliges el tuyo. Si no lo has probado, «No l'he provat».{{ else }}Dos torrons, tries el teu. Si no l'has tastat, «No l'he provat».{{ end }}</span>
         </div>
         {{ template "share-bar" .Share }}
         <p class="edition-lang">{{ if $es }}<a href="{{ .PathCa }}" hreflang="ca" lang="ca">Llegeix-ho en català</a>{{ else }}<a href="{{ .PathEs }}" hreflang="es" lang="es">Leer en castellano</a>{{ end }}</p>

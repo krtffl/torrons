@@ -8365,6 +8365,23 @@ img[src*="/images/cataleg/"],
     color: var(--color-text-light-dark);
 }
 
+.link-list a,
+.hero-tagline a {
+    color: inherit;
+}
+
+.torro-vote {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+@media (min-width: 1024px) {
+    .torro-vote {
+        align-items: flex-start;
+    }
+}
+
 /* "Com funciona?" reuses the secondary-link look on a <button>. */
 .hero-howto {
     background: none;

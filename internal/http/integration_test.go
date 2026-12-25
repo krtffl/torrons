@@ -664,3 +664,51 @@ func TestIntegration_BracketLifecycle(t *testing.T) {
 		t.Error("expected bracket.CompletedAt to be set once completed")
 	}
 }
+
+// TestIntegration_DuelAroundOneTorro covers the product page's vote link: a duel around one torró avoids opponents the voter hasn't tried,
+// unless there is no other.
+func TestIntegration_DuelAroundOneTorro(t *testing.T) {
+	db := setupIntegrationDB(t)
+	ctx := context.Background()
+	pairings := repository.NewPairingRepo(db)
+	tastings := repository.NewTastingRepo(db)
+
+	classId := insertTestClass(t, db, "Untried Test Class")
+	star := insertTestTorro(t, db, classId, "Protagonista", 1500)
+	known := insertTestTorro(t, db, classId, "Conegut", 1500)
+	unknown := insertTestTorro(t, db, classId, "Desconegut", 1500)
+	byOpponent := map[string]string{}
+	for _, opponent := range []string{known, unknown} {
+		p, err := pairings.Create(ctx, &domain.Pairing{Torro1: star, Torro2: opponent, Class: classId})
+		if err != nil {
+			t.Fatalf("failed to create pairing: %v", err)
+		}
+		byOpponent[opponent] = p.Id
+	}
+	user, err := repository.NewUserRepo(db).Create(ctx, &domain.User{Id: uuid.NewString()})
+	if err != nil {
+		t.Fatalf("failed to create test user: %v", err)
+	}
+
+	if err := tastings.Set(ctx, user.Id, unknown, false); err != nil {
+		t.Fatal(err)
+	}
+	for range 10 {
+		p, err := pairings.GetRandomWith(ctx, classId, star, user.Id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p.Id != byOpponent[known] {
+			t.Fatal("drew an opponent the voter hasn't tried while there was another")
+		}
+	}
+	if err := tastings.Set(ctx, user.Id, known, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pairings.GetRandomWith(ctx, classId, star, user.Id); err != nil {
+		t.Errorf("with nothing else left, any opponent will do: %v", err)
+	}
+	if _, err := pairings.GetRandomWith(ctx, classId, uuid.NewString(), user.Id); err == nil {
+		t.Error("a torró outside the class has no duel")
+	}
+}

@@ -328,13 +328,14 @@
     <div class="hero-badge-row">
         <div class="hero-badge">
             <span class="hero-badge-dot" aria-hidden="true"></span>
-            Temporada oberta
+            {{ if closedEdition }}Votació oberta{{ else }}Temporada oberta{{ end }}
         </div>
     </div>
 
     <div class="hero-copy">
         <h1 class="hero-headline">Quin és el millor torró?</h1>
-        <p class="hero-tagline">Tres setmanes de votació oberta. Després, quadre eliminatori. Un sol guanyador el dia de Reis.</p>
+        {{ with closedEdition }}<p class="hero-tagline">Has tastat algun torró per Nadal? Vota'l en un duel: el rànquing es mou amb cada vot. I mira com va quedar el <a href="{{ .PathCa }}" hx-get="{{ .PathCa }}" hx-target="#main-content" hx-push-url="{{ .PathCa }}">Nadal {{ .Year }}</a>.</p>
+        {{ else }}<p class="hero-tagline">Tres setmanes de votació oberta. Després, quadre eliminatori. Un sol guanyador el dia de Reis.</p>{{ end }}
     </div>
 
     <div class="hero-preview" aria-hidden="true">
@@ -362,9 +363,10 @@
         <a href="/classes" class="hero-secondary-link" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">
             Veure el quadre
         </a>
-        <button type="button" class="hero-secondary-link hero-howto" onclick="if (window.openOnboarding) { openOnboarding(); } else { location.assign('/?com-funciona'); }">Com funciona?</button>
+        {{ if not closedEdition }}<button type="button" class="hero-secondary-link hero-howto" onclick="if (window.openOnboarding) { openOnboarding(); } else { location.assign('/?com-funciona'); }">Com funciona?</button>{{ end }}
     </div>
 
+    {{ if not closedEdition }}
     <!-- Countdown Widget -->
     <div class="landing-countdown">
         <div id="countdown-widget"
@@ -435,6 +437,7 @@
             Comença a votar
         </a>
     </div>
+    {{ end }}
 
     <!-- Footer -->
     <div class="landing-footer">
