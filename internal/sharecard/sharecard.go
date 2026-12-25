@@ -25,6 +25,10 @@ type Data struct {
 	// TopTorroName is the name of the user's highest-rated torron.
 	TopTorroName string
 
+	// TopTorroPhoto is that torró's encoded JPEG/PNG photo. Nil when
+	// it has none; the card then drops the photo box.
+	TopTorroPhoto []byte
+
 	// TopTorroRank is the 1-based rank of TopTorroName within the user's
 	// own leaderboard. By construction this is almost always 1 - it is
 	// kept explicit (rather than hardcoded) so the "#N of M" framing stays
@@ -74,19 +78,19 @@ func (d Data) toFrame() frame {
 	}
 
 	f.hero = heroContent{
-		intro:      fmt.Sprintf("Després de %d vots, això és el que has triat.", d.TotalVotes),
+		intro:      fmt.Sprintf("Després de %d %s, això és el que has triat.", d.TotalVotes, plural(d.TotalVotes, "vot", "vots")),
 		labelAbove: "EL TEU RÀNQUING",
 		big:        fmt.Sprintf("#%d", d.TopTorroRank),
-		unitBelow:  fmt.Sprintf("DE %d TORRONS VOTATS", d.RatedTorronCount),
+		unitBelow:  fmt.Sprintf("DE %d %s", d.RatedTorronCount, plural(d.RatedTorronCount, "TORRÓ VOTAT", "TORRONS VOTATS")),
 		tagline:    fmt.Sprintf("El teu preferit és %s.", d.TopTorroName),
 	}
 	f.dividerLabel = "EL TEU TORRÓ"
 	f.cards = []infoCard{{
 		headline: d.TopTorroName,
-		photo:    true,
+		photo:    d.TopTorroPhoto,
 		columns: []statColumn{
 			{value: fmt.Sprintf("#%d", d.TopTorroRank), label: "RÀNQUING PERSONAL"},
-			{value: fmt.Sprintf("%d", d.RatedTorronCount), label: "TORRONS VALORATS"},
+			{value: fmt.Sprintf("%d", d.RatedTorronCount), label: plural(d.RatedTorronCount, "TORRÓ VALORAT", "TORRONS VALORATS")},
 		},
 	}}
 

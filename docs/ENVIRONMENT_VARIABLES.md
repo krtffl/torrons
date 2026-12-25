@@ -58,6 +58,7 @@ docker run -e DB_HOST=localhost -e DB_PASSWORD=secret ...
 | Variable | Description | Default | Example |
 |----------|-------------|---------|---------|
 | `PORT` | HTTP server port | `3000` | `8080` |
+| `GAME_ENABLED` | Serve the 2.0 game API under `/api/game` (`docs/GAME.md`). While off, the routes answer 404 | `false` | `true` |
 
 ### Database Configuration
 

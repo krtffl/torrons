@@ -475,6 +475,10 @@ func (srv *Server) Run() error {
 	})
 	// **********                **********
 
+	if srv.handler.game != nil {
+		srv.handler.gameRoutes(r)
+	}
+
 	httpServer := &http.Server{
 		Addr:        fmt.Sprintf(":%d", srv.port),
 		Handler:     r,

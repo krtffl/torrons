@@ -16,6 +16,7 @@ import (
 
 	torrons "github.com/krtffl/torro"
 	"github.com/krtffl/torro/internal/domain"
+	"github.com/krtffl/torro/internal/game"
 	"github.com/krtffl/torro/internal/logger"
 	"github.com/krtffl/torro/internal/metrics"
 )
@@ -128,6 +129,8 @@ type Handler struct {
 	tastingRepo      domain.TastingRepo
 	leagueRepo       domain.LeagueRepo
 	adminToken       string
+	// game is the 2.0 game, nil while it is switched off.
+	game *game.Service
 }
 
 func NewHandler(

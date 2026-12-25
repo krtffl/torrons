@@ -105,7 +105,7 @@ boot_server() {
 	env -C "$ROOT" \
 		DB_HOST="$host" DB_PORT="$port" DB_USER=myUser DB_PASSWORD=myPassword \
 		DB_NAME=databaseName DB_SSL_MODE=disable PORT="$APP_PORT" METRICS_PORT="${METRICS_PORT:-9464}" \
-		LOGGER_LEVEL=error LOGGER_PATH= ADMIN_TOKEN="$ADMIN_TOKEN" \
+		LOGGER_LEVEL=error LOGGER_PATH= ADMIN_TOKEN="$ADMIN_TOKEN" GAME_ENABLED=true \
 		"$SERVER_BIN" >"$SERVER_LOG" 2>&1 &
 	SERVER_PID=$!
 	# Detach the server from this shell's job table. Test modules use a bare

@@ -167,7 +167,7 @@ Tests come in two tiers:
   # 3. Run the integration suite against it
   DB_HOST=localhost DB_PORT=5433 DB_USER=myUser DB_PASSWORD=myPassword \
     DB_NAME=databaseName DB_SSL_MODE=disable \
-    go test -tags=integration ./internal/http/...
+    go test -tags=integration ./internal/http/... ./internal/game/...
   ```
 
   See `internal/http/integration_test.go`'s package doc comment for the

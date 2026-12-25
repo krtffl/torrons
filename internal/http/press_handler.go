@@ -373,6 +373,7 @@ func (h *Handler) pressKitCard(w http.ResponseWriter, r *http.Request) {
 			HasChampion:   true,
 			ChampionName:  champion.Name,
 			ChampionVotes: votes,
+			ChampionPhoto: torroPhoto(champion.Image),
 		}
 	}
 

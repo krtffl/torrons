@@ -122,8 +122,7 @@ func (h *Handler) handleCountdownWidget(w http.ResponseWriter, r *http.Request) 
 				hours := int(timeRemaining.Hours()) % 24
 				minutes := int(timeRemaining.Minutes()) % 60
 
-				// Format end date in Catalan format
-				endDateFormatted := endTime.Format("2 January 2006")
+				endDateFormatted := formatCatalanDate(endTime)
 
 				content = struct {
 					IsActive         bool

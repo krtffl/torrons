@@ -38,6 +38,12 @@ var (
 		Help: "Accepted duel votes, split by brand arena vs line class.",
 	}, []string{"arena"})
 
+	// GameRounds counts closed 2.0 rounds by mode and how they ended.
+	GameRounds = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "torro_game_rounds_total",
+		Help: "2.0 game rounds by mode and result (picked, passed, undone).",
+	}, []string{"mode", "result"})
+
 	// Skips counts "No l'he provat" answers.
 	Skips = prometheus.NewCounter(prometheus.CounterOpts{
 		Name: "torro_skips_total",
@@ -76,7 +82,7 @@ func init() {
 		collectors.NewGoCollector(),
 		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
 		HTTPRequests, HTTPDuration, Votes, Skips, Panics, buildInfo,
-		UsersCreated, UsersSkipped,
+		UsersCreated, UsersSkipped, GameRounds,
 	)
 	buildInfo.WithLabelValues(version.Version, version.Revision).Set(1)
 	// Export both vote series at 0 from start-up. A CounterVec series only
@@ -84,6 +90,11 @@ func init() {
 	// "no data", and increase() over a restart missed the first vote.
 	for _, arena := range []string{"false", "true"} {
 		Votes.WithLabelValues(arena)
+	}
+	for _, mode := range []string{"marques", "sabor", "marca", "tots"} {
+		for _, result := range []string{"picked", "passed", "undone"} {
+			GameRounds.WithLabelValues(mode, result)
+		}
 	}
 	for _, reason := range []string{"probe", "method"} {
 		UsersSkipped.WithLabelValues(reason)

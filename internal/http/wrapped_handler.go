@@ -162,6 +162,7 @@ func (h *Handler) wrappedCardData(ctx context.Context, userId string) (sharecard
 	if duelStats.HasUnpopularPick {
 		data.HasUnpopularPick = true
 		data.UnpopularPickName = duelStats.UnpopularPick.UserPickName
+		data.UnpopularPickPhoto = h.torroPhotoById(ctx, duelStats.UnpopularPick.UserPickId)
 		data.UnpopularPercent = userPickSharePercentage(duelStats.UnpopularPick)
 	}
 
@@ -185,6 +186,9 @@ func (h *Handler) wrappedCardData(ctx context.Context, userId string) (sharecard
 		if bracketPath.HasChampion {
 			data.HasChampion = true
 			data.ChampionName = bracketPath.ChampionName
+			if bracket.ChampionId != nil {
+				data.ChampionPhoto = h.torroPhotoById(ctx, *bracket.ChampionId)
+			}
 			data.MatchedChampion = bracketPath.MatchedChampion
 		}
 	}
