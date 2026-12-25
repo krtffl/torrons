@@ -598,7 +598,14 @@ td.rank-table__place { font-family: var(--font-family-heading); font-size: 28px;
     .rank-table__wins .bar { height: 12px; }
     .rank-table__wins b { font-size: 18px; }
     .only-narrow { display: inline; }
-    
+}
+
+@media (max-width: 379px) {
+    /* The price goes under the name, which needs the whole line. */
+    .rank-table tbody tr { grid-template-rows: auto; }
+    .rank-table tbody .rank-table__name { grid-area: 1 / 2 / span 1 / span 2; }
+    .rank-table tbody .rank-table__price { grid-area: 2 / 2; text-align: left; }
+    .rank-table__duels { grid-area: 2 / 3; }
 }
 
 .facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px 28px; }

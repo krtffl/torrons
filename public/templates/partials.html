@@ -20,8 +20,9 @@
 {{/* data-nav lists the path prefixes each item stands for; site.js marks the
      current one. */}}
 {{ define "header" }}
-<a class="skip-link" href="#main-content">Salta al contingut</a>
-<header class="site-header">
+{{/* Always in Catalan, also around the Spanish pages. */}}
+<a class="skip-link" href="#main-content" lang="ca">Salta al contingut</a>
+<header class="site-header" lang="ca">
     <div class="wrap site-header__inner">
         <a class="wordmark" href="/">torrorèndum</a>
         <nav class="site-nav" aria-label="Principal">
@@ -37,7 +38,7 @@
 {{ end }}
 
 {{ define "footer" }}
-<footer class="site-footer">
+<footer class="site-footer" lang="ca">
     <div class="wrap site-footer__inner">
         <div class="site-footer__brand">
             <a class="wordmark" href="/">torrorèndum</a>
@@ -57,7 +58,7 @@
         </nav>
     </div>
 </footer>
-<nav class="tab-bar" aria-label="Principal, a baix">
+<nav class="tab-bar" lang="ca" aria-label="Principal, a baix">
     <a href="/vota" data-nav="/ /classes /vota /bracket /advent"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 5h6v12H3zM13 5h6v12h-6z"/></svg>Vota</a>
     <a href="/tipus/tou" data-nav="/tipus /ranquing /torro /millor /torrons-albert /es/ /leaderboard"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 5h16M3 11h11M3 17h7"/></svg>Rànquings</a>
     <a href="/marques" data-nav="/marques /supermercats"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 10l8-7h8v8l-8 8zM15 7h.01"/></svg>Marques</a>
