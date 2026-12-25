@@ -38,6 +38,7 @@ var templateFuncs = template.FuncMap{
 	"tenth":          tenth,
 	"ordinal":        ordinal,
 	"de":             de,
+	"catalanDay":     catalanDay,
 }
 
 // queryComponent escapes s for a query-string value with spaces as %20:

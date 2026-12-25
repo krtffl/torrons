@@ -440,7 +440,8 @@ input:not([type="submit"]), textarea { text-transform: none; }
 
 @media (max-width: 759px) {
     .duel-area, .duel { gap: 14px; }
-    .duel__pair { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    /* Equal rows keep "vs" in the gap, off the text of a longer card. */
+    .duel__pair { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 18px; }
     .duel-card {
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-rows: auto 1fr;
