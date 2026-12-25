@@ -1,8 +1,11 @@
 package http
 
 import (
+	"context"
+	"io/fs"
 	"net/http"
 
+	torrons "github.com/krtffl/torro"
 	"github.com/krtffl/torro/internal/domain"
 	"github.com/krtffl/torro/internal/logger"
 	"github.com/krtffl/torro/internal/sharecard"
@@ -52,6 +55,7 @@ func (h *Handler) shareCard(w http.ResponseWriter, r *http.Request) {
 			HasVotes:         true,
 			TotalVotes:       user.VoteCount,
 			TopTorroName:     top.TorronName,
+			TopTorroPhoto:    torroPhoto(top.TorronImage),
 			TopTorroRank:     top.Rank,
 			RatedTorronCount: len(entries),
 		}
@@ -82,4 +86,26 @@ func (h *Handler) shareCard(w http.ResponseWriter, r *http.Request) {
 	if _, err := w.Write(png); err != nil {
 		logger.Error("[Handler - ShareCard] Couldn't write response. %v", err)
 	}
+}
+
+// torroPhoto returns the embedded photo file for a torró's Image value, or
+// nil if there isn't one. A missing file only costs the card its photo, so
+// it is logged rather than failing the request.
+func torroPhoto(image string) []byte {
+	photo, err := fs.ReadFile(torrons.Public, "public/images/"+image)
+	if err != nil {
+		logger.Warn("[Handler - ShareCard] Couldn't read photo %q. %v", image, err)
+		return nil
+	}
+	return photo
+}
+
+// torroPhotoById is torroPhoto for callers that only have the torró's id.
+func (h *Handler) torroPhotoById(ctx context.Context, id string) []byte {
+	torro, err := h.torroRepo.Get(ctx, id)
+	if err != nil {
+		logger.Warn("[Handler - ShareCard] Couldn't get torró %s for its photo. %v", id, err)
+		return nil
+	}
+	return torroPhoto(torro.Image)
 }

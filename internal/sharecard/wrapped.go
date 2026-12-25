@@ -37,6 +37,9 @@ type WrappedData struct {
 	// HasContestedDuel above (they're derived from the same dataset).
 	HasUnpopularPick  bool
 	UnpopularPickName string
+	// UnpopularPickPhoto is that torró's encoded JPEG/PNG photo. Nil when
+	// it has none; the card then drops the photo box.
+	UnpopularPickPhoto []byte
 	// UnpopularPercent is the % of the crowd that agreed with this pick -
 	// low means unpopular.
 	UnpopularPercent int
@@ -50,6 +53,9 @@ type WrappedData struct {
 	// HasChampion is whether the bracket itself is fully decided yet.
 	HasChampion  bool
 	ChampionName string
+	// ChampionPhoto is that torró's encoded JPEG/PNG photo. Nil when
+	// it has none; the card then drops the photo box.
+	ChampionPhoto []byte
 	// MatchedChampion is meaningful only if HasChampion: did the user ever
 	// pick the champion in one of their voted matches.
 	MatchedChampion bool
@@ -81,7 +87,7 @@ func (d WrappedData) toFrame() frame {
 	if !d.HasEnoughVotes {
 		f.empty = &emptyMessage{
 			heading: "Encara no has desbloquejat el teu Wrapped",
-			sub:     fmt.Sprintf("Et falten %d vots", d.VotesRemaining),
+			sub:     votesRemaining(d.VotesRemaining),
 		}
 		return f
 	}
@@ -90,7 +96,7 @@ func (d WrappedData) toFrame() frame {
 		intro:      "Un any sencer de duels. Això és el que has votat.",
 		labelAbove: "EL TEU",
 		big:        fmt.Sprintf("%d", d.TotalVotes),
-		unitBelow:  "VOTS EMESOS",
+		unitBelow:  plural(d.TotalVotes, "VOT EMÈS", "VOTS EMESOS"),
 		tagline:    d.wrappedTagline(),
 		pill:       d.wrappedPill(),
 	}
@@ -98,8 +104,8 @@ func (d WrappedData) toFrame() frame {
 	f.tiles = &tileGrid{
 		cols: 2,
 		tiles: []tile{
-			{value: fmt.Sprintf("%d", d.BracketRoundsVoted), label: "RONDES VOTADES A LA FASE FINAL"},
-			{value: bracketScore(d.BracketPicksCorrect, d.BracketMatchesDecided), label: "ENCERTS A LA FASE FINAL"},
+			{value: fmt.Sprintf("%d", d.BracketRoundsVoted), label: plural(d.BracketRoundsVoted, "RONDA VOTADA", "RONDES VOTADES") + " A LA FASE FINAL"},
+			{value: bracketScore(d.BracketPicksCorrect, d.BracketMatchesDecided), label: plural(d.BracketPicksCorrect, "ENCERT", "ENCERTS") + " A LA FASE FINAL"},
 		},
 	}
 
@@ -134,14 +140,14 @@ func (d WrappedData) wrappedPill() string {
 	if !d.HasBracketVotes {
 		return ""
 	}
-	return fmt.Sprintf("%d RONDES VOTADES", d.BracketRoundsVoted)
+	return fmt.Sprintf("%d %s", d.BracketRoundsVoted, plural(d.BracketRoundsVoted, "RONDA VOTADA", "RONDES VOTADES"))
 }
 
 // featuredCard picks the single richest available stat (champion result,
 // then the closest duel, then the boldest pick) to feature in the card
 // below the divider, in that priority order. Showing all three that could
 // be present, each as its own card, would overflow a single 1080x1920
-// canvas (each card needs real room for a torró name, a photo placeholder
+// canvas (each card needs real room for a torró name, a photo
 // and a stat row) - see canvas.go's package doc on this engine choosing
 // depth of content over cramming in every fact at once. ok is false when
 // none of the three are available yet, in which case the caller skips the
@@ -158,7 +164,7 @@ func (d WrappedData) featuredCard() (infoCard, bool) {
 		return infoCard{
 			headline: d.ChampionName,
 			sub:      "CAMPIÓ DE LA GRAN FINAL",
-			photo:    true,
+			photo:    d.ChampionPhoto,
 			columns:  []statColumn{{value: matched, label: "EL VAS ENCERTAR"}},
 			footnote: footnote,
 		}, true
@@ -176,7 +182,7 @@ func (d WrappedData) featuredCard() (infoCard, bool) {
 		return infoCard{
 			headline: d.UnpopularPickName,
 			sub:      "LA TEVA TRIA MÉS ATREVIDA",
-			photo:    true,
+			photo:    d.UnpopularPickPhoto,
 			columns:  []statColumn{{value: fmt.Sprintf("%d%%", d.UnpopularPercent), label: "DEL PÚBLIC HI COINCIDEIX"}},
 		}, true
 

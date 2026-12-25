@@ -53,7 +53,10 @@ type RevealData struct {
 	// arena) - see domain.PersonaStats. TopTorroName == "" means no torró
 	// card is shown at all (see toFrame) - a defensive empty state that
 	// shouldn't arise in practice once HasEnoughVotes is true.
-	TopTorroName      string
+	TopTorroName string
+	// TopTorroPhoto is that torró's encoded JPEG/PNG photo. Nil when
+	// it has none; the card then drops the photo box.
+	TopTorroPhoto     []byte
 	TopTorroTag       string
 	TopTorroVotesCast int
 	TopTorroWins      int
@@ -80,13 +83,13 @@ func (d RevealData) toFrame() frame {
 	if !d.HasEnoughVotes {
 		f.empty = &emptyMessage{
 			heading: "Encara no has desbloquejat la teva revelació",
-			sub:     fmt.Sprintf("Et falten %d vots", d.VotesRemaining),
+			sub:     votesRemaining(d.VotesRemaining),
 		}
 		return f
 	}
 
 	f.hero = heroContent{
-		intro: fmt.Sprintf("Després de %d vots, el torrorèndum ha parlat de tu.", d.TotalVotes),
+		intro: fmt.Sprintf("Després de %d %s, el torrorèndum ha parlat de tu.", d.TotalVotes, plural(d.TotalVotes, "vot", "vots")),
 		pill:  d.PersonaBadge,
 	}
 
@@ -98,7 +101,7 @@ func (d RevealData) toFrame() frame {
 		f.dots = &dotGrid{
 			total:     100,
 			highlight: d.Percentile,
-			caption:   fmt.Sprintf("%d de cada 100 votants trien com tu", d.Percentile),
+			caption:   fmt.Sprintf("%d de cada 100 votants %s com tu", d.Percentile, plural(d.Percentile, "tria", "trien")),
 		}
 	} else {
 		// ELS EQUILIBRATS: there's no single arena to headline with a
@@ -110,7 +113,7 @@ func (d RevealData) toFrame() frame {
 		// grid: there's no percentile to visualize on an exact tie.
 		f.hero.labelAbove = "EL TEU"
 		f.hero.big = fmt.Sprintf("%d", d.TotalVotes)
-		f.hero.unitBelow = "VOTS EMESOS"
+		f.hero.unitBelow = plural(d.TotalVotes, "VOT EMÈS", "VOTS EMESOS")
 		f.hero.tagline = d.PersonaTagline
 	}
 
@@ -119,9 +122,9 @@ func (d RevealData) toFrame() frame {
 		f.cards = []infoCard{{
 			headline: d.TopTorroName,
 			sub:      d.TopTorroTag,
-			photo:    true,
+			photo:    d.TopTorroPhoto,
 			columns: []statColumn{
-				{value: fmt.Sprintf("%d", d.TopTorroVotesCast), label: "VOTS EMESOS"},
+				{value: fmt.Sprintf("%d", d.TopTorroVotesCast), label: plural(d.TopTorroVotesCast, "VOT EMÈS", "VOTS EMESOS")},
 				{value: headToHeadScore(d.TopTorroWins, d.TopTorroLosses), label: "EN DUELS", accent: true},
 			},
 			footnote: "Cap altre torró t'ha convençut tant.",

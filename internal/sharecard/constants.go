@@ -62,9 +62,9 @@ var (
 	colorTileBg     = color.NRGBA{R: 0xFF, G: 0xFB, B: 0xF4, A: 0xFF} // rgba(255,250,241,.06)
 	colorTileBorder = color.NRGBA{R: 0xE2, G: 0xD5, B: 0xBD, A: 0xFF} // rgba(255,250,241,.14)
 	colorDotDim     = color.NRGBA{R: 0xD9, G: 0xBF, B: 0xA0, A: 0xFF} // rgba(255,250,241,.16)
-	colorPhotoA     = color.NRGBA{R: 0xF0, G: 0xDF, B: 0xC2, A: 0xFF} // card photo placeholder stripes
-	colorPhotoB     = color.NRGBA{R: 0xE2, G: 0xCB, B: 0x9E, A: 0xFF}
-	colorPhotoInk   = color.NRGBA{R: 0x8A, G: 0x74, B: 0x58, A: 0xFF}
+	colorPhotoBg    = color.NRGBA{R: 0xFF, G: 0xFF, B: 0xFF, A: 0xFF} // product photos are shot on white
+	colorCardRule   = color.NRGBA{R: 0xF0, G: 0xDF, B: 0xC2, A: 0xFF} // rule above the card stats
+	colorFootnote   = color.NRGBA{R: 0x8A, G: 0x74, B: 0x58, A: 0xFF}
 )
 
 // creamAlpha returns colorCream at a given straight alpha (0-255), for the
@@ -134,10 +134,10 @@ const (
 	cardBorderWidth = 2
 	cardPadX        = 44
 	cardPadY        = 40
-	cardPhotoW      = 140
+	cardPhotoW      = 196 // square: most product photos are square or landscape
 	cardPhotoH      = 196
 	cardPhotoRadius = 22
-	cardPhotoStripe = 12
+	cardPhotoPad    = 8
 	cardHeadlineGap = 10
 	cardStatsGapTop = 28
 	cardStatsPadTop = 24

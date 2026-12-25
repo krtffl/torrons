@@ -204,6 +204,10 @@ func (h *Handler) revealCardData(ctx context.Context, userId string) (sharecard.
 		TopTorroLosses:    stats.TopTorroLosses,
 	}
 
+	if stats.TopTorroId != "" {
+		data.TopTorroPhoto = h.torroPhotoById(ctx, stats.TopTorroId)
+	}
+
 	if stats.HasClearFavorite {
 		copy := personaCopyByClass[stats.TopClassId]
 		data.Percentile = stats.Percentile
