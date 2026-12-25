@@ -1,6 +1,8 @@
 package http
 
 import (
+	"bytes"
+	"strings"
 	"testing"
 
 	"github.com/krtffl/torro/internal/domain"
@@ -60,5 +62,21 @@ func TestEntriesTableMovement(t *testing.T) {
 	}
 	if got := table.Rows[0].Percent(); got != 50 {
 		t.Errorf("the bar is the figure, got %d%%", got)
+	}
+}
+
+// The label before the lowest price of several was fixed in Catalan, also on
+// the Spanish page.
+func TestRankTablePriceInTheLanguageOfThePage(t *testing.T) {
+	row := RankRow{Rank: 1, Title: "Carrefour", EurPerKg: 7.5, PriceFrom: true}
+	for lang, want := range map[string]string{"ca": "Des de 7,50 €/kg", "es": "Desde 7,50 €/kg"} {
+		var out bytes.Buffer
+		table := RankTable{Rows: []RankRow{row}, Head: rankHead(lang, "Marca")}
+		if err := pageHandler(t).template.ExecuteTemplate(&out, "rank-table", table); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("%s: the table does not say %q", lang, want)
+		}
 	}
 }

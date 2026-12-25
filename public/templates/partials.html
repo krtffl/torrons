@@ -2,6 +2,7 @@
      head-assets > header > main#main-content > footer. */}}
 
 {{ define "head-assets" }}
+    <meta name="theme-color" content="#7A1F2B">
     <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
     <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
@@ -139,7 +140,7 @@
             <td role="cell" class="rank-table__place">{{ .Rank }}</td>
             <th scope="row" role="rowheader" class="rank-table__name"><a href="{{ .Path }}"><strong>{{ .Title }}</strong>{{ with .Sub }}<span class="muted">{{ . }}</span>{{ end }}</a>{{ if .Provisional }}<span class="pill">{{ $h.Provisional }}</span>{{ end }}</th>
             <td role="cell" class="rank-table__wins"><span class="wins">{{ template "bar" .Percent }}<b>{{ tenth .Wins }}</b></span></td>
-            {{ if $h.Price }}<td role="cell" class="rank-table__price num">{{ if gt .EurPerKg 0.0 }}{{ if .PriceFrom }}<span class="muted">Des de</span> {{ end }}{{ eur .EurPerKg }} €/kg{{ else }}<span class="muted">{{ $h.NoPrice }}</span>{{ end }}</td>{{ end }}
+            {{ if $h.Price }}<td role="cell" class="rank-table__price num">{{ if gt .EurPerKg 0.0 }}{{ if .PriceFrom }}{{ $h.PriceFrom }} {{ end }}{{ eur .EurPerKg }} €/kg{{ else }}<span class="muted">{{ $h.NoPrice }}</span>{{ end }}</td>{{ end }}
             {{ if $h.Duels }}<td role="cell" class="rank-table__duels num muted">{{ thousands .Duels }}<span class="only-narrow"> {{ if eq .Duels 1 }}{{ $h.Unit }}{{ else }}{{ $h.Units }}{{ end }}</span></td>{{ end }}
         </tr>
         {{ end }}
