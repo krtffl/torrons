@@ -201,6 +201,7 @@ input:not([type="submit"]), textarea { text-transform: none; }
     color: var(--color-text);
     text-decoration: none;
 }
+.wordmark img { flex: none; margin-right: 8px; }
 
 .site-header { border-bottom: 1px solid var(--color-border); }
 .site-header__inner { display: flex; align-items: center; gap: 44px; padding-block: 12px; }
@@ -220,6 +221,7 @@ input:not([type="submit"]), textarea { text-transform: none; }
 }
 .site-nav a[aria-current] { color: var(--color-competition); border-color: currentColor; }
 .site-search {
+    flex: none;
     display: grid;
     place-items: center;
     width: 44px;
@@ -240,6 +242,11 @@ input:not([type="submit"]), textarea { text-transform: none; }
 @media (max-width: 899px) {
     .site-header__inner { gap: 24px; }
     .site-nav { gap: 22px; }
+}
+
+/* On a small tablet the menu needs the room the mark takes. */
+@media (min-width: 760px) and (max-width: 823px) {
+    .site-header .wordmark img { display: none; }
 }
 
 @media (max-width: 759px) {

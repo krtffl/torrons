@@ -5,8 +5,8 @@
   "lang": "ca",
   "start_url": "/",
   "icons": [
-    { "src": "/public/icons/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/public/icons/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/public/icons/android-chrome-192x192.png?v=branca", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/public/icons/android-chrome-512x512.png?v=branca", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "theme_color": "#7A1F2B",
   "background_color": "#F6EFE2",
