@@ -106,7 +106,7 @@
     </div>
 
     <div class="league-cta">
-        <a class="btn league-cta-btn" href="{{ .VoteURL }}" hx-get="{{ .VoteURL }}" hx-target="#main-content">Vota a cegues &rarr;</a>
+        <a class="btn league-cta-btn" href="{{ .VoteURL }}" hx-get="{{ .VoteURL }}" hx-target="#main-content">Vota &rarr;</a>
         <span class="league-cta-note">Dos torrons, tries el teu. Si no l'has tastat, «No l'he provat».</span>
     </div>
     {{ template "share-bar" .Share }}
@@ -117,6 +117,8 @@
         <a class="league-tab" {{ template "league-link" "/ranquing-torrons-nadal-2026" }}>Edició Nadal 2026</a>
         {{ $path := .Path }}{{ range .Types }}<a class="league-tab{{ if eq $path (printf "/tipus/%s" .Id) }} is-active{{ end }}" {{ template "league-link" (printf "/tipus/%s" .Id) }}>{{ .Name }}</a>{{ end }}
     </nav>
+
+    <p class="league-cta-note link-list">Per sabor: {{ range $i, $f := flavours }}{{ if $i }}, {{ end }}<a {{ template "league-link" $f.Path }}>{{ $f.Name }}</a>{{ end }}.</p>
 
     {{ with .Brand }}
     <dl class="league-facts">
@@ -189,6 +191,7 @@
 
     <div class="content-body">
         {{ if eq .Kind "type" }}{{ with .Type }}{{ with .Description }}<p>{{ . }}</p>{{ end }}{{ end }}{{ end }}
+        {{ if eq .Kind "flavour" }}<p>Aquesta llista barreja tipus de torró diferents. Els duels, en canvi, són entre torrons del mateix tipus: la puntuació diu com va cadascun contra els del seu tipus, no contra la resta de la llista.</p>{{ end }}
         <h2>Com es calcula?</h2>
         <p>
             Cada duel enfronta dos torrons del mateix tipus de marques diferents. Cada pocs minuts

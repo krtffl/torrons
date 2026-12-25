@@ -39,6 +39,9 @@ func indexNowPages() []string {
 	for _, id := range arenaTypes {
 		pages = append(pages, siteBaseURL+"/tipus/"+id)
 	}
+	for _, f := range flavours {
+		pages = append(pages, siteBaseURL+f.Path())
+	}
 	// Live editions only: a frozen one no longer changes with votes.
 	for _, ed := range editions {
 		if time.Now().Before(ed.Cutoff) {

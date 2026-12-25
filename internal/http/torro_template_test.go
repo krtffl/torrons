@@ -24,7 +24,7 @@ func TestTorroTemplateJSONLD(t *testing.T) {
 		Id: "42", Name: `Torró "Únic" & Fi`, Image: "u.webp", Rating: 1600,
 		HasDescription: true, Description: `Amb ametlla i "mel" d'Alcarria`,
 		HasWeight: true, Weight: "300g",
-		HasClassName: true, ClassName: "Clàssics",
+		TypeName: "torró tou", TypePath: "/tipus/tou",
 	}
 	minimal := TorroDetail{Id: "43", Name: "Torró Nu", Image: "n.webp", Rating: 1500}
 
