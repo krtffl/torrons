@@ -230,10 +230,10 @@ func TestQueryComponent(t *testing.T) {
 
 func TestShareBarIntents(t *testing.T) {
 	s := ShareBar{Text: "Quin és? a&b", URL: "https://torro.cat/x"}
-	if got := string(s.WhatsApp()); got != "https://wa.me/?text=quin%20%C3%A9s%3F%20a%26b%20https%3A%2F%2Ftorro.cat%2Fx" { // share text is lowercased (brand voice)
+	if got := string(s.WhatsApp()); got != "https://wa.me/?text=quin%20%C3%A9s%3F%20a%26b%20https%3A%2F%2Ftorro.cat%2Fx%3Fvia%3Dwhatsapp" { // share text is lowercased (brand voice)
 		t.Errorf("whatsapp: %s", got)
 	}
-	if got := string(s.Telegram()); !strings.HasPrefix(got, "https://t.me/share/url?url=https%3A%2F%2Ftorro.cat%2Fx&text=") {
+	if got := string(s.Telegram()); !strings.HasPrefix(got, "https://t.me/share/url?url=https%3A%2F%2Ftorro.cat%2Fx%3Fvia%3Dtelegram&text=") {
 		t.Errorf("telegram: %s", got)
 	}
 }

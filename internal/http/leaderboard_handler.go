@@ -137,7 +137,7 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 	shareUrl := "https://torro.cat" // Default to homepage
 	if viewType == "personal" && len(entries) > 0 {
 		shareText = h.generateShareText(entries, category)
-		shareUrl = fmt.Sprintf("https://torro.cat/leaderboard?view=personal&category=%s", category)
+		shareUrl = withVia(fmt.Sprintf("https://torro.cat/leaderboard?view=personal&category=%s", category), "leaderboard")
 	}
 
 	content := LeaderboardContent{
