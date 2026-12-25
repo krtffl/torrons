@@ -230,6 +230,7 @@ func (srv *Server) Run() error {
 
 	// User tracking middleware - identifies users via cookies
 	r.Use(srv.handler.UserMiddleware)
+	r.Use(srv.handler.ArrivalMiddleware)
 
 	assets, err := fs.Sub(torrons.Public, "public")
 	if err != nil {
@@ -496,6 +497,9 @@ func (srv *Server) Run() error {
 		MaxHeaderBytes: 1 << 20, // 1 MB
 	}
 
+	if srv.handler.arrivalRepo != nil {
+		go srv.handler.runArrivalCleanup(srv.ctx)
+	}
 	if srv.indexNowKey != "" {
 		go srv.handler.runIndexNowPinger(srv.ctx, srv.indexNowKey)
 	}

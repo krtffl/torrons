@@ -129,6 +129,8 @@ type Handler struct {
 	tastingRepo      domain.TastingRepo
 	leagueRepo       domain.LeagueRepo
 	adminToken       string
+	// arrivalRepo is nil until EnableArrivals.
+	arrivalRepo domain.ArrivalRepo
 	// game is the 2.0 game, nil while it is switched off.
 	game *game.Service
 }
