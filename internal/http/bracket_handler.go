@@ -28,35 +28,20 @@ import (
 // Phase 1 pairing/vote/result code, and vice versa.
 
 // BracketTorroView is a torró as displayed within a bracket match or as
-// bracket champion.
+// bracket champion. Won and Lost stay false until its match is decided.
 type BracketTorroView struct {
-	Id    string
-	Name  string
-	Image string
-	Seed  int
+	Id   string
+	Name string
+	Seed int
+	Won  bool
+	Lost bool
 }
 
-// BracketMatchView is a single match ready for template rendering.
-// Torro1Won / Torro2Won are plain bools (rather than leaving the template
-// to compare IDs against a possibly-nil Winner pointer) so bracket.html
-// doesn't need any nil-safety logic to render a winner badge.
+// BracketMatchView is a single match of the overview. Second is nil for a
+// bye.
 type BracketMatchView struct {
-	Id        string
-	Round     int
-	Slot      int
-	Status    string
-	IsBye     bool
-	Decided   bool
-	Torro1    BracketTorroView
-	Torro2    *BracketTorroView // nil for a bye
-	Torro1Won bool
-	Torro2Won bool
-	// OnConfirmedPath is true for a decided match whose winner hasn't lost
-	// any later match yet - the desktop tree traces this as the burgundy
-	// "confirmed" thread toward the champion (or toward a still-open
-	// final). Only ever set on the overview page; the single-match vote
-	// card doesn't render the tree, so it's left at its zero value there.
-	OnConfirmedPath bool
+	First  BracketTorroView
+	Second *BracketTorroView
 }
 
 // BracketRoundView groups matches by round for the overview page.
@@ -87,7 +72,10 @@ type BracketVoteContent struct {
 	Completed     bool
 	ChampionName  string
 	NoMoreMatches bool
-	Match         *BracketMatchView
+	// Sides is the open match being voted, nil in every other state.
+	Sides []DuelSide
+	// Status says what the vote just cast did, "" when nothing was.
+	Status string
 }
 
 // bracketOverview handles GET /bracket/{classId}: current round, every
@@ -140,7 +128,6 @@ func (h *Handler) bracketOverview(w http.ResponseWriter, r *http.Request) {
 	}
 
 	getTorro := h.torroFetcher(ctx)
-	alive := confirmedPathWinners(matches)
 
 	roundsByNumber := make(map[int][]BracketMatchView)
 	maxRound := 0
@@ -150,13 +137,6 @@ func (h *Handler) bracketOverview(w http.ResponseWriter, r *http.Request) {
 			logger.Error("[Handler - BracketOverview] Couldn't build match view for %s. %v", m.Id, err)
 			render.Render(w, r, domain.ErrInternal(err))
 			return
-		}
-		if view.Decided {
-			winnerId := view.Torro1.Id
-			if view.Torro2Won {
-				winnerId = view.Torro2.Id
-			}
-			view.OnConfirmedPath = alive[winnerId]
 		}
 		roundsByNumber[m.Round] = append(roundsByNumber[m.Round], view)
 		if m.Round > maxRound {
@@ -176,10 +156,9 @@ func (h *Handler) bracketOverview(w http.ResponseWriter, r *http.Request) {
 	if bracket.ChampionId != nil {
 		if champ, err := getTorro(*bracket.ChampionId); err == nil {
 			content.Champion = &BracketTorroView{
-				Id:    champ.Id,
-				Name:  champ.Name,
-				Image: champ.Image,
-				Seed:  seedByTorro[champ.Id],
+				Id:   champ.Id,
+				Name: champ.Name,
+				Seed: seedByTorro[champ.Id],
 			}
 		}
 	}
@@ -222,15 +201,15 @@ func (h *Handler) bracketVote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.serveBracketVoteCard(w, r, classId, userId)
+	h.serveBracketVoteCard(w, r, classId, userId, "")
 }
 
 // serveBracketVoteCard renders the current voting state for a class: a
 // random still-open match, or a message if none are left for this viewer,
 // or the champion if the bracket already concluded.
-func (h *Handler) serveBracketVoteCard(w http.ResponseWriter, r *http.Request, classId string, userId string) {
+func (h *Handler) serveBracketVoteCard(w http.ResponseWriter, r *http.Request, classId, userId, status string) {
 	ctx := r.Context()
-	content := BracketVoteContent{HX: isHX(r), ClassId: classId}
+	content := BracketVoteContent{HX: isHX(r), ClassId: classId, Status: status}
 
 	bracket, err := h.bracketRepo.GetLatestByClass(ctx, classId)
 	if err != nil {
@@ -270,22 +249,36 @@ func (h *Handler) serveBracketVoteCard(w http.ResponseWriter, r *http.Request, c
 		return
 	}
 
-	entries, err := h.bracketRepo.ListEntries(ctx, bracket.Id)
+	content.Sides, err = h.matchSides(ctx, match)
 	if err != nil {
-		logger.Error("[Handler - BracketVote] Couldn't list entries for bracket %s. %v", bracket.Id, err)
+		logger.Error("[Handler - BracketVote] Couldn't load match %s. %v", match.Id, err)
 		render.Render(w, r, domain.ErrInternal(err))
 		return
 	}
 
-	view, err := buildMatchView(match, seedMap(entries), h.torroFetcher(ctx))
-	if err != nil {
-		logger.Error("[Handler - BracketVote] Couldn't build match view. %v", err)
-		render.Render(w, r, domain.ErrInternal(err))
-		return
-	}
-
-	content.Match = &view
 	h.renderBracketVotePage(w, r, content)
+}
+
+// matchSides describes an open match as the two cards to vote on. Byes are
+// decided when a round is created, so an open match always has two.
+func (h *Handler) matchSides(ctx context.Context, match *domain.BracketMatch) ([]DuelSide, error) {
+	if match.Torro2Id == nil {
+		return nil, fmt.Errorf("open match %s has a single torró", match.Id)
+	}
+	a, err := h.torroRepo.Get(ctx, match.Torro1Id)
+	if err != nil {
+		return nil, err
+	}
+	b, err := h.torroRepo.Get(ctx, *match.Torro2Id)
+	if err != nil {
+		return nil, err
+	}
+	sides := newSides(a, b)
+	for i := range sides {
+		sides[i].VoteURL = fmt.Sprintf("/bracket/match/%s/vote?winner=%s", match.Id, sides[i].Id)
+		sides[i].Target = "#duel"
+	}
+	return sides[:], nil
 }
 
 func (h *Handler) renderBracketVotePage(w http.ResponseWriter, r *http.Request, content BracketVoteContent) {
@@ -404,7 +397,11 @@ func (h *Handler) bracketMatchVote(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.serveBracketVoteCard(w, r, bracket.ClassId, userId)
+	status := "El teu vot s'ha desat."
+	if winner, err := h.torroRepo.Get(ctx, winnerId); err == nil {
+		status = fmt.Sprintf("Has triat %s, %s.", winner.BrandName, winner.Name)
+	}
+	h.serveBracketVoteCard(w, r, bracket.ClassId, userId, status)
 }
 
 // checkAndAdvanceIfRoundFullyVoted resolves and cascades the bracket's
@@ -869,34 +866,6 @@ func totalVotes(votes map[string]int) int {
 	return total
 }
 
-// confirmedPathWinners returns the set of torró IDs still alive in this
-// bracket - winners of every match they've played so far. A decided match
-// sits on the "confirmed" desktop-tree path exactly when its own winner is
-// in this set; the moment a torró loses a later match, every earlier match
-// that produced them reverts to neutral, since their thread is cut.
-func confirmedPathWinners(matches []*domain.BracketMatch) map[string]bool {
-	eliminated := make(map[string]bool)
-	for _, m := range matches {
-		if m.WinnerId == nil || m.Torro2Id == nil {
-			continue // undecided, or a bye with no loser
-		}
-		loser := m.Torro1Id
-		if *m.WinnerId == m.Torro1Id {
-			loser = *m.Torro2Id
-		}
-		eliminated[loser] = true
-	}
-
-	alive := make(map[string]bool)
-	for _, m := range matches {
-		if m.WinnerId == nil || eliminated[*m.WinnerId] {
-			continue
-		}
-		alive[*m.WinnerId] = true
-	}
-	return alive
-}
-
 // decideMatchWinner tallies a match's votes and returns the winning
 // torró's ID. A tie (including 0-0, which happens when force-advancing an
 // untouched match) is broken by the lower original seed number - i.e. the
@@ -936,39 +905,22 @@ func decideMatchWinner(match *domain.BracketMatch, votes map[string]int, seedByT
 // buildMatchView assembles the display view for a match, fetching torró
 // details through getTorro (see torroFetcher).
 func buildMatchView(m *domain.BracketMatch, seedByTorro map[string]int, getTorro func(string) (*domain.Torro, error)) (BracketMatchView, error) {
-	t1, err := getTorro(m.Torro1Id)
-	if err != nil {
-		return BracketMatchView{}, err
-	}
-
-	view := BracketMatchView{
-		Id:     m.Id,
-		Round:  m.Round,
-		Slot:   m.Slot,
-		Status: m.Status,
-		IsBye:  m.IsBye(),
-		Torro1: BracketTorroView{Id: t1.Id, Name: t1.Name, Image: t1.Image, Seed: seedByTorro[t1.Id]},
-	}
-
-	if m.Torro2Id != nil {
-		t2, err := getTorro(*m.Torro2Id)
+	side := func(id string) (BracketTorroView, error) {
+		t, err := getTorro(id)
 		if err != nil {
-			return BracketMatchView{}, err
+			return BracketTorroView{}, err
 		}
-		view.Torro2 = &BracketTorroView{Id: t2.Id, Name: t2.Name, Image: t2.Image, Seed: seedByTorro[t2.Id]}
+		decided := m.WinnerId != nil
+		won := decided && *m.WinnerId == id
+		return BracketTorroView{Id: id, Name: t.Name, Seed: seedByTorro[id], Won: won, Lost: decided && !won}, nil
 	}
 
-	if m.WinnerId != nil {
-		view.Decided = true
-		switch {
-		case *m.WinnerId == view.Torro1.Id:
-			view.Torro1Won = true
-		case view.Torro2 != nil && *m.WinnerId == view.Torro2.Id:
-			view.Torro2Won = true
-		}
+	first, err := side(m.Torro1Id)
+	if err != nil || m.Torro2Id == nil {
+		return BracketMatchView{First: first}, err
 	}
-
-	return view, nil
+	second, err := side(*m.Torro2Id)
+	return BracketMatchView{First: first, Second: &second}, err
 }
 
 // torroFetcher returns a request-scoped, memoized torró getter so pages

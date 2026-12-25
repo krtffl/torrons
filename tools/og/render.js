@@ -12,12 +12,12 @@ const fs = require('fs');
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'public/fonts', f)).toString('base64');
 
 const cards = [
-  ['site', 'El referèndum del torró', 'Quin és el millor torró?', 'Vota a cegues, cara a cara. Tu tries.'],
-  ['supermercats', 'Lliga dels supers, Nadal 2026', 'Quin és el millor torró de supermercat?', 'Mercadona, Lidl, Carrefour, Dia, Aldi… a cegues'],
+  ['site', 'El referèndum del torró', 'Quin és el millor torró?', 'Dues marques, cara a cara. Tu tries.'],
+  ['supermercats', 'Lliga dels supers, Nadal 2026', 'Quin és el millor torró de supermercat?', 'Mercadona, Lidl, Carrefour, Dia, Aldi… cara a cara'],
   ['marques', 'Lliga de marques, Nadal 2026', 'Quina marca fa el millor torró?', 'Fabricants i marques de súper, cara a cara'],
-  ['nadal-2026-ca', 'Rànquing Nadal 2026', 'El rànquing de torrons de la gent', 'Totes les marques, a cegues. Es tanca la nit de Reis.'],
-  ['nadal-2026-es', 'Ranking Navidad 2026', 'El ranking de turrones de la gente', 'Todas las marcas, a ciegas. Se cierra la noche de Reyes.'],
-  ['vota', 'Vota a cegues', 'Dos torrons. Tu tries.', 'Totes les marques, cara a cara: torro.cat/vota'],
+  ['nadal-2026-ca', 'Rànquing Nadal 2026', 'El rànquing de torrons de la gent', 'Totes les marques, cara a cara. Es tanca la nit de Reis.'],
+  ['nadal-2026-es', 'Ranking Navidad 2026', 'El ranking de turrones de la gente', 'Todas las marcas, cara a cara. Se cierra la noche de Reyes.'],
+  ['vota', 'Vota', 'Dos torrons. Tu tries.', 'Totes les marques, cara a cara: torro.cat/vota'],
 ];
 
 // Style guide v2 (direction A "Guia"): almond paper, cocoa ink, Young Serif

@@ -74,36 +74,12 @@ func (h *Handler) embedLeaderboard(w http.ResponseWriter, r *http.Request) {
 		listClassId = ""
 	}
 
-	torrons, err := h.torroRepo.ListFiltered(r.Context(), listClassId, domain.TorroFilter{})
+	entries, err := h.communityRanking(r.Context(), listClassId, domain.TorroFilter{}, limit)
 	if err != nil {
-		logger.Error("[Handler - EmbedLeaderboard] Couldn't fetch torrons. %v", err)
+		logger.Error("[Handler - EmbedLeaderboard] Couldn't build the ranking. %v", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
-
-	entries := make([]LeaderboardEntry, 0, limit)
-	rank := 1
-	for _, torron := range torrons {
-		// Skip discontinued products
-		if torron.Discontinued {
-			continue
-		}
-
-		entries = append(entries, LeaderboardEntry{
-			Rank:        rank,
-			TorronId:    torron.Id,
-			TorronName:  torron.Name,
-			TorronImage: torron.Image,
-			Rating:      torron.Rating,
-		})
-		rank++
-
-		if len(entries) >= limit {
-			break
-		}
-	}
-
-	entries = calculateRatingPercentages(entries)
 
 	buf := h.bpool.Get()
 	defer h.bpool.Put(buf)

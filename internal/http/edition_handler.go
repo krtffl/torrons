@@ -45,18 +45,6 @@ var editions = []edition{
 	},
 }
 
-// closedEditionAt returns the last played season's edition once its vote has
-// closed, nil before that and from November, when the next season starts. Voting itself never
-// closes; pages use this to say so.
-func closedEditionAt(now time.Time) *edition {
-	for i := range editions {
-		if ed := &editions[i]; ed.Year == lastSeasonYearAt(now) && !now.Before(ed.Cutoff) {
-			return ed
-		}
-	}
-	return nil
-}
-
 // editionTopBrands caps the brand table: the edition is a summary, the full
 // league lives at /marques.
 const editionTopBrands = 10
@@ -71,6 +59,8 @@ type EditionType struct {
 	Rows []ProductRow
 	// Tie is true when the top two are within the margin of error.
 	Tie bool
+	// Podium is Rows as drawn.
+	Podium TopCard
 }
 
 // EditionContent is the payload for edition.html.
@@ -95,6 +85,9 @@ type EditionContent struct {
 	Brands []BrandRow
 	Supers []BrandRow
 	Types  []EditionType
+	// BrandTable and SuperTable are the same leagues as drawn.
+	BrandTable RankTable
+	SuperTable RankTable
 	// BrandTie / SuperTie flag a technical tie at the top of each league.
 	BrandTie bool
 	SuperTie bool
@@ -196,32 +189,36 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	c.AsOfISO = s.At.In(madrid).Format("2006-01-02")
 
 	league := buildBrandLeague(s.Products, s.Brands, "")
-	c.BrandTie = len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1])
+	c.BrandTie = len(league) > 1 && !league[0].LowData() && !league[1].LowData() && brandsTooClose(league[0], league[1])
 	if len(league) > editionTopBrands {
 		league = league[:editionTopBrands]
 	}
 	c.Brands = league
 	c.Supers = buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand)
-	c.SuperTie = len(c.Supers) > 1 && !c.Supers[1].LowData() && brandsTooClose(c.Supers[0], c.Supers[1])
+	c.SuperTie = len(c.Supers) > 1 && !c.Supers[0].LowData() && !c.Supers[1].LowData() && brandsTooClose(c.Supers[0], c.Supers[1])
+
+	c.BrandTable = brandTable(c.Brands, lang)
+	c.SuperTable = brandTable(c.Supers, lang)
 
 	for _, id := range arenaTypes {
 		t := s.productType(id)
 		if t == nil {
 			continue
 		}
-		rows := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Type == id })
+		rows := s.ofType(id)
 		if len(rows) == 0 {
 			continue
 		}
-		et := EditionType{Id: id, Name: shortName(t.NameCa)}
+		et := EditionType{Id: id, Name: typeOf(id, t.NameCa).Singular}
 		if es {
 			et.Name = shortName(t.NameEs)
 		}
-		et.Tie = len(rows) > 1 && !rows[1].LowData() && tooClose(rows[0].ProductStanding, rows[1].ProductStanding)
+		et.Tie = len(rows) > 1 && !rows[0].LowData() && !rows[1].LowData() && tooClose(rows[0].ProductStanding, rows[1].ProductStanding)
 		if len(rows) > editionTopPerType {
 			rows = rows[:editionTopPerType]
 		}
 		et.Rows = rows
+		et.Podium = editionPodium(et, es)
 		c.Types = append(c.Types, et)
 	}
 
@@ -236,7 +233,7 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	}
 	c.Lead = editionLead(c, es)
 	c.Share = ShareBar{URL: siteBaseURL + c.Path, Lang: lang}
-	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=2", ed.Year, lang)
+	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=3", ed.Year, lang)
 	switch {
 	case es && live:
 		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... Vota antes de Reyes", ed.Year)
@@ -248,6 +245,26 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 		c.Share.Text = fmt.Sprintf("Els millors torrons de Nadal %d, segons %s duels", ed.Year, thousands(s.Duels))
 	}
 	return c
+}
+
+func editionPodium(t EditionType, es bool) TopCard {
+	card := TopCard{Title: "Millor " + lowerFirst(t.Name), TypeId: t.Id, Path: "/tipus/" + t.Id, More: "Rànquing complet"}
+	if es {
+		card.Title, card.More = "Mejor "+lowerFirst(t.Name), "Ranking completo"
+	}
+	switch {
+	case t.Tie && es:
+		card.Tie = "Empate técnico"
+	case t.Tie:
+		card.Tie = "Empat tècnic"
+	}
+	for _, p := range t.Rows {
+		card.Rows = append(card.Rows, TopRow{
+			Title: p.BrandName, Sub: p.Name, Path: "/torro/" + p.Id,
+			Wins: p.WinsInTen(), Provisional: p.LowData(),
+		})
+	}
+	return card
 }
 
 // editionLead is the direct answer the page opens with: the best brand and

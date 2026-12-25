@@ -9,7 +9,7 @@
     <link rel="canonical" href="https://torro.cat/torro/{{ .Torro.Id }}">
 
     <!-- Product entity for this torró. Deliberately WITHOUT aggregateRating:
-         our ELO score isn't a review-scale rating, and self-collected scores
+         our ranking isn't a review-scale rating, and self-collected scores
          on ranked content risk Google's review-snippet policies. The brand is
          the product's brand (from "Brands"), which is accurate and distinct
          from this site's publisher (the independent Torrorèndum project). -->
@@ -22,7 +22,7 @@
       "image": "https://torro.cat/public/images/{{ .Torro.Image }}",
       {{ if .Torro.HasDescription }}"description": "{{ .Torro.Description }}",{{ end }}
       {{ if .Torro.HasWeight }}"weight": "{{ .Torro.Weight }}",{{ end }}
-      {{ with .Torro.TypeName }}"category": "{{ . }}",{{ end }}
+      {{ with .Torro.Kind }}"category": "{{ . }}",{{ end }}
       "brand": {
         "@type": "Brand",
         "name": "{{ .Torro.BrandName }}"
@@ -36,7 +36,7 @@
       "@type": "BreadcrumbList",
       "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Inici", "item": "https://torro.cat/"},
-        {"@type": "ListItem", "position": 2, "name": "{{ if .Torro.TypePath }}{{ .Torro.TypeName }}{{ else }}{{ .Torro.BrandName }}{{ end }}", "item": "https://torro.cat{{ if .Torro.TypePath }}{{ .Torro.TypePath }}{{ else }}/marques/{{ .Torro.Brand }}{{ end }}"},
+        {"@type": "ListItem", "position": 2, "name": "{{ if .Torro.TypePath }}{{ .Torro.KindPlural }}{{ else }}Marques{{ end }}", "item": "https://torro.cat{{ if .Torro.TypePath }}{{ .Torro.TypePath }}{{ else }}/marques{{ end }}"},
         {"@type": "ListItem", "position": 3, "name": "{{ .Torro.Name }}", "item": "https://torro.cat/torro/{{ .Torro.Id }}"}
       ]
     }
@@ -50,7 +50,7 @@
     <!-- Product photo (not the generic site card): shares of a product page
          should show the product. Dimensions vary per photo, so no
          og:image:width/height here. -->
-    <meta property="og:image" content="{{ if hasSuffix .Torro.Image ".svg" }}https://torro.cat/public/assets/og/site.png?v=2{{ else }}https://torro.cat/public/images/{{ .Torro.Image }}{{ end }}">
+    <meta property="og:image" content="{{ if hasSuffix .Torro.Image ".svg" }}https://torro.cat/public/assets/og/site.png?v=3{{ else }}https://torro.cat/public/images/{{ .Torro.Image }}{{ end }}">
     <meta property="og:locale" content="ca_ES">
     <meta property="og:site_name" content="torrorèndum {{ seasonYear }}">
 
@@ -59,31 +59,17 @@
     <meta name="twitter:url" content="https://torro.cat/torro/{{ .Torro.Id }}">
     <meta name="twitter:title" content="{{ .Torro.Name | lower }}, {{ .Torro.Seller | lower }}">
     <meta name="twitter:description" content="{{ .Torro.SearchDesc }}">
-    <meta name="twitter:image" content="{{ if hasSuffix .Torro.Image ".svg" }}https://torro.cat/public/assets/og/site.png?v=2{{ else }}https://torro.cat/public/images/{{ .Torro.Image }}{{ end }}">
+    <meta name="twitter:image" content="{{ if hasSuffix .Torro.Image ".svg" }}https://torro.cat/public/assets/og/site.png?v=3{{ else }}https://torro.cat/public/images/{{ .Torro.Image }}{{ end }}">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>{{ .Torro.SearchTitle }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
-      {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
-          {{ template "torro-detail" . }}
-      </div>
-      {{ template "footer" . }}
+  <body>
+    {{ template "header" . }}
+    <main id="main-content" tabindex="-1">
+        {{ template "torro-detail" . }}
+    </main>
+    {{ template "footer" . }}
   </body>
 </html>
 {{ else }}
@@ -91,193 +77,69 @@
 {{ end }}
 
 {{ define "torro-detail" }}
-<div id="torro-detail-container" class="torro-detail-page">
-    <div class="torro-detail-topline">
-        <a class="torro-back-link"
-           href="/leaderboard"
-           hx-get="/leaderboard"
-           hx-boost="true"
-           hx-target="#main-content"
-           hx-push-url="/leaderboard"
-           aria-label="Torna a la classificació"><span aria-hidden="true">&larr;</span> Torna a la classificació</a>
-        <span class="torro-detail-kicker">Fitxa del producte</span>
+{{ $t := .Torro }}
+<article class="wrap product">
+    <div class="product__side">
+        <div class="card product__card">
+            {{ if $t.HasPhoto }}<img class="product__photo" src="/public/images/{{ $t.Image }}" alt="{{ $t.Name }}, {{ de $t.BrandName }}">{{ else if $t.TypeId }}{{ slab $t.TypeId }}{{ end }}
+            <h1 class="display display--s">{{ $t.Seller }}, {{ $t.Name }}</h1>
+            {{ if or $t.Kind $t.HasWeight }}<p>{{ $t.Kind }}{{ if and $t.Kind $t.HasWeight }}, {{ end }}{{ if $t.HasWeight }}{{ $t.Weight }}{{ end }}</p>{{ end }}
+            {{ with $t.Standing }}{{ if .LowData }}<p><span class="pill">Provisional: menys de 20 duels</span></p>{{ end }}{{ end }}
+            {{ if $t.HasDescription }}<p>{{ $t.Description }}</p>{{ end }}
+        </div>
+
+        {{ if or $t.HasDietInfo $t.MainIngredients $t.Allergens $t.HasIntensity }}
+        <section>
+            <h2 class="display display--xs">Què porta</h2>
+            <ul class="tags">
+                {{ if $t.IsVegan }}<li class="pill">Vegà</li>{{ end }}
+                {{ if $t.IsGlutenFree }}<li class="pill">Sense gluten</li>{{ end }}
+                {{ if $t.IsLactoseFree }}<li class="pill">Sense lactosa</li>{{ end }}
+                {{ if $t.IsOrganic }}<li class="pill">Ecològic</li>{{ end }}
+            </ul>
+            {{ if $t.MainIngredients }}<p>Ingredients principals: {{ range $i, $x := $t.MainIngredients }}{{ if $i }}, {{ end }}{{ $x }}{{ end }}.</p>{{ end }}
+            {{ if $t.Allergens }}<p>Al·lèrgens: {{ range $i, $x := $t.Allergens }}{{ if $i }}, {{ end }}{{ $x }}{{ end }}. Comprova'ls sempre a l'envàs.</p>{{ end }}
+            {{ if $t.HasIntensity }}<p>Intensitat de sabor: {{ $t.IntensityLevel }} de 5.</p>{{ end }}
+        </section>
+        {{ end }}
     </div>
 
-    <div class="torro-detail-card">
-      <div class="torro-detail-layout">
-        <div class="torro-detail-photo-col">
-        <div class="torro-photo-wrap">
-            <img class="torro-photo" src="/public/images/{{ .Torro.Image }}" alt="{{ .Torro.Name }} ({{ .Torro.BrandName }})">
-            {{ if .Torro.HasRank }}
-            <span class="torro-rank-chip" aria-label="Posició número {{ .Torro.Rank }} entre els de tipus {{ .Torro.TypeName }}">#{{ .Torro.Rank }}</span>
-            {{ end }}
-        </div>
-        </div>
-        <div class="torro-detail-content-col">
-
-        <div class="torro-detail-heading">
-            <div class="torron-brand">{{ .Torro.Seller }}</div>
-            <h1 class="torro-detail-title">{{ .Torro.Name }}</h1>
-            {{ if .Torro.HasDescription }}
-            <p class="torro-description">{{ .Torro.Description }}</p>
-            {{ end }}
-        </div>
-
-        {{ with .Torro.VoteURL }}
-        <div class="torro-vote">
-            <a class="btn league-cta-btn" href="{{ . }}">L'has tastat? Vota'l</a>
-            <p class="torro-cta-note">Un duel contra un altre torró, sense registrar-te.</p>
-        </div>
-        {{ end }}
-        {{ if .Torro.Discontinued }}<p class="torro-description">Aquest torró ja no es ven i no surt al rànquing.</p>{{ end }}
-
-        {{ if or .Torro.HasWeight .Torro.HasPrice }}
-        <div class="torro-spec-row">
-            {{ if .Torro.HasWeight }}
-            <div class="torro-spec-item">
-                <span class="torro-spec-value">{{ .Torro.Weight }}</span>
-                <span class="torro-spec-label">Pes</span>
-            </div>
-            {{ end }}
-            {{ if and .Torro.HasWeight .Torro.HasPrice }}<div class="torro-spec-divider" aria-hidden="true"></div>{{ end }}
-            {{ if .Torro.HasPrice }}
-            <div class="torro-spec-item">
-                <span class="torro-spec-value">{{ eur .Torro.Price }} &euro;</span>
-                <span class="torro-spec-label">Preu{{ with .Torro.PriceAt }} a {{ . }}{{ end }}</span>
-            </div>
-            <div class="torro-spec-divider" aria-hidden="true"></div>
-            <div class="torro-spec-item">
-                <span class="torro-spec-value">{{ eur .Torro.EurPerKg }} &euro;</span>
-                <span class="torro-spec-label">Per quilo</span>
-            </div>
-            {{ end }}
-        </div>
+    <div class="product__main">
+        {{ with $t.Standing }}
+        <dl class="stats-grid">
+            {{ if $t.Of }}<div><dt>De {{ $t.Of }} {{ lower $t.KindPlural }}</dt><dd>{{ ordinal .Rank }}</dd></div>{{ end }}
+            <div><dt>Duels que guanyaria, de cada 10</dt><dd>{{ tenth .WinsInTen }}</dd></div>
+            {{ if .HasPrice }}<div><dt>Preu{{ with $t.PriceSite }} a {{ . }}{{ end }}{{ with $t.PriceDate }}, {{ . }}{{ end }}</dt><dd>{{ if gt .EurPerKg 0.0 }}{{ eur .EurPerKg }} €/kg{{ else }}{{ eur .Price }} €{{ end }}</dd></div>{{ end }}
+            <div><dt>Duels fets fins ara</dt><dd>{{ thousands .Duels }}</dd></div>
+        </dl>
+        {{ else }}
+        <p class="lead">Aquest torró ja no es ven i no surt al rànquing.</p>
         {{ end }}
 
-        {{ if .Torro.HasIntensity }}
-        <div class="torro-intensity-card">
-            <div class="torro-intensity-head">
-                <span class="torro-eyebrow">Intensitat de sabor</span>
-                <span class="torro-intensity-descriptor">{{ if eq .Torro.IntensityLevel 1 }}molt suau{{ else if eq .Torro.IntensityLevel 2 }}suau{{ else if eq .Torro.IntensityLevel 3 }}equilibrat{{ else if eq .Torro.IntensityLevel 4 }}cruixent{{ else }}molt cruixent{{ end }}</span>
-            </div>
-            <div class="torro-intensity-bar" role="img" aria-label="Intensitat {{ .Torro.IntensityLevel }} de 5">
-                {{ range .Torro.IntensityDots }}<span class="torro-intensity-seg{{ if . }} is-filled{{ end }}" aria-hidden="true"></span>{{ end }}
-            </div>
-        </div>
-        {{ end }}
+        {{ with $t.VoteURL }}<a class="button" href="{{ . }}">Posa'l a prova en un duel</a>{{ end }}
+        {{ if $t.HasProductUrl }}<a class="button button--line" href="{{ $t.ProductUrl }}" target="_blank" rel="noopener noreferrer">A la botiga {{ de $t.BrandName }}</a>{{ end }}
 
-        {{ if or .Torro.HasDietInfo .Torro.MainIngredients .Torro.Allergens }}
-        <div class="torro-info-card">
-            {{ if .Torro.HasDietInfo }}
-            <span class="torro-eyebrow">Al·lèrgens i dieta</span>
-            <div class="torro-diet-grid" role="group" aria-label="Informació dietètica">
-                {{ if .Torro.IsVegan }}
-                <div class="torro-diet-item">
-                    <span class="torro-diet-icon is-active torro-diet-icon-leaf" aria-hidden="true"></span>
-                    <span class="torro-diet-label">Vegà</span>
-                </div>
+        {{ if $t.Neighbours }}
+        <section>
+            <h2 class="display display--xs">Al rànquing</h2>
+            <ol class="neighbours">
+                {{ range $t.Neighbours }}
+                <li><a href="/torro/{{ .Id }}"{{ if eq .Id $t.Id }} aria-current="page"{{ end }}><span>{{ .Rank }}</span><span>{{ .BrandName }}<span class="muted">{{ .Name }}</span>{{ if .LowData }}<span class="pill">Provisional</span>{{ end }}</span><span>{{ tenth .WinsInTen }}</span></a></li>
                 {{ end }}
-                {{ if .Torro.IsGlutenFree }}
-                <div class="torro-diet-item">
-                    <span class="torro-diet-icon is-active torro-diet-icon-crossed" aria-hidden="true"></span>
-                    <span class="torro-diet-label">Sense gluten</span>
-                </div>
-                {{ end }}
-                {{ if .Torro.IsLactoseFree }}
-                <div class="torro-diet-item">
-                    <span class="torro-diet-icon is-active torro-diet-icon-crossed" aria-hidden="true"></span>
-                    <span class="torro-diet-label">Sense lactosa</span>
-                </div>
-                {{ end }}
-                {{ if .Torro.IsOrganic }}
-                <div class="torro-diet-item">
-                    <span class="torro-diet-icon is-active torro-diet-icon-stamp" aria-hidden="true">ECO</span>
-                    <span class="torro-diet-label">Ecològic</span>
-                </div>
-                {{ end }}
-            </div>
-            {{ end }}
-
-            {{ if .Torro.MainIngredients }}
-            <span class="torro-eyebrow torro-info-card-spaced">Ingredients principals</span>
-            <div class="torro-chip-list">
-                {{ range .Torro.MainIngredients }}<span class="torro-chip">{{ . }}</span>{{ end }}
-            </div>
-            {{ end }}
-
-            {{ if .Torro.Allergens }}
-            <span class="torro-eyebrow torro-info-card-spaced">Al·lèrgens</span>
-            <div class="torro-chip-list">
-                {{ range .Torro.Allergens }}<span class="torro-chip torro-chip-allergen">{{ . }}</span>{{ end }}
-            </div>
-            {{ end }}
-        </div>
+            </ol>
+        </section>
         {{ end }}
 
-        {{ if .Torro.VoteURL }}
-        <div class="torro-rank-card">
-            <div class="torro-rank-head">
-                <span class="torro-rank-dot" aria-hidden="true"></span>
-                <span class="torro-eyebrow">Rànquing{{ with .Torro.TypeName }}: {{ . }}{{ end }}</span>
-            </div>
-            {{ if .Torro.LowData }}
-            <p class="torro-description">{{ if .Torro.Duels }}Només ha jugat {{ .Torro.Duels }} {{ if eq .Torro.Duels 1 }}duel{{ else }}duels{{ end }}{{ else }}Encara no ha jugat cap duel{{ end }}: {{ if .Torro.TypePath }}en calen 20 per dir quin lloc ocupa{{ else }}en calen 20 per donar-li puntuació{{ end }}. El teu vot hi compta molt.</p>
-            {{ else }}
-            <div class="torro-rank-stats">
-                {{ if .Torro.HasRank }}
-                <div class="torro-rank-stat">
-                    <span class="torro-rank-stat-value">#{{ .Torro.Rank }}</span>
-                    <span class="torro-spec-label">Posició</span>
-                </div>
-                <div class="torro-spec-divider" aria-hidden="true"></div>
-                {{ end }}
-                <div class="torro-rank-stat">
-                    <span class="torro-rank-stat-value">{{ printf "%.0f" .Torro.Rating }}</span>
-                    <span class="torro-spec-label">Puntuació</span>
-                </div>
-                <div class="torro-spec-divider" aria-hidden="true"></div>
-                <div class="torro-rank-stat">
-                    <span class="torro-rank-stat-value">{{ thousands .Torro.Duels }}</span>
-                    <span class="torro-spec-label">Duels</span>
-                </div>
-            </div>
-            {{ end }}
-        </div>
+        {{ if or $t.TypeText $t.TypePath }}
+        <section>
+            {{ with $t.TypeText }}<h2 class="display display--xs">Què és: {{ lower $t.Kind }}</h2>
+            <p>{{ . }}</p>{{ end }}
+            {{ with $t.TypePath }}<a class="link" href="{{ . }}">Tots els {{ lower $t.KindPlural }}</a>{{ end }}
+        </section>
         {{ end }}
-
-        <p class="torro-description link-list">Compara'l:
-            <a href="/marques/{{ .Torro.Brand }}">tots els torrons de la marca {{ .Torro.BrandName }}</a>{{ if .Torro.TypePath }}, <a href="{{ .Torro.TypePath }}">{{ .Torro.TypeName }} de totes les marques</a>{{ end }}{{ range .Torro.Flavours }}, <a href="{{ .Path }}">torrons {{ .Name }}</a>{{ end }}.</p>
-
-        {{ if .Torro.HasProductUrl }}
-        <div class="torro-cta-wrap">
-            <a class="torro-cta" href="{{ .Torro.ProductUrl }}" target="_blank" rel="noopener noreferrer">
-                <span class="torro-cta-text">A la botiga de {{ .Torro.BrandName }}</span>
-                <span class="torro-cta-arrow" aria-hidden="true">&rarr;</span>
-            </a>
-            <p class="torro-cta-note">Surts de Torrorèndum cap a la botiga oficial.</p>
-        </div>
+        <a class="link" href="/marques/{{ $t.Brand }}">Tots els torrons {{ de $t.BrandName }}</a>
+        {{ range $t.Flavours }}<a class="link" href="{{ .Path }}">Torrons {{ .Name }}, de totes les marques</a>
         {{ end }}
-        </div>
-      </div>
     </div>
-
-    {{ if .Torro.RelatedTorros }}
-    <div class="torro-related">
-        <h2 class="torro-related-title">Altres torrons semblants</h2>
-        <div class="torro-related-list">
-            {{ range .Torro.RelatedTorros }}
-            <a class="torro-related-item"
-               href="/torro/{{ .Id }}"
-               hx-get="/torro/{{ .Id }}"
-               hx-boost="true"
-               hx-target="#main-content"
-               hx-push-url="/torro/{{ .Id }}">
-                <img class="torro-related-image" src="/public/images/{{ .Image }}" alt="" loading="lazy">
-                <span class="torro-related-name">{{ .Name }}, {{ .BrandName }}</span>
-            </a>
-            {{ end }}
-        </div>
-    </div>
-    {{ end }}
-</div>
+</article>
 {{ end }}

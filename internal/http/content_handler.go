@@ -35,21 +35,39 @@ func (h *Handler) turronAgramuntES(w http.ResponseWriter, r *http.Request) {
 	h.renderStaticPage(w, "turron_agramunt_es.html", isHX(r))
 }
 
-// torroGlossary renders /tipus-de-torrons: a glossary of common torró
-// variety names and terms.
+// GlossaryContent is the payload of glossari.html.
+type GlossaryContent struct {
+	HX    bool
+	Types []TypeTile
+}
+
+// torroGlossary renders /tipus-de-torrons: every type with its ranking, then
+// a glossary of common torró variety names and terms.
 func (h *Handler) torroGlossary(w http.ResponseWriter, r *http.Request) {
 	logger.Info("[Handler - TorroGlossary] Incoming request")
-	h.renderStaticPage(w, "glossari.html", isHX(r))
+	content := GlossaryContent{HX: isHX(r)}
+	if s, err := h.leagueData(r.Context()); err != nil {
+		// The glossary reads fine without the tiles.
+		logger.Warn("[Handler - TorroGlossary] Couldn't load the types. %v", err)
+	} else {
+		content.Types = typeTiles(s)
+	}
+	h.renderCached(w, "glossari.html", content)
 }
 
 // renderStaticPage executes a fully static template (no per-request data
 // beyond the HX flag) shared by every handler in this file, following the
 // same buffer/error-page convention as index() and classes().
 func (h *Handler) renderStaticPage(w http.ResponseWriter, templateName string, hx bool) {
+	h.renderCached(w, templateName, Content{HX: hx})
+}
+
+// renderCached renders a page that is the same for every visitor.
+func (h *Handler) renderCached(w http.ResponseWriter, templateName string, content any) {
 	buf := h.bpool.Get()
 	defer h.bpool.Put(buf)
 
-	if err := h.template.ExecuteTemplate(buf, templateName, Content{HX: hx}); err != nil {
+	if err := h.template.ExecuteTemplate(buf, templateName, content); err != nil {
 		logger.Error("[Handler - StaticPage] Couldn't execute template %s. %v", templateName, err)
 		h.renderErrorPage(w)
 		return

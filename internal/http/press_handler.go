@@ -37,30 +37,25 @@ type PressContent struct {
 	HasMostVoted   bool
 	MostVotedId    string
 	MostVotedName  string
-	MostVotedImage string
 	MostVotedVotes int
 
 	HasBiggestRiser bool
 	RiserId         string
 	RiserName       string
-	RiserImage      string
 	RiserPoints     int // net rating change over the window, rounded; can be negative
 
 	HasClosestDuel  bool
 	DuelAId         string
 	DuelAName       string
-	DuelAImage      string
 	DuelAPercentage int
 	DuelBId         string
 	DuelBName       string
-	DuelBImage      string
 	DuelBPercentage int
 	DuelTotalVotes  int
 
-	HasChampion   bool
-	ChampionId    string
-	ChampionName  string
-	ChampionImage string
+	HasChampion  bool
+	ChampionId   string
+	ChampionName string
 
 	EmbedCategories     []PressEmbedCategory
 	EmbedDefaultClassId string
@@ -78,30 +73,25 @@ type pressStatsBlock struct {
 	HasMostVoted   bool
 	MostVotedId    string
 	MostVotedName  string
-	MostVotedImage string
 	MostVotedVotes int
 
 	HasBiggestRiser bool
 	RiserId         string
 	RiserName       string
-	RiserImage      string
 	RiserPoints     int
 
 	HasClosestDuel  bool
 	DuelAId         string
 	DuelAName       string
-	DuelAImage      string
 	DuelAPercentage int
 	DuelBId         string
 	DuelBName       string
-	DuelBImage      string
 	DuelBPercentage int
 	DuelTotalVotes  int
 
-	HasChampion   bool
-	ChampionId    string
-	ChampionName  string
-	ChampionImage string
+	HasChampion  bool
+	ChampionId   string
+	ChampionName string
 }
 
 // pressStatsCacheTTL is how long a computed pressStatsBlock is served
@@ -153,30 +143,25 @@ func (h *Handler) press(w http.ResponseWriter, r *http.Request) {
 		HasMostVoted:   stats.HasMostVoted,
 		MostVotedId:    stats.MostVotedId,
 		MostVotedName:  stats.MostVotedName,
-		MostVotedImage: stats.MostVotedImage,
 		MostVotedVotes: stats.MostVotedVotes,
 
 		HasBiggestRiser: stats.HasBiggestRiser,
 		RiserId:         stats.RiserId,
 		RiserName:       stats.RiserName,
-		RiserImage:      stats.RiserImage,
 		RiserPoints:     stats.RiserPoints,
 
 		HasClosestDuel:  stats.HasClosestDuel,
 		DuelAId:         stats.DuelAId,
 		DuelAName:       stats.DuelAName,
-		DuelAImage:      stats.DuelAImage,
 		DuelAPercentage: stats.DuelAPercentage,
 		DuelBId:         stats.DuelBId,
 		DuelBName:       stats.DuelBName,
-		DuelBImage:      stats.DuelBImage,
 		DuelBPercentage: stats.DuelBPercentage,
 		DuelTotalVotes:  stats.DuelTotalVotes,
 
-		HasChampion:   stats.HasChampion,
-		ChampionId:    stats.ChampionId,
-		ChampionName:  stats.ChampionName,
-		ChampionImage: stats.ChampionImage,
+		HasChampion:  stats.HasChampion,
+		ChampionId:   stats.ChampionId,
+		ChampionName: stats.ChampionName,
 	}
 
 	// EmbedCategories depends only on the fixed 5-row class catalog, but is
@@ -277,7 +262,6 @@ func (h *Handler) computePressStats(ctx context.Context) (pressStatsBlock, error
 		block.HasMostVoted = true
 		block.MostVotedId = mostVoted.TorroId
 		block.MostVotedName = mostVoted.Name
-		block.MostVotedImage = mostVoted.Image
 		block.MostVotedVotes = int(math.Round(mostVoted.Value))
 	}
 
@@ -289,7 +273,6 @@ func (h *Handler) computePressStats(ctx context.Context) (pressStatsBlock, error
 		block.HasBiggestRiser = true
 		block.RiserId = riser.TorroId
 		block.RiserName = riser.Name
-		block.RiserImage = riser.Image
 		block.RiserPoints = int(math.Round(riser.Value))
 	}
 
@@ -301,11 +284,9 @@ func (h *Handler) computePressStats(ctx context.Context) (pressStatsBlock, error
 		block.HasClosestDuel = true
 		block.DuelAId = duel.TorroA.TorroId
 		block.DuelAName = duel.TorroA.Name
-		block.DuelAImage = duel.TorroA.Image
 		block.DuelAPercentage = votePercentage(duel.TorroA.Value, duel.TotalVotes)
 		block.DuelBId = duel.TorroB.TorroId
 		block.DuelBName = duel.TorroB.Name
-		block.DuelBImage = duel.TorroB.Image
 		block.DuelBPercentage = votePercentage(duel.TorroB.Value, duel.TotalVotes)
 		block.DuelTotalVotes = duel.TotalVotes
 	}
@@ -324,7 +305,6 @@ func (h *Handler) computePressStats(ctx context.Context) (pressStatsBlock, error
 		block.HasChampion = true
 		block.ChampionId = champion.Id
 		block.ChampionName = champion.Name
-		block.ChampionImage = champion.Image
 	}
 
 	return block, nil

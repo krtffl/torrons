@@ -63,6 +63,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -248,6 +249,7 @@ func TestIntegration_VoteCasting(t *testing.T) {
 		t.Fatalf("failed to create test campaign: %v", err)
 	}
 
+	resetLeagueCache(t)
 	h := &Handler{
 		db:           db,
 		template:     newIntegrationTemplate(t),
@@ -259,6 +261,11 @@ func TestIntegration_VoteCasting(t *testing.T) {
 		userRepo:     userRepo,
 		userEloRepo:  userEloRepo,
 		campaignRepo: campaignRepo,
+
+		// The answer to a vote places the pick in its ranking.
+		leagueRepo:      repository.NewLeagueRepo(db),
+		brandRepo:       repository.NewBrandRepo(db),
+		productTypeRepo: repository.NewProductTypeRepo(db),
 	}
 
 	// torro1 wins: winnerId is passed as the *query string* "id" param,
@@ -392,6 +399,7 @@ func TestIntegration_VoteCasting_NoActiveCampaign(t *testing.T) {
 		t.Fatalf("failed to create test user: %v", err)
 	}
 
+	resetLeagueCache(t)
 	h := &Handler{
 		db:           db,
 		template:     newIntegrationTemplate(t),
@@ -403,6 +411,11 @@ func TestIntegration_VoteCasting_NoActiveCampaign(t *testing.T) {
 		userRepo:     userRepo,
 		userEloRepo:  userEloRepo,
 		campaignRepo: campaignRepo, // no Campaigns rows exist - GetActive will error
+
+		// The answer to a vote places the pick in its ranking.
+		leagueRepo:      repository.NewLeagueRepo(db),
+		brandRepo:       repository.NewBrandRepo(db),
+		productTypeRepo: repository.NewProductTypeRepo(db),
 	}
 
 	target := fmt.Sprintf("/pairings/%s/vote?id=%s", pairing.Id, torro1Id)
@@ -577,6 +590,9 @@ func TestIntegration_BracketLifecycle(t *testing.T) {
 	if voteRec.Code != http.StatusOK {
 		t.Fatalf("bracketMatchVote status = %d, want %d; body: %s", voteRec.Code, http.StatusOK, voteRec.Body.String())
 	}
+	if !strings.Contains(voteRec.Body.String(), `<div id="duel-status" hx-swap-oob="innerHTML">Has triat `) {
+		t.Error("the answer must say what was picked in the status region")
+	}
 
 	// Only one of the two round-1 matches has a vote, so the round isn't
 	// "fully voted" yet -- the bracket must still be sitting at round 1.
@@ -649,6 +665,9 @@ func TestIntegration_BracketLifecycle(t *testing.T) {
 	if finalVoteRec.Code != http.StatusOK {
 		t.Fatalf("final bracketMatchVote status = %d, want %d; body: %s", finalVoteRec.Code, http.StatusOK, finalVoteRec.Body.String())
 	}
+	if !strings.Contains(finalVoteRec.Body.String(), `tabindex="-1" autofocus`) {
+		t.Error("with no duel left, focus must move to the closing message")
+	}
 
 	completed, err := bracketRepo.Get(ctx, bracket.Id)
 	if err != nil {
@@ -665,9 +684,10 @@ func TestIntegration_BracketLifecycle(t *testing.T) {
 	}
 }
 
-// TestIntegration_DuelAroundOneTorro covers the product page's vote link: a duel around one torró avoids opponents the voter hasn't tried,
+// TestIntegration_UntriedAndOwnDuels covers the queries behind the personal
+// pages: a duel around one torró avoids opponents the voter hasn't tried,
 // unless there is no other.
-func TestIntegration_DuelAroundOneTorro(t *testing.T) {
+func TestIntegration_UntriedAndOwnDuels(t *testing.T) {
 	db := setupIntegrationDB(t)
 	ctx := context.Background()
 	pairings := repository.NewPairingRepo(db)
@@ -693,6 +713,9 @@ func TestIntegration_DuelAroundOneTorro(t *testing.T) {
 	if err := tastings.Set(ctx, user.Id, unknown, false); err != nil {
 		t.Fatal(err)
 	}
+	if ids, err := tastings.Untried(ctx, user.Id); err != nil || len(ids) != 1 || ids[0] != unknown {
+		t.Errorf("Untried = %v, %v", ids, err)
+	}
 	for range 10 {
 		p, err := pairings.GetRandomWith(ctx, classId, star, user.Id)
 		if err != nil {
@@ -710,5 +733,19 @@ func TestIntegration_DuelAroundOneTorro(t *testing.T) {
 	}
 	if _, err := pairings.GetRandomWith(ctx, classId, uuid.NewString(), user.Id); err == nil {
 		t.Error("a torró outside the class has no duel")
+	}
+
+	if _, err := db.ExecContext(ctx, `
+        INSERT INTO "Results" ("Id", "Pairing", "Torro1RatingBefore", "Torro2RatingBefore", "Winner", "Torro1RatingAfter", "Torro2RatingAfter", "UserId")
+        SELECT gen_random_uuid()::text, $1, 1500, 1500, $2, 1490, 1510, $3 FROM generate_series(1, 2)`,
+		byOpponent[known], known, user.Id); err != nil {
+		t.Fatal(err)
+	}
+	outcomes, err := repository.NewLeagueRepo(db).UserOutcomes(ctx, user.Id)
+	if err != nil || len(outcomes) != 1 {
+		t.Fatalf("UserOutcomes = %v, %v", outcomes, err)
+	}
+	if o := outcomes[0]; o.Winner != known || o.Loser != star || o.N != 2 {
+		t.Errorf("outcome %+v", o)
 	}
 }

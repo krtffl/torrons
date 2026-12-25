@@ -25,7 +25,7 @@
       "headline": "Torró d'Agramunt vs Torró de Xixona: diferències, IGP i textura",
       "description": "Comparativa neutra i documentada entre el torró d'Agramunt i el torró de Xixona: origen, IGP, textura i ingredients segons les fitxes oficials.",
       "url": "https://torro.cat/torro-agramunt-vs-xixona",
-      "image": "https://torro.cat/public/assets/og/site.png?v=2",
+      "image": "https://torro.cat/public/assets/og/site.png?v=3",
       "datePublished": "2026-07-08",
       "dateModified": "2026-07-15",
       "inLanguage": "ca",
@@ -40,7 +40,7 @@
     <meta property="og:url" content="https://torro.cat/torro-agramunt-vs-xixona">
     <meta property="og:title" content="torrorèndum · torró d'agramunt vs torró de xixona">
     <meta property="og:description" content="comparativa neutra i documentada entre el torró d'agramunt i el torró de xixona: origen, igp, textura i ingredients segons les fitxes oficials.">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -51,30 +51,16 @@
     <meta name="twitter:url" content="https://torro.cat/torro-agramunt-vs-xixona">
     <meta name="twitter:title" content="torrorèndum · torró d'agramunt vs torró de xixona">
     <meta name="twitter:description" content="comparativa neutra i documentada entre el torró d'agramunt i el torró de xixona: origen, igp, textura i ingredients segons les fitxes oficials.">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>torrorèndum · torró d'agramunt vs torró de xixona</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "comparativa" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -83,132 +69,83 @@
 {{ end }}
 
 {{ define "comparativa" }}
-<div id="content-page-container" class="has-rail">
+<div id="content-page-container" class="wrap content">
     {{ template "content-rail" "ca" }}
-    <nav class="content-breadcrumb" aria-label="Camí de navegació"><a href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/">Inici</a><span class="content-breadcrumb-sep" aria-hidden="true">&rsaquo;</span><span aria-current="page">Agramunt vs Xixona</span></nav>
+    <nav class="content-breadcrumb" aria-label="Camí de navegació"><a href="/">Inici</a><span class="content-breadcrumb-sep" aria-hidden="true">&rsaquo;</span><span aria-current="page">Agramunt vs Xixona</span></nav>
     <div class="content-masthead">
-        <span class="content-eyebrow">Comparativa</span>
-        <h1 class="content-title">Torró d'Agramunt vs Torró de Xixona</h1>
-        <p class="content-subtitle">La diferència essencial: el torró d'Agramunt és dur i porós, fet d'ametlla o avellana i embolicat amb pa d'àngel; el de Xixona és tou i untuós, d'ametlla mòlta. Tots dos tenen IGP europea pròpia — Agramunt des del 2002, Xixona des del 1996. Aquí els comparem punt per punt segons les fitxes oficials.</p>
+        <h1 class="display display--l">Torró d'Agramunt vs Torró de Xixona</h1>
+        <p class="lead">La diferència essencial: el torró d'Agramunt és dur i porós, fet d'ametlla o avellana i embolicat amb pa d'àngel; el de Xixona és tou i untuós, d'ametlla mòlta. Tots dos tenen IGP europea pròpia — Agramunt des del 2002, Xixona des del 1996. Aquí els comparem punt per punt segons les fitxes oficials.</p>
     </div>
 
     <div class="content-body">
         <h2>Dues tradicions torroneres, dues fitxes tècniques diferents</h2>
         <p>El torró d'Agramunt i el torró de Xixona apareixen sovint citats junts com a referents del torró català i valencià. Tot i això, es tracta de productes amb denominacions, zones de producció, textures i fitxes tècniques diferents entre si. Cap normativa n'estableix la superioritat d'un sobre l'altre: són dues tradicions artesanals reconegudes de manera independent, amb segles d'història pròpia darrere.</p>
 
-        <div class="comparativa-column-header">
-            <div class="comparativa-column-heading">
-                <span class="comparativa-column-icon comparativa-column-icon--agramunt" aria-hidden="true"></span>
-                <div>
-                    <div class="comparativa-column-name">Torró d'Agramunt</div>
-                    <div class="comparativa-column-meta">1 IGP &middot; Consell Regulador d'Agramunt</div>
-                </div>
-            </div>
-            <div class="comparativa-column-heading">
-                <span class="comparativa-column-icon comparativa-column-icon--xixona" aria-hidden="true"></span>
-                <div>
-                    <div class="comparativa-column-name">Torró de Xixona</div>
-                    <div class="comparativa-column-meta">2 IGP &middot; un mateix consell regulador</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="comparativa-topic">
-            <div class="comparativa-topic-eyebrow"><span class="comparativa-topic-rule" aria-hidden="true"></span>01 &middot; Origen geogràfic</div>
-            <div class="comparativa-topic-grid">
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Agramunt</div>
+        <h2>Origen geogràfic</h2>
+        <div class="grid grid--2">
+                <div class="panel">
+                    <h3>Agramunt</h3>
                     <p>El torró d'Agramunt es fabrica exclusivament al terme municipal d'Agramunt, a la comarca de l'Urgell (província de Lleida, Catalunya). L'elaboració i l'envasat han de tenir lloc dins d'aquest terme municipal per poder-se etiquetar amb la indicació geogràfica corresponent.</p>
                 </div>
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Xixona</div>
+                <div class="panel">
+                    <h3>Xixona</h3>
                     <p>El torró de Xixona (en castellà, Jijona) es fabrica al terme municipal de Xixona, a la comarca de l'Alacantí (província d'Alacant, Comunitat Valenciana). L'elaboració i l'envasat també han de tenir lloc dins d'aquest terme municipal per poder-se etiquetar amb la indicació geogràfica corresponent.</p>
                 </div>
-            </div>
         </div>
 
-        <div class="comparativa-topic">
-            <div class="comparativa-topic-eyebrow"><span class="comparativa-topic-rule" aria-hidden="true"></span>02 &middot; Estatus legal: totes dues són IGP, no DOP</div>
-            <div class="comparativa-topic-grid">
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Agramunt</div>
+        <h2>Estatus legal: totes dues són IGP, no DOP</h2>
+        <div class="grid grid--2">
+                <div class="panel">
+                    <h3>Agramunt</h3>
                     <p>És habitual llegir que aquest torró té denominació d'origen protegida (DOP), però no és exacte: el "Torró d'Agramunt" està registrat a la Unió Europea com a Indicació Geogràfica Protegida (IGP), no com a DOP. Es va inscriure al registre comunitari l'any 2002 (Reglament (CE) núm. 1241/2002).</p>
                 </div>
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Xixona</div>
-                    <div class="comparativa-badges">
-                        <span class="comparativa-badge">IGP &laquo;Jijona&raquo; &middot; tova</span>
-                        <span class="comparativa-badge">IGP &laquo;Turrón de Alicante&raquo; &middot; dura</span>
-                    </div>
+                <div class="panel">
+                    <h3>Xixona</h3>
+                    <p>IGP &laquo;Jijona&raquo;, tova. IGP &laquo;Turrón de Alicante&raquo;, dura.</p>
                     <p>Sota el nom popular "torró de Xixona" hi ha, en realitat, dues IGP diferents gestionades pel mateix consell regulador, amb seu a Xixona, totes dues reconegudes com a IGP l'any 1996, elaborades al mateix municipi però amb fitxes tècniques pròpies.</p>
                 </div>
-            </div>
         </div>
 
-        <div class="comparativa-topic">
-            <div class="comparativa-topic-eyebrow"><span class="comparativa-topic-rule" aria-hidden="true"></span>03 &middot; Textura i mètode d'elaboració</div>
-            <div class="comparativa-topic-grid">
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Agramunt</div>
+        <h2>Textura i mètode d'elaboració</h2>
+        <div class="grid grid--2">
+                <div class="panel">
+                    <h3>Agramunt</h3>
                     <p>El plec de condicions oficial defineix la seva textura com "irregular, tosca, amb porositats i de pasta dura, però es trenca sense esforç", amb una sensació crocant en boca que es fon alhora, i un color "lleugerament marró, daurat". S'elabora coent mel amb sucre o xarop de glucosa en un recipient anomenat perol; s'hi afegeix clara d'ou i, finalment, ametlles o avellanes senceres, prèviament torrades i pelades.</p>
                 </div>
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Xixona</div>
-                    <div class="comparativa-badges">
-                        <span class="comparativa-badge">Jijona &middot; tova</span>
-                        <span class="comparativa-badge">Turrón de Alicante &middot; dura</span>
-                    </div>
+                <div class="panel">
+                    <h3>Xixona</h3>
+                    <p>Jijona, tova. Turrón de Alicante, dura.</p>
                     <p>El plec de condicions de la IGP "Jijona" defineix el producte com una "variedad de turrón de textura blanda": les ametlles torrades es mòlen i es barregen amb la massa ja endurida de xarop caramel·litzat, donant lloc a una pasta de color marró blanquinós amb grànuls d'ametlla distribuïts de manera irregular. La IGP "Turrón de Alicante", en canvi, manté les ametlles senceres torrades encastades dins la massa endurida "a modo de jaspe blanco" i pot anar recoberta amb oblia.</p>
                 </div>
-            </div>
         </div>
 
-        <div class="comparativa-topic">
-            <div class="comparativa-topic-eyebrow"><span class="comparativa-topic-rule" aria-hidden="true"></span>04 &middot; Ingredients i percentatges mínims</div>
-            <div class="comparativa-topic-grid">
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Agramunt</div>
-                    <div class="comparativa-stats">
-                        <div class="comparativa-stat"><div class="comparativa-stat-value">46%</div><div class="comparativa-stat-label">Mínim &middot; Extra</div></div>
-                        <div class="comparativa-stat"><div class="comparativa-stat-value">60%</div><div class="comparativa-stat-label">Mínim &middot; Suprema</div></div>
-                    </div>
+        <h2>Ingredients i percentatges mínims</h2>
+        <div class="grid grid--2">
+                <div class="panel">
+                    <h3>Agramunt</h3>
+                    <dl class="figures"><div><dt>Mínim extra</dt><dd>46%</dd></div><div><dt>Mínim suprema</dt><dd>60%</dd></div></dl>
                     <p>Percentatge mínim d'ametlla o avellana sobre el producte acabat. Mel, mínim 10%; clara d'ou, mínim 1%.</p>
                 </div>
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Xixona</div>
-                    <div class="comparativa-badges">
-                        <span class="comparativa-badge">Jijona &middot; tova</span>
-                    </div>
-                    <div class="comparativa-stats">
-                        <div class="comparativa-stat"><div class="comparativa-stat-value">50%</div><div class="comparativa-stat-label">Mínim &middot; Extra</div></div>
-                        <div class="comparativa-stat"><div class="comparativa-stat-value">64%</div><div class="comparativa-stat-label">Mínim &middot; Suprema</div></div>
-                        <div class="comparativa-stat"><div class="comparativa-stat-value">10%</div><div class="comparativa-stat-label">Mel mínima</div></div>
-                    </div>
-                    <div class="comparativa-badges comparativa-badges--stacked">
-                        <span class="comparativa-badge">Turrón de Alicante &middot; dura</span>
-                    </div>
-                    <div class="comparativa-stats">
-                        <div class="comparativa-stat"><div class="comparativa-stat-value">46%</div><div class="comparativa-stat-label">Mínim &middot; Extra</div></div>
-                        <div class="comparativa-stat"><div class="comparativa-stat-value">60%</div><div class="comparativa-stat-label">Mínim &middot; Suprema</div></div>
-                        <div class="comparativa-stat"><div class="comparativa-stat-value">10%</div><div class="comparativa-stat-label">Mel mínima</div></div>
-                    </div>
+                <div class="panel">
+                    <h3>Xixona</h3>
+                    <p>Jijona, tova.</p>
+                    <dl class="figures"><div><dt>Mínim extra</dt><dd>50%</dd></div><div><dt>Mínim suprema</dt><dd>64%</dd></div><div><dt>Mel mínima</dt><dd>10%</dd></div></dl>
+                    <p>Turrón de Alicante, dura.</p>
+                    <dl class="figures"><div><dt>Mínim extra</dt><dd>46%</dd></div><div><dt>Mínim suprema</dt><dd>60%</dd></div><div><dt>Mel mínima</dt><dd>10%</dd></div></dl>
                     <p>Els tres plecs de condicions fixen percentatges mínims d'ametlla i mel sobre el producte acabat, segons la categoria comercial — dues fitxes de composició separades sota el mateix consell regulador.</p>
                 </div>
-            </div>
         </div>
 
-        <div class="comparativa-topic">
-            <div class="comparativa-topic-eyebrow"><span class="comparativa-topic-rule" aria-hidden="true"></span>05 &middot; Un apunt històric</div>
-            <div class="comparativa-topic-grid">
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Agramunt</div>
+        <h2>Un apunt històric</h2>
+        <div class="grid grid--2">
+                <div class="panel">
+                    <h3>Agramunt</h3>
                     <p>Els documents més antics conservats sobre els torronaires d'Agramunt daten de principis del segle XIX ("Cal Torró"); el mateix plec de condicions assenyala que bona part dels arxius anteriors es van perdre durant la Guerra del Francès. Altres fonts documenten l'ofici de torronaire a Agramunt ja el 1741. El 1984 la Generalitat de Catalunya va crear la "Denominació de Qualitat Turró d'Agramunt", precursora de l'actual IGP, reconeguda per la Unió Europea el 2002.</p>
                 </div>
-                <div class="comparativa-card">
-                    <div class="comparativa-card-label">Xixona</div>
+                <div class="panel">
+                    <h3>Xixona</h3>
                     <p>A Xixona, el gremi torronaire local va constituir el seu Consell Regulador el 1939 per protegir el producte i el seu ús de la marca col·lectiva, i la Denominació Específica es va regular formalment el 1991, abans del reconeixement europeu com a IGP l'any 1996.</p>
                 </div>
-            </div>
         </div>
 
         <h2>Dues maneres legítimes d'entendre el torró</h2>
@@ -216,9 +153,9 @@
     </div>
 
     <nav class="content-cross-links" aria-label="Més pàgines">
-        <a class="content-cross-link" href="/torro-agramunt-igp" hx-get="/torro-agramunt-igp" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-igp">Què és la IGP?</a>
-        <a class="content-cross-link" href="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">Tipus de torrons</a>
-        <a class="content-cross-link" href="/classes" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">Comença a votar</a>
+        <a class="content-cross-link" href="/torro-agramunt-igp">Què és la IGP?</a>
+        <a class="content-cross-link" href="/tipus-de-torrons">Tipus de torrons</a>
+        <a class="content-cross-link" href="/vota">Comença a votar</a>
     </nav>
 </div>
 {{ end }}

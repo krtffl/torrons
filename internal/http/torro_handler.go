@@ -3,6 +3,7 @@ package http
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"unicode/utf8"
 
@@ -20,27 +21,38 @@ import (
 type TorroDetail struct {
 	Brand     string
 	BrandName string
+	// Seller is the brand, with its supermarket for an own-brand:
+	// "Hacendado (Mercadona)". People search for the shop as often as for
+	// the label.
+	Seller string
 
-	Id     string
-	Name   string
-	Image  string
-	Class  string
-	Rating float64
+	Id    string
+	Name  string
+	Image string
 
-	HasRank bool
-	Rank    int
+	// Kind names the product's type and TypeId draws it; both are empty for a
+	// product without one.
+	Kind       string
+	KindPlural string
+	TypeId     string
+	TypeText   string // what this type of torró is
+	TypePath   string
+
+	// Standing is the product's row in the league: figure, duels and the
+	// latest price. nil when it is discontinued.
+	Standing *ProductRow
+	// Of is how many torrons its type ranking holds, 0 if it has none.
+	Of         int
+	Neighbours []ProductRow
+	PriceSite  string // "mercadona.es"
+	PriceDate  string // "desembre del 2026"
+	VoteURL    string
 
 	HasDescription bool
 	Description    string
 
 	HasWeight bool
 	Weight    string
-
-	// Price is the latest shelf price seen, at PriceAt when known.
-	HasPrice bool
-	Price    float64
-	EurPerKg float64
-	PriceAt  string
 
 	HasProductUrl bool
 	ProductUrl    string
@@ -56,28 +68,10 @@ type TorroDetail struct {
 
 	HasIntensity   bool
 	IntensityLevel int
-	IntensityDots  []bool // len 5, true = filled dot
 
-	// TypeId, TypeName ("torró tou") and TypePath are empty for a product
-	// without a like-for-like type.
-	TypeId   string
-	TypeName string
-	TypePath string
-
-	// Seller is the brand, with its supermarket for an own-brand:
-	// "Hacendado (Mercadona)". People search for the shop as often as for
-	// the label.
-	Seller string
-	// Duels is how many duels the published rating rests on; LowData hides
-	// the rank and score until there are enough to mean something.
-	Duels   int
-	LowData bool
-	// VoteURL is a duel that includes this product, "" when it has none.
-	VoteURL      string
+	HasPhoto     bool
 	Discontinued bool
 	Flavours     []flavour
-
-	RelatedTorros []RelatedTorro
 }
 
 // SearchTitle is the <title>: product, brand and shop, which is what people
@@ -87,7 +81,7 @@ func (d TorroDetail) SearchTitle() string {
 	switch {
 	case d.Discontinued:
 		what = "ja no es ven"
-	case d.HasPrice:
+	case d.hasPrice():
 		what = "preu i vots"
 	}
 	title := fmt.Sprintf("%s · %s", d.Name, d.Seller)
@@ -108,21 +102,13 @@ func (d TorroDetail) SearchDesc() string {
 	} else {
 		b.WriteString(" l'has tastat? vota'l en un duel i mira on queda al rànquing.")
 	}
-	if d.HasPrice {
-		fmt.Fprintf(&b, " preu: %s € (%s €/kg).", eur(d.Price), eur(d.EurPerKg))
+	if d.hasPrice() {
+		fmt.Fprintf(&b, " preu: %s € (%s €/kg).", eur(d.Standing.Price()), eur(d.Standing.EurPerKg()))
 	}
 	return strings.ToLower(b.String())
 }
 
-// RelatedTorro is a minimal cross-link entry for other torrons of the same
-// type, shown on the product detail page so it's not an internal-link
-// dead-end.
-type RelatedTorro struct {
-	Id        string
-	Name      string
-	BrandName string
-	Image     string
-}
+func (d TorroDetail) hasPrice() bool { return d.Standing != nil && d.Standing.HasPrice() }
 
 // TorroDetailContent holds data for the product detail page template.
 type TorroDetailContent struct {
@@ -140,7 +126,7 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if strings.Contains(err.Error(), string(domain.NotFoundError)) {
 			logger.Warn("[Handler - TorroDetail] Torró not found: %s", id)
-			http.Error(w, "Torró no trobat", http.StatusNotFound)
+			h.notFound(w, r)
 			return
 		}
 		logger.Error("[Handler - TorroDetail] Couldn't get torro %s. %v", id, err)
@@ -171,50 +157,31 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 	buf.WriteTo(w)
 }
 
-// relatedTorros is how many other products a page links to.
-const relatedTorros = 4
-
-// place fills in what the league knows about the product: brand and shop,
-// price, position among its type, and its neighbours there.
+// place fills in what the league knows about the product.
 func (d *TorroDetail) place(s *leagueSnapshot) {
 	if b := s.brand(d.Brand); b != nil {
 		d.Seller = brandLabel(b.Name, deref(b.Retailer))
 	}
 	if t := s.productType(d.TypeId); t != nil {
-		d.TypeName = lowerFirst(shortName(t.NameCa))
-		if isArenaType(t.Id) {
-			d.TypePath = "/tipus/" + t.Id
-		}
+		d.TypeText = deref(t.Description)
 	}
-	sameType := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Type == d.TypeId })
-	at := -1
-	for i, p := range sameType {
-		if p.Id == d.Id {
-			at = i
-		}
-	}
-	// The products right after this one, wrapping round: every page links
-	// to different ones, so crawlers and visitors reach the whole list, not
-	// the same leaders each time. A product no longer sold starts at the top.
-	for i := 1; i <= len(sameType) && len(d.RelatedTorros) < relatedTorros; i++ {
-		p := sameType[(at+i)%len(sameType)]
-		if p.Id == d.Id {
-			continue
-		}
-		d.RelatedTorros = append(d.RelatedTorros, RelatedTorro{Id: p.Id, Name: p.Name, BrandName: p.BrandName, Image: p.Image})
-	}
-	if at < 0 {
+	if pos, ok := s.position(d.Id); ok {
+		row := pos.Row
+		d.Standing, d.Of, d.Neighbours = &row, pos.Of, pos.neighbours()
+	} else if rows := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Id == d.Id }); len(rows) > 0 {
+		d.Standing = &rows[0]
+	} else {
 		return
 	}
-	own := sameType[at]
-	d.Rating, d.Duels, d.LowData = own.Rating, own.Duels, own.LowData()
-	if d.TypePath != "" && !d.LowData {
-		d.HasRank, d.Rank = true, own.Rank
+	if duelClass(d.TypeId) != "" {
+		d.VoteURL = duelURL(d.Standing.ProductStanding)
 	}
-	if own.HasPrice() {
-		d.HasPrice, d.Price, d.EurPerKg, d.PriceAt = true, own.Price(), own.EurPerKg(), deref(own.PriceRetailer)
+	if src, err := url.Parse(deref(d.Standing.PriceSource)); err == nil {
+		d.PriceSite = strings.TrimPrefix(src.Hostname(), "www.")
 	}
-	d.VoteURL = duelURL(own.ProductStanding)
+	if at := d.Standing.PriceDate; at != nil {
+		d.PriceDate = catalanMonths[at.Month()] + fmt.Sprintf(" del %d", at.Year())
+	}
 }
 
 // newTorroDetail builds the presentation model for the detail page from the
@@ -225,10 +192,11 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 		Id:              t.Id,
 		Brand:           t.Brand,
 		BrandName:       t.BrandName,
+		Seller:          t.BrandName,
+		Discontinued:    t.Discontinued,
+		Flavours:        flavoursOf(t.Name),
 		Name:            t.Name,
 		Image:           t.Image,
-		Class:           t.Class,
-		Rating:          t.Rating,
 		Allergens:       t.Allergens,
 		MainIngredients: t.MainIngredients,
 		IsVegan:         t.IsVegan,
@@ -236,11 +204,15 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 		IsLactoseFree:   t.IsLactoseFree,
 		IsOrganic:       t.IsOrganic,
 		HasDietInfo:     t.IsVegan || t.IsGlutenFree || t.IsLactoseFree || t.IsOrganic,
-		IntensityDots:   make([]bool, 5),
-		TypeId:          deref(t.Type),
-		Seller:          t.BrandName,
-		Discontinued:    t.Discontinued,
-		Flavours:        flavoursOf(t.Name),
+		HasPhoto:        !strings.HasSuffix(t.Image, ".svg"),
+	}
+
+	if id := deref(t.Type); id != "" {
+		kind := typeOf(id, "")
+		detail.TypeId, detail.Kind, detail.KindPlural = id, kind.Singular, kind.Plural
+		if isArenaType(id) {
+			detail.TypePath = "/tipus/" + id
+		}
 	}
 
 	if t.Description != nil && *t.Description != "" {
@@ -248,9 +220,9 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 		detail.Description = *t.Description
 	}
 
-	if t.Weight != nil && *t.Weight != "" {
+	if w := weightLabel(t); w != "" {
 		detail.HasWeight = true
-		detail.Weight = *t.Weight
+		detail.Weight = w
 	}
 
 	if t.ProductUrl != nil && *t.ProductUrl != "" {
@@ -265,9 +237,6 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 		}
 		detail.HasIntensity = true
 		detail.IntensityLevel = level
-		for i := 0; i < level; i++ {
-			detail.IntensityDots[i] = true
-		}
 	}
 
 	return detail

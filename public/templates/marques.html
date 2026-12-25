@@ -65,64 +65,35 @@
     <meta name="twitter:description" content="{{ .MetaDesc | lower }}">
     <meta name="twitter:image" content="https://torro.cat{{ .OGImage }}">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>{{ .PageTitle | lower }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <div id="loading-indicator"></div>
-      {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
-          {{ template "league" . }}
-      </div>
-      {{ template "footer" . }}
+  <body>
+    {{ template "header" . }}
+    <main id="main-content" tabindex="-1">
+        {{ template "league" . }}
+    </main>
+    {{ template "footer" . }}
   </body>
 </html>
 {{ else }}
-      {{ template "league" . }}
+    {{ template "league" . }}
 {{ end }}
 
-{{ define "league-link" }}href="{{ . }}" hx-get="{{ . }}" hx-target="#main-content" hx-push-url="{{ . }}"{{ end }}
-
 {{ define "league" }}
-<div id="content-page-container" class="league-page">
-    <nav class="content-breadcrumb" aria-label="Camí de navegació"><a {{ template "league-link" "/" }}>Inici</a><span class="content-breadcrumb-sep" aria-hidden="true">&rsaquo;</span>{{ if eq .Path "/marques" }}<span aria-current="page">Marques</span>{{ else }}<a {{ template "league-link" "/marques" }}>Marques</a><span class="content-breadcrumb-sep" aria-hidden="true">&rsaquo;</span><span aria-current="page">{{ with .Brand }}{{ .Name }}{{ else }}{{ .Eyebrow }}{{ end }}</span>{{ end }}</nav>
-
-    <div class="content-masthead">
-        <span class="content-eyebrow">{{ .Eyebrow }}</span>
-        <h1 class="content-title">{{ .Title }}</h1>
-        <p class="content-subtitle">{{ .Lead }}
-            <span class="league-asof">Dades del <time datetime="{{ .UpdatedAtISO }}">{{ .UpdatedAt }}</time>.</span></p>
+<div class="wrap page">
+    {{ if or .Brand (eq .Kind "flavour") }}<p class="crumb"><a class="link" href="/marques">Totes les marques</a></p>{{ end }}
+    <div class="page__head">
+        <div>
+            <h1 class="display display--l">{{ .Title }}</h1>
+            <p class="lead">{{ .Lead }}</p>
+        </div>
+        {{ with .TypeId }}{{ slab . }}{{ end }}
     </div>
-
-    <div class="league-cta">
-        <a class="btn league-cta-btn" href="{{ .VoteURL }}" hx-get="{{ .VoteURL }}" hx-target="#main-content">Vota &rarr;</a>
-        <span class="league-cta-note">Dos torrons, tries el teu. Si no l'has tastat, «No l'he provat».</span>
-    </div>
-    {{ template "share-bar" .Share }}
-
-    <nav class="league-tabs" aria-label="Rànquings">
-        <a class="league-tab{{ if eq .Kind "league" }} is-active{{ end }}" {{ template "league-link" "/marques" }}>Totes les marques</a>
-        <a class="league-tab{{ if eq .Kind "supermarkets" }} is-active{{ end }}" {{ template "league-link" "/supermercats" }}>Supermercats</a>
-        <a class="league-tab" {{ template "league-link" "/ranquing-torrons-nadal-2026" }}>Edició Nadal 2026</a>
-        {{ $path := .Path }}{{ range .Types }}<a class="league-tab{{ if eq $path (printf "/tipus/%s" .Id) }} is-active{{ end }}" {{ template "league-link" (printf "/tipus/%s" .Id) }}>{{ .Name }}</a>{{ end }}
-    </nav>
-
-    <p class="league-cta-note link-list">Per sabor: {{ range $i, $f := flavours }}{{ if $i }}, {{ end }}<a {{ template "league-link" $f.Path }}>{{ $f.Name }}</a>{{ end }}.</p>
 
     {{ with .Brand }}
-    <dl class="league-facts">
-        <div><dt>Tipus</dt><dd>{{ if .IsOwnBrand }}Marca de supermercat{{ else if eq .Kind "artisan" }}Obrador artesà{{ else }}Fabricant{{ end }}</dd></div>
+    <dl class="facts">
+        <div><dt>Tipus de marca</dt><dd>{{ if .IsOwnBrand }}Marca de supermercat{{ else if eq .Kind "artisan" }}Obrador artesà{{ else }}Fabricant{{ end }}</dd></div>
         {{ with .Retailer }}<div><dt>Supermercat</dt><dd>{{ . }}</dd></div>{{ end }}
         {{ with .Manufacturer }}<div><dt>Qui el fabrica</dt><dd>{{ . }}</dd></div>{{ end }}
         {{ with .Origin }}<div><dt>Origen</dt><dd>{{ . }}</dd></div>{{ end }}
@@ -130,87 +101,49 @@
     </dl>
     {{ end }}
 
-    {{ if .Brands }}
-    <div class="league-table-wrap">
-        <table class="league-table">
-            <caption class="sr-only">{{ .Title }}</caption>
-            <thead><tr>
-                <th scope="col" class="num">#</th>
-                <th scope="col">Marca</th>
-                <th scope="col" class="num">Puntuació</th>
-                <th scope="col" class="num col-wide">Duels</th>
-                <th scope="col">Millor torró</th>
-                <th scope="col" class="num col-wide">Des de</th>
-            </tr></thead>
-            <tbody>
-            {{ range .Brands }}
-            <tr>
-                <td class="num league-rank">{{ .Rank }}</td>
-                <th scope="row"><a {{ template "league-link" (printf "/marques/%s" .Brand.Id) }}>{{ .Brand.Name }}</a>
-                    {{ with .Brand.Retailer }}<span class="league-sub">{{ . }}</span>{{ end }}</th>
-                <td class="num"><strong>{{ printf "%.0f" .Score }}</strong> <span class="league-margin" title="Interval de confiança del 95%">±{{ printf "%.0f" .Margin }}</span>{{ if .LowData }} <span class="league-lowdata" title="Menys de 20 duels: la puntuació encara és provisional">provisional</span>{{ end }}</td>
-                <td class="num col-wide">{{ .Duels }}</td>
-                <td>{{ with .Best }}<a {{ template "league-link" (printf "/torro/%s" .Id) }}>{{ .Name }}</a>{{ end }}</td>
-                <td class="num col-wide">{{ if gt .CheapestEurPerKg 0.0 }}{{ eur .CheapestEurPerKg }} €/kg{{ else }}<span class="league-sub">sense preu</span>{{ end }}</td>
-            </tr>
+    {{ if not .Brand }}
+    <div class="page__tools">
+        {{ if or .TypeId .Filters }}<div>
+            {{ if .TypeId }}
+            <form class="type-select" action="/tipus" data-type-select>
+                <label for="type-select">Tipus</label>
+                <select id="type-select" name="id" autocomplete="off">
+                    {{ $current := .TypeId }}{{ range .Types }}<option value="{{ .Id }}"{{ if eq .Id $current }} selected{{ end }}>{{ .Name }} ({{ .Count }})</option>{{ end }}
+                </select>
+                <button class="chip">Ves-hi</button>
+            </form>
             {{ end }}
-            </tbody>
-        </table>
+            {{ template "filters" .Filters }}
+        </div>{{ end }}
+        <a class="button" href="{{ .VoteURL }}">{{ .VoteText }}</a>
     </div>
     {{ end }}
 
-    {{ if .Products }}
-    <div class="league-table-wrap">
-        <table class="league-table">
-            <caption class="sr-only">{{ .Title }}</caption>
-            <thead><tr>
-                {{ if ne .Kind "flavour" }}<th scope="col" class="num">#</th>{{ end }}
-                <th scope="col">Torró</th>
-                {{ if not .Brand }}<th scope="col" class="col-wide">Marca</th>{{ end }}
-                <th scope="col" class="num">Puntuació</th>
-                <th scope="col" class="num col-wide">Duels</th>
-                <th scope="col" class="num">Preu</th>
-            </tr></thead>
-            <tbody>
-            {{ $brand := .Brand }}
-            {{ range .Products }}
-            <tr>
-                {{ if ne $.Kind "flavour" }}<td class="num league-rank">{{ .Rank }}</td>{{ end }}
-                <th scope="row"><a {{ template "league-link" (printf "/torro/%s" .Id) }}>{{ .Name }}</a>
-                    {{ if not $brand }}<span class="league-sub only-narrow">{{ .BrandName }}</span>{{ end }}</th>
-                {{ if not $brand }}<td class="col-wide"><a {{ template "league-link" (printf "/marques/%s" .Brand) }}>{{ .BrandName }}</a>{{ with .Retailer }} <span class="league-sub">{{ . }}</span>{{ end }}</td>{{ end }}
-                <td class="num"><strong>{{ printf "%.0f" .Rating }}</strong> <span class="league-margin" title="Interval de confiança del 95%">±{{ printf "%.0f" .Margin }}</span>{{ if .LowData }} <span class="league-lowdata" title="Menys de 20 duels: la puntuació encara és provisional">provisional</span>{{ end }}</td>
-                <td class="num col-wide">{{ .Duels }}</td>
-                <td class="num">{{ if .HasPrice }}{{ eur .Price }} €<span class="league-sub">{{ eur .EurPerKg }} €/kg</span>{{ else }}<span class="league-sub">—</span>{{ end }}</td>
-            </tr>
-            {{ end }}
-            </tbody>
-        </table>
-    </div>
-    {{ end }}
+    {{ if .Table.Rows }}{{ template "rank-table" .Table }}{{ else }}<p class="lead">No n'hi ha cap amb aquest filtre.</p>{{ end }}
+    {{ if .Brand }}<a class="button" href="{{ .VoteURL }}">{{ .VoteText }}</a>{{ end }}
 
-    <div class="content-body">
+    {{ template "share-bar" .Share }}
+
+    <div class="prose">
         {{ if eq .Kind "type" }}{{ with .Type }}{{ with .Description }}<p>{{ . }}</p>{{ end }}{{ end }}{{ end }}
-        {{ if eq .Kind "flavour" }}{{ with .Note }}<p>{{ . }}</p>{{ end }}<p>La llista va del més barat al més car per quilo. Barreja tipus de torró diferents. Els duels, en canvi, són entre torrons del mateix tipus: la puntuació diu com va cadascun contra els del seu tipus, no contra la resta de la llista.</p>{{ end }}
-        <h2>Com es calcula?</h2>
+        {{ if eq .Kind "flavour" }}{{ with .Note }}<p>{{ . }}</p>{{ end }}
         <p>
-            Cada duel enfronta dos torrons del mateix tipus de marques diferents. Cada pocs minuts
-            ajustem un model de Bradley-Terry amb tots els duels alhora, que converteix els vots en una
-            puntuació a l'escala ELO (1500 és la mitjana; 400 punts de diferència volen dir que un guanya
-            deu de cada onze duels). El «±» és l'interval de confiança del 95%: si la diferència entre
-            dos torrons és dins del marge d'error, encara és massa ajustat per dir quin és millor. La puntuació d'una marca és la
-            mitjana dels seus torrons comparables; les especialitats sense equivalent a altres marques no
-            hi compten. Amb menys de 20 duels la dada és <em>provisional</em>.
-            Els preus són de prestatgeria, amb la data i la font de cada observació.
+            La llista va del més barat al més car per quilo. Barreja tipus de torró diferents, i els duels són entre
+            torrons del mateix tipus. Per això la xifra diu com va cadascun contra els del seu tipus, no contra la resta de la llista.
+        </p>{{ end }}
+        <h2>Com es calcula</h2>
+        <p>
+            La majoria de duels comparen dos torrons del mateix tipus i de marques diferents. També compten
+            els duels entre torrons d'una mateixa marca. De tots els duels en surt quants en guanyaria cada torró, de cada deu, contra un torró mitjà del seu tipus.
+            La nota d'una marca surt de la mitjana dels seus torrons comparables. Amb menys de 20 duels,
+            la posició és provisional. <a href="/sobre#com-es-calcula">Tot el mètode</a>
         </p>
         <p>
-            No hi estàs d'acord? <a {{ template "league-link" "/classes" }}>Vota</a>: si no has tastat un
-            torró, marca «No l'he provat» i no et sortirà més.
+            Si no has tastat un torró, digues-ho al duel i, mentre n'hi hagi d'altres, no et sortirà més. Els preus són de
+            prestatgeria o de la botiga de la marca.
         </p>
-        <p class="content-note">
-            El Torrorèndum és un projecte de fans independent, sense cap relació amb cap de les marques
-            esmentades. Els noms i productes són marques dels seus propietaris.
-        </p>
+        <p>Per sabor: {{ range $i, $f := flavours }}{{ if $i }}, {{ end }}<a href="{{ $f.Path }}">{{ $f.Name }}</a>{{ end }}.</p>
+        <p class="note">Dades del <time datetime="{{ .UpdatedAtISO }}">{{ .UpdatedAt }}</time>. Els noms i productes són marques dels seus propietaris.</p>
     </div>
 </div>
 {{ end }}

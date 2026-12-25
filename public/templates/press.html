@@ -23,7 +23,7 @@
       "@context": "https://schema.org",
       "@type": "Dataset",
       "name": "Dades públiques de votació del Torrorèndum",
-      "description": "Estadístiques en directe de la votació de torrons: el torró més votat, la pujada més gran d'ELO en 7 dies, el duel més igualat i el campió de la Gran Final.",
+      "description": "Estadístiques en directe de la votació de torrons: el torró més votat, la pujada més gran en 7 dies, el duel més igualat i el campió de la Gran Final.",
       "url": "https://torro.cat/premsa",
       "isAccessibleForFree": true,
       "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -45,7 +45,7 @@
     <meta property="og:url" content="https://torro.cat/premsa">
     <meta property="og:title" content="torrorèndum · premsa i dades">
     <meta property="og:description" content="dades i estadístiques públiques del torrorèndum {{ seasonYear }}, per a premsa.">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -56,30 +56,16 @@
     <meta name="twitter:url" content="https://torro.cat/premsa">
     <meta name="twitter:title" content="torrorèndum · premsa i dades">
     <meta name="twitter:description" content="dades i estadístiques públiques del torrorèndum {{ seasonYear }}, per a premsa.">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>torrorèndum · premsa i dades</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "press" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -88,178 +74,50 @@
 {{ end }}
 
 {{ define "press" }}
-<div id="press-container">
-    <div class="press-masthead">
-        <span class="press-eyebrow">Dades públiques</span>
-        <h1 class="press-title">Torrorèndum · Premsa i dades</h1>
-        <p class="press-subtitle">Dades públiques en directe, actualitzades a cada visita. Es poden reproduir lliurement en articles i publicacions, amb atribució a torro.cat.</p>
+<div class="wrap page" id="press-container">
+    <div class="page__head"><div>
+        <h1 class="display display--l">Premsa i dades</h1>
+        <p class="lead">Dades públiques en directe. Es poden reproduir lliurement en articles i publicacions, amb atribució a torro.cat.</p>
+    </div></div>
+
+    <div class="grid grid--2">
+        <section class="panel">
+            <h2 class="display display--xs">El torró més votat</h2>
+            {{ if .HasMostVoted }}<p><a href="/torro/{{ .MostVotedId }}">{{ .MostVotedName }}</a>, amb {{ thousands .MostVotedVotes }} duels guanyats.</p>
+            {{ else }}<p>Encara no s'ha comptabilitzat cap vot.</p>{{ end }}
+        </section>
+        <section class="panel">
+            <h2 class="display display--xs">El que més puja en 7 dies</h2>
+            {{ if and .HasBiggestRiser (gt .RiserPoints 0) }}<p><a href="/torro/{{ .RiserId }}">{{ .RiserName }}</a>.</p>
+            {{ else }}<p>Encara no hi ha prou dades aquesta setmana.</p>{{ end }}
+        </section>
+        <section class="panel">
+            <h2 class="display display--xs">El duel més igualat</h2>
+            {{ if .HasClosestDuel }}<p><a href="/torro/{{ .DuelAId }}">{{ .DuelAName }}</a>, {{ .DuelAPercentage }}%. <a href="/torro/{{ .DuelBId }}">{{ .DuelBName }}</a>, {{ .DuelBPercentage }}%. En total, {{ thousands .DuelTotalVotes }} vots.</p>
+            {{ else }}<p>Encara no hi ha prou vots per determinar-lo.</p>{{ end }}
+        </section>
+        <section class="panel">
+            <h2 class="display display--xs">El campió de la Gran Final</h2>
+            {{ if .HasChampion }}<p><a href="/torro/{{ .ChampionId }}">{{ .ChampionName }}</a>.</p>
+            <a class="link" href="/press-kit/card.png" download="torrorendum-press-kit.png">Descarrega el press kit</a>
+            {{ else }}<p>La Gran Final encara no s'ha disputat.</p>{{ end }}
+        </section>
     </div>
+    <p class="note">Els recomptes surten dels vots registrats i es refan cada minut. El més votat i el que més puja compten els duels de la votació oberta. El duel més igualat demana un mínim de vots, per evitar falsos empats. La Gran Final és l'eliminatòria de la categoria global. <a href="/sobre#com-es-calcula">Com es calcula el rànquing</a>.</p>
 
-    <div class="press-stack">
-
-        <!-- Headline stat -->
-        <div class="press-data-card press-headline-card">
-            <h2 class="press-eyebrow">El torró més votat · classificació global</h2>
-            {{ if .HasMostVoted }}
-            <a class="press-headline-row" href="/torro/{{ .MostVotedId }}" hx-get="/torro/{{ .MostVotedId }}" hx-boost="true" hx-target="#main-content" hx-push-url="/torro/{{ .MostVotedId }}">
-                <img class="press-headline-image" src="/public/images/{{ .MostVotedImage }}" alt="{{ .MostVotedName }}">
-                <div class="press-headline-body">
-                    <div class="press-headline-name">{{ .MostVotedName }}</div>
-                    <div class="press-headline-value">{{ .MostVotedVotes }} <span class="press-headline-unit">vots a favor</span></div>
-                </div>
-            </a>
-            <p class="press-note">Líder actual de la classificació global, per davant de la resta de torrons en joc.</p>
-            {{ else }}
-            <p class="press-card-empty">Encara no s'ha comptabilitzat cap vot.</p>
-            {{ end }}
-            <div class="press-credit"><span class="press-credit-dot"></span>torrorèndum.cat · dades en directe</div>
+    <section class="embed" data-embed="{{ .EmbedBaseURL }}">
+        <div class="embed__form">
+            <h2 class="display display--s">Posa el rànquing al teu web</h2>
+            <p>Copia aquest codi. El rànquing s'actualitza sol.</p>
+            <label for="press-embed-category">Categoria</label>
+            <select id="press-embed-category" class="select" data-embed-class>
+                {{ range .EmbedCategories }}<option value="{{ .Id }}"{{ if eq .Id $.EmbedDefaultClassId }} selected{{ end }}>{{ trimPrefix .Name "Duel de marques: " }}</option>{{ end }}
+            </select>
+            <label for="press-embed-code">Codi</label>
+            <textarea id="press-embed-code" class="embed__code" rows="4" readonly data-embed-code></textarea>
+            <button type="button" class="chip" data-share-copy-from="press-embed-code" data-share-done="Copiat!" hidden>Copia el codi</button>
         </div>
-
-        <!-- Sub-stats -->
-        <div class="press-substats">
-            <div class="press-data-card">
-                <h2 class="press-eyebrow">El que més puja · últims 7 dies</h2>
-                {{ if .HasBiggestRiser }}
-                <a class="press-substat-row" href="/torro/{{ .RiserId }}" hx-get="/torro/{{ .RiserId }}" hx-boost="true" hx-target="#main-content" hx-push-url="/torro/{{ .RiserId }}">
-                    <img class="press-substat-image" src="/public/images/{{ .RiserImage }}" alt="{{ .RiserName }}" loading="lazy">
-                    <div class="press-substat-body">
-                        <div class="press-substat-name">{{ .RiserName }}</div>
-                        <div class="press-riser-chip">
-                            <span class="press-riser-arrow" aria-hidden="true"></span>
-                            {{ if ge .RiserPoints 0 }}+{{ end }}{{ .RiserPoints }} punts
-                        </div>
-                    </div>
-                </a>
-                <p class="press-note">Torró amb la pujada més gran de puntuació ELO en els últims 7 dies.</p>
-                {{ else }}
-                <p class="press-card-empty">Encara no hi ha prou dades aquesta setmana.</p>
-                {{ end }}
-                <div class="press-credit"><span class="press-credit-dot"></span>torrorèndum.cat · dades en directe</div>
-            </div>
-
-            <div class="press-data-card">
-                <h2 class="press-eyebrow">El duel més igualat</h2>
-                {{ if .HasClosestDuel }}
-                <div class="press-duel-names">
-                    <a class="press-duel-side" href="/torro/{{ .DuelAId }}" hx-get="/torro/{{ .DuelAId }}" hx-boost="true" hx-target="#main-content" hx-push-url="/torro/{{ .DuelAId }}">
-                        <img class="press-substat-image" src="/public/images/{{ .DuelAImage }}" alt="{{ .DuelAName }}" loading="lazy">
-                        <span>{{ .DuelAName }}</span>
-                    </a>
-                    <span class="press-duel-vs">contra</span>
-                    <a class="press-duel-side" href="/torro/{{ .DuelBId }}" hx-get="/torro/{{ .DuelBId }}" hx-boost="true" hx-target="#main-content" hx-push-url="/torro/{{ .DuelBId }}">
-                        <span>{{ .DuelBName }}</span>
-                        <img class="press-substat-image" src="/public/images/{{ .DuelBImage }}" alt="{{ .DuelBName }}" loading="lazy">
-                    </a>
-                </div>
-                <div class="press-duel-bar">
-                    <div class="press-duel-bar-a" style="width: {{ .DuelAPercentage }}%"></div>
-                    <div class="press-duel-bar-b" style="width: {{ .DuelBPercentage }}%"></div>
-                </div>
-                <div class="press-duel-percentages">
-                    <span class="press-duel-percentage-a">{{ .DuelAPercentage }}%</span>
-                    <span class="press-duel-percentage-b">{{ .DuelBPercentage }}%</span>
-                </div>
-                <p class="press-note press-duel-total">{{ .DuelTotalVotes }} vots emesos en aquest duel.</p>
-                {{ else }}
-                <p class="press-card-empty">Encara no hi ha prou vots per determinar el duel més igualat.</p>
-                {{ end }}
-                <div class="press-credit"><span class="press-credit-dot"></span>torrorèndum.cat · dades en directe</div>
-            </div>
-        </div>
-
-        <!-- Champion / Gran Final - the one burgundy moment on this page -->
-        <div class="press-data-card press-champion-card">
-            {{ if .HasChampion }}
-            <div class="press-champion-top">
-                <span class="press-champion-eyebrow">Gran Final</span>
-                <span class="press-champion-pill">Campió</span>
-            </div>
-            <a class="press-champion-row" href="/torro/{{ .ChampionId }}" hx-get="/torro/{{ .ChampionId }}" hx-boost="true" hx-target="#main-content" hx-push-url="/torro/{{ .ChampionId }}">
-                <img class="press-champion-image" src="/public/images/{{ .ChampionImage }}" alt="{{ .ChampionName }}" loading="lazy">
-                <div class="press-champion-body">
-                    <div class="press-champion-name">{{ .ChampionName }}</div>
-                    <div class="press-champion-tag">Campió del Torrorèndum</div>
-                </div>
-            </a>
-            <!-- Plain link on purpose: this serves a PNG, not an HTML
-                 fragment, so it must not be HTMX-boosted/swapped (same
-                 convention as stats.html's /share/card.png link). -->
-            <a href="/press-kit/card.png" class="btn btn-small press-champion-btn" download="torrorendum-press-kit.png">
-                Descarrega el press kit
-            </a>
-            {{ else }}
-            <p class="press-champion-empty">La Gran Final encara no s'ha disputat.</p>
-            {{ end }}
-        </div>
-
-    </div>
-
-    <p class="press-methodology">Metodologia: els recomptes es calculen en temps real sobre els vots registrats fins al moment de la consulta. El "torró més votat" i "el que més puja" es determinen sobre els duels de temporada oberta; el "duel més igualat" es filtra a partir d'un mínim de vots per evitar falsos empats; la Gran Final correspon al quadre eliminatori de la categoria global.</p>
-
-    <div class="press-embed-section">
-        <h2 class="press-section-title">Incrusta el rànquing en directe</h2>
-        <p class="press-embed-description">
-            Copia aquest codi per incrustar el rànquing en directe d'una categoria a la teva pàgina web.
-            S'actualitza sol, no requereix manteniment.
-        </p>
-
-        <label class="press-embed-label" for="press-embed-category">Categoria</label>
-        <select id="press-embed-category" class="press-embed-select" onchange="updatePressEmbed()">
-            {{ range .EmbedCategories }}
-            <option value="{{ .Id }}" {{ if eq .Id $.EmbedDefaultClassId }}selected{{ end }}>{{ .Name }}</option>
-            {{ end }}
-        </select>
-
-        <textarea id="press-embed-snippet" class="press-embed-textarea" rows="3" readonly aria-label="Codi d'incrustació"></textarea>
-
-        <button type="button" class="btn btn-small press-embed-copy" id="press-embed-copy-btn" onclick="copyPressEmbed(this)">
-            <span class="copy-text">Copiar</span>
-        </button>
-
-        <div class="press-embed-preview">
-            <iframe id="press-embed-iframe"
-                    src="{{ .EmbedBaseURL }}/embed/leaderboard?classId={{ .EmbedDefaultClassId }}"
-                    width="320" height="480"
-                    title="Previsualització del rànquing incrustat"
-                    loading="lazy"></iframe>
-        </div>
-    </div>
+        <iframe src="{{ .EmbedBaseURL }}/embed/leaderboard?classId={{ .EmbedDefaultClassId }}" width="320" height="480" title="Així es veurà el rànquing" loading="lazy"></iframe>
+    </section>
 </div>
-
-<script>
-(function() {
-    var pressEmbedBaseURL = "{{ .EmbedBaseURL }}";
-
-    function pressEmbedSnippet(classId) {
-        var src = pressEmbedBaseURL + '/embed/leaderboard?classId=' + encodeURIComponent(classId);
-        return '<iframe src="' + src + '" width="320" height="480" style="border:0" title="Rànquing Torrorèndum" loading="lazy"></iframe>';
-    }
-
-    window.updatePressEmbed = function() {
-        var select = document.getElementById('press-embed-category');
-        var classId = select.value;
-
-        document.getElementById('press-embed-snippet').value = pressEmbedSnippet(classId);
-        document.getElementById('press-embed-iframe').src =
-            pressEmbedBaseURL + '/embed/leaderboard?classId=' + encodeURIComponent(classId);
-    };
-
-    window.copyPressEmbed = function(button) {
-        var textarea = document.getElementById('press-embed-snippet');
-        navigator.clipboard.writeText(textarea.value).then(function() {
-            var textSpan = button.querySelector('.copy-text');
-            var originalText = textSpan.textContent;
-            textSpan.textContent = '✓ Copiat!';
-            setTimeout(function() {
-                textSpan.textContent = originalText;
-            }, 2000);
-        }).catch(function(err) {
-            console.error('Error copying to clipboard:', err);
-            alert('No s\'ha pogut copiar el codi');
-        });
-    };
-
-    updatePressEmbed();
-})();
-</script>
 {{ end }}

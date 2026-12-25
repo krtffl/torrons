@@ -1,31 +1,18 @@
 package http
 
 import (
-	"html/template"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	"github.com/oxtoacart/bpool"
-
-	torrons "github.com/krtffl/torro"
 )
 
 // TestStaticContentPages exercises the evergreen SEO content pages (About/
 // FAQ, IGP explainer, Agramunt-vs-Xixona comparison, torró glossary): each
-// is a zero-DB static page, so this renders the real parsed template tree
+// is a static page (the glossary also counts products), so this renders the real parsed template tree
 // without needing a database.
 func TestStaticContentPages(t *testing.T) {
-	tmpls, err := template.New("").Funcs(templateFuncs).ParseFS(torrons.Public, "public/templates/*.html")
-	if err != nil {
-		t.Fatalf("failed to parse templates: %v", err)
-	}
-
-	h := &Handler{
-		template: tmpls,
-		bpool:    bpool.NewBufferPool(8),
-	}
+	h := pageHandler(t)
 
 	cases := []struct {
 		name    string
@@ -36,7 +23,7 @@ func TestStaticContentPages(t *testing.T) {
 		{"about", "/sobre", h.about, "Sobre Torrorèndum"},
 		{"igp", "/torro-agramunt-igp", h.igpExplainer, "IGP Torró d'Agramunt"},
 		{"comparativa", "/torro-agramunt-vs-xixona", h.agramuntVsXixona, "Torró d'Agramunt vs Torró de Xixona"},
-		{"glossari", "/tipus-de-torrons", h.torroGlossary, "Glossari de torrons"},
+		{"glossari", "/tipus-de-torrons", h.torroGlossary, "Tipus de torrons"},
 	}
 
 	for _, tc := range cases {
@@ -64,15 +51,7 @@ func TestStaticContentPages(t *testing.T) {
 // second full page inside the existing header/topbar/footer, doubling them
 // on screen. See torro.cat production bug, 2026-07-09.
 func TestIndexHXFragment(t *testing.T) {
-	tmpls, err := template.New("").Funcs(templateFuncs).ParseFS(torrons.Public, "public/templates/*.html")
-	if err != nil {
-		t.Fatalf("failed to parse templates: %v", err)
-	}
-
-	h := &Handler{
-		template: tmpls,
-		bpool:    bpool.NewBufferPool(8),
-	}
+	h := pageHandler(t)
 
 	t.Run("full navigation returns full page chrome", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
@@ -84,8 +63,8 @@ func TestIndexHXFragment(t *testing.T) {
 		if !strings.Contains(body, "<!DOCTYPE html>") {
 			t.Errorf("expected full page load to include DOCTYPE, got: %s", body)
 		}
-		if !strings.Contains(body, `id="site-header"`) {
-			t.Errorf("expected full page load to include #site-header chrome")
+		if !strings.Contains(body, `class="site-header"`) {
+			t.Errorf("expected full page load to include header chrome")
 		}
 	})
 
@@ -100,8 +79,8 @@ func TestIndexHXFragment(t *testing.T) {
 		if strings.Contains(body, "<!DOCTYPE html>") {
 			t.Errorf("htmx fragment must not include a nested DOCTYPE/full page")
 		}
-		if strings.Contains(body, `id="site-header"`) {
-			t.Errorf("htmx fragment must not include a nested #site-header (would duplicate the page's existing one)")
+		if strings.Contains(body, `class="site-header"`) {
+			t.Errorf("htmx fragment must not include a nested header (would duplicate the page's existing one)")
 		}
 		if strings.Contains(body, `id="header"`) {
 			t.Errorf("htmx fragment must not include a nested #header (would duplicate the page's existing one)")

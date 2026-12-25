@@ -13,7 +13,7 @@
     <meta property="og:url" content="https://torro.cat/stats">
     <meta property="og:title" content="les meves estadístiques - torrorèndum {{ lastSeasonYear }}">
     <meta property="og:description" content="les teves estadístiques de votació - torrorèndum {{ lastSeasonYear }}">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -24,30 +24,16 @@
     <meta name="twitter:url" content="https://torro.cat/stats">
     <meta name="twitter:title" content="les meves estadístiques - torrorèndum {{ lastSeasonYear }}">
     <meta name="twitter:description" content="les teves estadístiques de votació - torrorèndum {{ lastSeasonYear }}">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>les meves estadístiques - torrorèndum {{ lastSeasonYear }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "stats" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -56,133 +42,41 @@
 {{ end }}
 
 {{ define "stats" }}
-<div id="stats-container">
-    <div class="stats-hero">
-        <div class="stats-hero-top">
-            <div class="stats-eyebrow">
-                <span class="stats-eyebrow-mark" aria-hidden="true"></span>
-                Torrorèndum · el meu palmarès
-            </div>
-            <div class="stats-hero-badges">
-                <span class="stats-season-pill">Torrorèndum {{ lastSeasonYear }}</span>
-                <span class="stats-rank-pill">{{ .UserRank }}</span>
-            </div>
-        </div>
-        <h1 class="stats-hero-title">El teu palmarès</h1>
-        <p class="stats-hero-subtitle">Cada vot suma. Segueix votant per desbloquejar els resultats de cada categoria.</p>
-    </div>
+<div class="wrap page">
+    <p class="crumb"><a class="link" href="/el-meu-ranquing">El teu rànquing</a></p>
+    <div class="page__head"><div>
+        <h1 class="display display--l">Les teves estadístiques</h1>
+        <p class="lead">Ets {{ lower .UserRank }}. Cada duel suma, i a cada categoria hi ha uns resultats per obrir.</p>
+    </div></div>
+    <dl class="stats-grid stats-grid--row">
+        <div><dt>{{ if eq .TotalVotes 1 }}Duel fet{{ else }}Duels fets{{ end }}</dt><dd>{{ thousands .TotalVotes }}</dd></div>
+        <div><dt>Categories obertes</dt><dd>{{ .UnlockedCategories }}</dd></div>
+        <div><dt>{{ if eq .CurrentStreak 1 }}Dia seguit votant{{ else }}Dies seguits votant{{ end }}</dt><dd>{{ .CurrentStreak }}</dd></div>
+    </dl>
 
-    <!-- Total votes summary -->
-    <div class="stats-tiles">
-        <div class="stats-tile">
-            <div class="stats-tile-value">{{ .TotalVotes }}</div>
-            <div class="stats-tile-label">Vots emesos</div>
-        </div>
-        <div class="stats-tile">
-            <div class="stats-tile-value">{{ .UnlockedCategories }}</div>
-            <div class="stats-tile-label">Categories obertes</div>
-        </div>
-        <div class="stats-tile stats-tile-streak">
-            <div class="stats-streak-flame" aria-hidden="true">
-                <span class="stats-streak-flame-outer"></span>
-                <span class="stats-streak-flame-inner"></span>
-            </div>
-            <div class="stats-streak-text">
-                <div class="stats-tile-value">{{ .CurrentStreak }}</div>
-                <div class="stats-tile-label">{{ if eq .CurrentStreak 1 }}Dia seguit votant{{ else }}Dies seguits votant{{ end }}</div>
-            </div>
-        </div>
-    </div>
+    <h2 class="display display--s">Progrés per categoria</h2>
+    <ul class="rows">
+        {{ range .CategoryProgress }}
+        <li class="rows__item progress">
+            <span><strong>{{ trimPrefix .Name "Duel de marques: " }}</strong><span class="muted">{{ if .Unlocked }}{{ .VoteCount }} duels, resultats oberts{{ else }}{{ .VoteCount }} de {{ .MinVotes }} duels{{ end }}</span></span>
+            {{ template "bar" .ProgressPercentage }}
+            {{ if .Unlocked }}<a class="chip" href="/leaderboard?view=personal&category={{ .Id }}" aria-label="Mira els resultats: {{ .Name }}">Mira els resultats</a>
+            {{ else }}<a class="chip" href="/classes/{{ .Id }}/vote" aria-label="Vota: {{ .Name }}">Vota</a>{{ end }}
+        </li>
+        {{ end }}
+    </ul>
 
-    <!-- Category progress -->
-    <div class="category-progress-list">
-        <div class="stats-section-label">Progrés per categoria</div>
-
-        <div class="category-progress-card">
-            {{ range .CategoryProgress }}
-            <div class="category-progress-item {{ if .Unlocked }}unlocked{{ end }}">
-                <div class="category-progress-main">
-                    <div class="category-progress-icon" aria-hidden="true">{{ .Icon }}</div>
-
-                    <div class="category-progress-body">
-                        <span class="category-name">{{ .Name }}</span>
-                        <span class="category-tag">{{ .Tag }}</span>
-                        <div class="category-progress-bar">
-                            <div class="progress-fill" style="width: {{ .ProgressPercentage }}%"></div>
-                        </div>
-                    </div>
-
-                    <div class="category-progress-meta">
-                        <div class="category-votes">
-                            <span class="votes-current">{{ .VoteCount }}</span><span class="votes-separator">/</span><span class="votes-required">{{ .MinVotes }}</span>
-                        </div>
-                        <span class="category-progress-pill">{{ if .Unlocked }}Obert{{ else }}Blocat{{ end }}</span>
-                    </div>
-                </div>
-
-                <div class="category-progress-actions">
-                    {{ if .Unlocked }}
-                    <span class="progress-status unlocked">Resultats desbloquejats</span>
-                    <a href="/leaderboard?view=personal&category={{ .Id }}" class="category-progress-cta" hx-get="/leaderboard?view=personal&category={{ .Id }}" hx-boost="true" hx-target="#main-content" hx-push-url="/leaderboard?view=personal&category={{ .Id }}">
-                        Veure resultats
-                    </a>
-                    {{ else }}
-                    <span class="progress-status locked">Falten {{ .VotesRemaining }} vots per desbloquejar</span>
-                    <a href="/classes/{{ .Id }}/vote" class="category-progress-cta" hx-get="/classes/{{ .Id }}/vote" hx-boost="true" hx-target="#main-content" hx-push-url="/classes/{{ .Id }}/vote">
-                        Continua votant
-                    </a>
-                    {{ end }}
-                </div>
-            </div>
-            {{ end }}
-        </div>
-    </div>
-
-    <!-- Achievements -->
     {{ if .Achievements }}
-    <div class="achievements-section">
-        <div class="stats-section-label">Insígnies</div>
-
-        <div class="achievements-card">
-            <div class="achievements-grid">
-                {{ range .Achievements }}
-                <div class="achievement-badge {{ if .Unlocked }}unlocked{{ else }}locked{{ end }}">
-                    <div class="achievement-circle">
-                        <span class="achievement-icon" aria-hidden="true">{{ .Icon }}</span>
-                        {{ if .Unlocked }}<span class="achievement-shine" aria-hidden="true"></span>{{ end }}
-                    </div>
-                    <div class="achievement-name">{{ .Name }}</div>
-                    <div class="achievement-description">{{ .Description }}</div>
-                </div>
-                {{ end }}
-            </div>
-        </div>
-    </div>
+    <h2 class="display display--s">Insígnies</h2>
+    <ul class="tiles tiles--text">
+        {{ range .Achievements }}<li><div class="card tile badge{{ if not .Unlocked }} badge--locked{{ end }}"><span class="badge__icon">{{ .Icon }}</span><span><strong>{{ .Name }}</strong><span class="muted">{{ .Description }}{{ if .Unlocked }} (aconseguida){{ end }}</span></span></div></li>{{ end }}
+    </ul>
     {{ end }}
 
-    <!-- Actions -->
-    <div class="stats-footer">
-        <button class="btn" hx-get="/classes" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/classes">
-            Torna a votar
-        </button>
-        <a href="/leaderboard" class="btn" hx-get="/leaderboard" hx-boost="true" hx-target="#main-content" hx-push-url="/leaderboard">
-            Veure classificació
-        </a>
-        <!--
-          /reveal (design prompt 14) has no other entry point in the app
-          (neither does /wrapped, which this page also doesn't link to) -
-          added here, next to the other personal-recap actions, as the
-          most natural discoverability spot rather than inventing a new
-          top-level nav item.
-        -->
-        <a href="/reveal" class="btn" hx-get="/reveal" hx-boost="true" hx-target="#main-content" hx-push-url="/reveal">
-            La teva revelació
-        </a>
-        <!-- Plain link on purpose: this serves a PNG, not an HTML fragment,
-             so it must not be HTMX-boosted/swapped like the buttons above. -->
-        <a href="/share/card.png" class="btn" download="torrorendum-targeta.png">
-            Descarrega la teva targeta
-        </a>
-    </div>
+    <nav aria-label="Més estadístiques"><ul class="rows">
+        <li><a class="rows__item" href="/reveal"><span>La teva revelació</span><span aria-hidden="true">→</span></a></li>
+        <li><a class="rows__item" href="/wrapped"><span>El teu resum de la temporada</span><span aria-hidden="true">→</span></a></li>
+        <li><a class="rows__item" href="/share/card.png" download="torrorendum-targeta.png"><span>Descarrega la teva targeta</span><span aria-hidden="true">↓</span></a></li>
+    </ul></nav>
 </div>
 {{ end }}

@@ -28,6 +28,10 @@ func (f *fakeLeagueRepo) Outcomes(_ context.Context, until *time.Time) ([]rating
 	return f.outcomes, nil
 }
 
+func (f *fakeLeagueRepo) UserOutcomes(context.Context, string) ([]rating.Outcome, error) {
+	return f.outcomes, nil
+}
+
 type fakeBrandRepo struct{ brands []*domain.Brand }
 
 func (f fakeBrandRepo) List(context.Context) ([]*domain.Brand, error) { return f.brands, nil }
@@ -154,6 +158,10 @@ type failingLeagueRepo struct{ calls int }
 func (f *failingLeagueRepo) ProductStandings(context.Context) ([]*domain.ProductStanding, error) {
 	f.calls++
 	return nil, context.DeadlineExceeded
+}
+
+func (f *failingLeagueRepo) UserOutcomes(context.Context, string) ([]rating.Outcome, error) {
+	return nil, nil
 }
 
 func (f *failingLeagueRepo) Outcomes(context.Context, *time.Time) ([]rating.Outcome, error) {

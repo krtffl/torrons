@@ -1,6 +1,7 @@
 package http
 
 import (
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -78,9 +79,9 @@ func TestTorroPlace(t *testing.T) {
 	}
 	s.Products[4].PriceCents, s.Products[4].PriceWeightGrams = intp(200), intp(200)
 	tou := "tou"
-	related := func(d TorroDetail) string {
+	near := func(d TorroDetail) string {
 		var ids string
-		for _, r := range d.RelatedTorros {
+		for _, r := range d.Neighbours {
 			ids += r.Id
 		}
 		return ids
@@ -88,10 +89,10 @@ func TestTorroPlace(t *testing.T) {
 
 	d := newTorroDetail(&domain.Torro{Id: "e", Name: "Turrón blando", Brand: "hacendado", BrandName: "Hacendado", Type: &tou})
 	d.place(s)
-	if got := related(d); got != "fabc" {
-		t.Errorf("related = %q, want the next four, wrapping round", got)
+	if got := near(d); got != "def" {
+		t.Errorf("neighbours = %q, want the places just above and below", got)
 	}
-	if d.VoteURL != "/classes/arena-tou/vote?torro=e" || !d.HasRank || d.Rank != 5 || d.TypePath != "/tipus/tou" {
+	if d.VoteURL != "/classes/arena-tou/vote?torro=e" || d.Standing == nil || d.Standing.Rank != 5 || d.Of != 6 || d.TypePath != "/tipus/tou" {
 		t.Errorf("place = %+v", d)
 	}
 	if got, want := d.SearchTitle(), "turrón blando · hacendado (mercadona): preu i vots"; got != want {
@@ -101,44 +102,69 @@ func TestTorroPlace(t *testing.T) {
 		t.Errorf("SearchDesc = %q", desc)
 	}
 
-	// Too few duels: no rank to show off.
+	// Too few duels: the page marks its place as provisional.
 	s.Products[0].Duels = 3
 	d = newTorroDetail(&domain.Torro{Id: "a", Type: &tou})
 	d.place(s)
-	if d.HasRank || !d.LowData || d.Duels != 3 {
-		t.Errorf("low data shown as a rank: %+v", d)
+	if d.Standing == nil || !d.Standing.LowData() || d.Standing.Duels != 3 {
+		t.Errorf("low data not marked: %+v", d)
 	}
 
 	// No longer sold: nothing to vote on, but still a way onward.
 	d = newTorroDetail(&domain.Torro{Id: "gone", Type: &tou, Discontinued: true})
 	d.place(s)
-	if d.VoteURL != "" || related(d) != "abcd" || !strings.Contains(d.SearchDesc(), "ja no es ven") || !strings.HasSuffix(d.SearchTitle(), "ja no es ven") {
+	if d.VoteURL != "" || d.Standing != nil || d.TypePath != "/tipus/tou" || !strings.Contains(d.SearchDesc(), "ja no es ven") || !strings.HasSuffix(d.SearchTitle(), "ja no es ven") {
 		t.Errorf("discontinued = %+v", d)
 	}
 }
 
-func TestSeasonAndClosedEdition(t *testing.T) {
-	at := func(y int, m time.Month, d int) time.Time { return time.Date(y, m, d, 12, 0, 0, 0, madrid) }
+// The season keeps its label until the summer, while people still look for
+// what they tasted that Christmas.
+func TestSeasonYear(t *testing.T) {
 	for _, c := range []struct {
-		now    time.Time
+		month  time.Month
+		year   int
 		season int
-		closed bool
 	}{
-		{at(2026, time.December, 25), 2026, false},
-		{at(2027, time.January, 6), 2026, false},
-		{at(2027, time.January, 7), 2026, true},
-		{at(2027, time.February, 20), 2026, true},
-		{at(2027, time.June, 30), 2026, true},
-		{at(2027, time.July, 1), 2027, true},
-		{at(2027, time.October, 31), 2027, true},
-		{at(2027, time.November, 1), 2027, false},
-		{at(2027, time.December, 1), 2027, false},
+		{time.December, 2026, 2026},
+		{time.January, 2027, 2026},
+		{time.June, 2027, 2026},
+		{time.July, 2027, 2027},
+		{time.December, 2027, 2027},
 	} {
-		if got := seasonYearAt(c.now); got != c.season {
-			t.Errorf("%s: season %d, want %d", c.now.Format(time.DateOnly), got, c.season)
+		if got := seasonYearAt(time.Date(c.year, c.month, 1, 12, 0, 0, 0, madrid)); got != c.season {
+			t.Errorf("%s %d: season %d, want %d", c.month, c.year, got, c.season)
 		}
-		if got := closedEditionAt(c.now) != nil; got != c.closed {
-			t.Errorf("%s: closed %v, want %v", c.now.Format(time.DateOnly), got, c.closed)
-		}
+	}
+}
+
+// Products of different types don't compete, so the page lists them by price
+// and gives none a place.
+func TestFlavourPageHasNoPlaces(t *testing.T) {
+	h := pageHandler(t)
+	s, err := h.leagueData(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, p := range s.Products {
+		p.Name = "Tiramisú " + p.Id
+		p.PriceCents, p.PriceWeightGrams = intp(100*(len(s.Products)-i)), intp(100)
+	}
+	w := httptest.NewRecorder()
+	h.flavourPage(w, asVisitor(httptest.NewRequest("GET", "/sabors/tiramisu", nil), "", map[string]string{"slug": "tiramisu"}))
+	body := w.Body.String()
+	if w.Code != 200 || strings.Contains(body, "rank-table__place") || !strings.Contains(body, "ItemListUnordered") {
+		t.Fatalf("%d, want an unordered list without places", w.Code)
+	}
+	cheapest, dearest := s.Products[len(s.Products)-1].Id, s.Products[0].Id
+	table := body[strings.Index(body, "<tbody"):]
+	if a, b := strings.Index(table, "/torro/"+cheapest), strings.Index(table, "/torro/"+dearest); a < 0 || a > b {
+		t.Errorf("want %s (cheapest) before %s", cheapest, dearest)
+	}
+
+	w = httptest.NewRecorder()
+	h.flavourPage(w, asVisitor(httptest.NewRequest("GET", "/sabors/dubai", nil), "", map[string]string{"slug": "dubai"}))
+	if w.Code != 404 {
+		t.Errorf("a flavour without products = %d, want 404", w.Code)
 	}
 }

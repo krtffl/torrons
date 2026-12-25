@@ -55,6 +55,9 @@ type CategoryPageContent struct {
 	UpdatedAtISO string
 }
 
+// Table draws the ranking of the category.
+func (c CategoryPageContent) Table() RankTable { return entriesTable(c.Entries, "ca") }
+
 // categoryPageHandler returns the handler for one CategoryPage, rendering
 // that class's standings from the shared rankingContent cache.
 func (h *Handler) categoryPageHandler(page CategoryPage) http.HandlerFunc {

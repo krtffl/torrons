@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="què és torrorèndum, com funciona la votació i el rànquing elo, i per què no és un projecte oficial de torrons vicens.">
+    <meta name="description" content="què és torrorèndum, com funciona la votació i el rànquing, i per què no és un projecte oficial de torrons vicens.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://torro.cat/sobre">
 
@@ -41,10 +41,10 @@
         },
         {
           "@type": "Question",
-          "name": "Com funciona el rànquing ELO?",
+          "name": "Com es calcula el rànquing?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Cada duel entre dos torrons actualitza la puntuació ELO de tots dos segons qui guanya i la diferència de puntuació prèvia, igual que en escacs: guanyar contra un torró millor classificat puja més punts que guanyar contra un de pitjor classificat."
+            "text": "Comptem qui guanya contra qui en tots els duels i en surt la força de cada torró: guanyar contra un torró fort val més que guanyar contra un de fluix. La xifra que veus és quants duels de cada 10 guanyaria contra un torró mitjà del seu tipus. Amb menys de 20 duels fets, la xifra és provisional."
           }
         },
         {
@@ -119,8 +119,8 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://torro.cat/sobre">
     <meta property="og:title" content="torrorèndum · sobre el projecte i preguntes freqüents">
-    <meta property="og:description" content="què és torrorèndum, com funciona la votació i el rànquing elo, i per què no és un projecte oficial de torrons vicens.">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:description" content="què és torrorèndum, com funciona la votació i el rànquing, i per què no és un projecte oficial de torrons vicens.">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -130,31 +130,17 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://torro.cat/sobre">
     <meta name="twitter:title" content="torrorèndum · sobre el projecte i preguntes freqüents">
-    <meta name="twitter:description" content="què és torrorèndum, com funciona la votació i el rànquing elo, i per què no és un projecte oficial de torrons vicens.">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:description" content="què és torrorèndum, com funciona la votació i el rànquing, i per què no és un projecte oficial de torrons vicens.">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>torrorèndum · sobre el projecte i preguntes freqüents</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "about" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -163,13 +149,12 @@
 {{ end }}
 
 {{ define "about" }}
-<div id="content-page-container" class="has-rail">
+<div id="content-page-container" class="wrap content">
     {{ template "content-rail" "ca" }}
-    <nav class="content-breadcrumb" aria-label="Camí de navegació"><a href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/">Inici</a><span class="content-breadcrumb-sep" aria-hidden="true">&rsaquo;</span><span aria-current="page">Sobre el projecte</span></nav>
+    <nav class="content-breadcrumb" aria-label="Camí de navegació"><a href="/">Inici</a><span class="content-breadcrumb-sep" aria-hidden="true">&rsaquo;</span><span aria-current="page">Sobre el projecte</span></nav>
     <div class="content-masthead">
-        <span class="content-eyebrow">Sobre el projecte</span>
-        <h1 class="content-title">Sobre Torrorèndum</h1>
-        <p class="content-subtitle">El referèndum del torró: com funciona la votació, el rànquing i per què no és un projecte oficial de cap marca.</p>
+        <h1 class="display display--l">Sobre Torrorèndum</h1>
+        <p class="lead">El referèndum del torró: com funciona la votació, el rànquing i per què no és un projecte oficial de cap marca.</p>
     </div>
 
     <div class="content-body">
@@ -181,9 +166,9 @@
             <summary class="content-faq-question">Com funciona la votació?</summary>
             <p class="content-faq-answer">Cada ronda et presenta un duel entre dos torrons; tries el que prefereixes amb un sol clic. A la fase de vots oberts pots votar tants duels com vulguis; quan es tanca, comença el quadre eliminatori que decideix un sol guanyador.</p>
         </details>
-        <details class="content-faq-item">
-            <summary class="content-faq-question">Com funciona el rànquing ELO?</summary>
-            <p class="content-faq-answer">Cada duel entre dos torrons actualitza la puntuació ELO de tots dos segons qui guanya i la diferència de puntuació prèvia, igual que en escacs: guanyar contra un torró millor classificat puja més punts que guanyar contra un de pitjor classificat.</p>
+        <details class="content-faq-item" id="com-es-calcula" open>
+            <summary class="content-faq-question">Com es calcula el rànquing?</summary>
+            <p class="content-faq-answer">Comptem qui guanya contra qui en tots els duels i en surt la força de cada torró: guanyar contra un torró fort val més que guanyar contra un de fluix. La xifra que veus és quants duels de cada 10 guanyaria contra un torró mitjà del seu tipus. Amb menys de 20 duels fets, la xifra és provisional.</p>
         </details>
         <details class="content-faq-item">
             <summary class="content-faq-question">Què és el quadre eliminatori?</summary>
@@ -203,7 +188,7 @@
         </details>
         <details class="content-faq-item">
             <summary class="content-faq-question">Puc reproduir o citar les dades del Torrorèndum?</summary>
-            <p class="content-faq-answer">Sí. La <a href="/premsa" hx-get="/premsa" hx-boost="true" hx-target="#main-content" hx-push-url="/premsa">pàgina de premsa i dades</a> publica estadístiques públiques actualitzades en directe, de reproducció lliure amb atribució a torro.cat.</p>
+            <p class="content-faq-answer">Sí. La <a href="/premsa">pàgina de premsa i dades</a> publica estadístiques públiques actualitzades en directe, de reproducció lliure amb atribució a torro.cat.</p>
         </details>
         <details class="content-faq-item">
             <summary class="content-faq-question">Quant dura el torró? Caduca?</summary>
@@ -211,7 +196,7 @@
         </details>
         <details class="content-faq-item">
             <summary class="content-faq-question">Quin torró és típic de Catalunya?</summary>
-            <p class="content-faq-answer">El més arrelat és el <a href="/torro-agramunt-igp" hx-get="/torro-agramunt-igp" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-igp">torró d'Agramunt</a>, fet amb avellana o ametlla i embolicat amb pa d'àngel, amb Indicació Geogràfica Protegida europea des del 2002. A les taules catalanes també és molt popular el torró de crema cremada, inspirat en la crema catalana — en trobaràs la definició al <a href="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">glossari</a>.</p>
+            <p class="content-faq-answer">El més arrelat és el <a href="/torro-agramunt-igp">torró d'Agramunt</a>, fet amb avellana o ametlla i embolicat amb pa d'àngel, amb Indicació Geogràfica Protegida europea des del 2002. A les taules catalanes també és molt popular el torró de crema cremada, inspirat en la crema catalana — en trobaràs la definició al <a href="/tipus-de-torrons">glossari</a>.</p>
         </details>
         <details class="content-faq-item">
             <summary class="content-faq-question">Quantes calories té el torró?</summary>
@@ -220,9 +205,9 @@
     </div>
 
     <nav class="content-cross-links" aria-label="Més pàgines">
-        <a class="content-cross-link" href="/classes" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">Comença a votar</a>
-        <a class="content-cross-link" href="/torro-agramunt-igp" hx-get="/torro-agramunt-igp" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-igp">Què és la IGP?</a>
-        <a class="content-cross-link" href="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">Tipus de torrons</a>
+        <a class="content-cross-link" href="/vota">Comença a votar</a>
+        <a class="content-cross-link" href="/torro-agramunt-igp">Què és la IGP?</a>
+        <a class="content-cross-link" href="/tipus-de-torrons">Tipus de torrons</a>
     </nav>
 </div>
 {{ end }}
