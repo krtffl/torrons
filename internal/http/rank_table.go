@@ -17,7 +17,7 @@ type RankTable struct {
 }
 
 // RankHead holds the column titles, and the strings of the "show more"
-// button.
+// button. A column with an empty title is left out.
 type RankHead struct {
 	Place, Name, Wins, Price, Duels string
 	Provisional, NoPrice, More      string
@@ -72,6 +72,14 @@ func productTable(rows []ProductRow) RankTable {
 	for _, p := range rows {
 		t.Rows = append(t.Rows, productRow(p))
 	}
+	return t
+}
+
+// unrankedTable lists products in the order given, without places: for lists
+// whose products don't compete with each other.
+func unrankedTable(rows []ProductRow) RankTable {
+	t := productTable(rows)
+	t.Head.Place = ""
 	return t
 }
 

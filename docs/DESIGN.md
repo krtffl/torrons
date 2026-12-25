@@ -18,6 +18,9 @@ the menu clearer. It launches after the Nadal 2026 vote closes on 6 January 2027
   the same fit, on every public ranking, always against an average torró of the
   same type. Under 20 duels it is marked "provisional". A personal or circle
   ranking rests on its own duels: it says so and shows how many.
+- **A list whose products don't compete has no places.** A flavour page
+  (`/sabors/{slug}`) mixes types, so it goes from cheapest to dearest per kilo and
+  leaves the place column out (`unrankedTable`).
 - **The brand is always visible**, so nothing may claim the vote is blind.
 - **A duel does not mix a photo with a drawing.** Most products have no photo, so
   both cards show the slab of their type, drawn by `slab` in

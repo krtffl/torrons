@@ -25,7 +25,7 @@
         <a class="wordmark" href="/">torrorèndum</a>
         <nav class="site-nav" aria-label="Principal">
             <a href="/tipus/tou" data-nav="/tipus/ /ranquing /torro/ /millor /torrons-albert /es/ranking /leaderboard">Rànquings</a>
-            <a href="/marques" data-nav="/marques /supermercats">Marques</a>
+            <a href="/marques" data-nav="/marques /supermercats /sabors/">Marques</a>
             <a href="/tipus-de-torrons" data-nav="/tipus-de-torrons /torro-agramunt /es/turron">Tipus</a>
             <a href="/el-meu-ranquing" data-nav="/el-meu-ranquing /no-provats /stats /history /friends /wrapped /reveal">El meu</a>
         </nav>
@@ -59,7 +59,7 @@
 <nav class="tab-bar" aria-label="Principal, a baix">
     <a href="/vota" data-nav="/ /classes /vota /bracket /advent"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 5h6v12H3zM13 5h6v12h-6z"/></svg>Vota</a>
     <a href="/tipus/tou" data-nav="/tipus /ranquing /torro /millor /torrons-albert /es/ /leaderboard"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 5h16M3 11h11M3 17h7"/></svg>Rànquings</a>
-    <a href="/marques" data-nav="/marques /supermercats"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 10l8-7h8v8l-8 8zM15 7h.01"/></svg>Marques</a>
+    <a href="/marques" data-nav="/marques /supermercats /sabors/"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M3 10l8-7h8v8l-8 8zM15 7h.01"/></svg>Marques</a>
     <a href="/el-meu-ranquing" data-nav="/el-meu-ranquing /no-provats /stats /history /friends /wrapped /reveal"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M11 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 20c1-5 4-7 8-7s7 2 8 7"/></svg>El meu</a>
 </nav>
 {{ end }}
@@ -125,9 +125,9 @@
 {{ define "rank-table" }}
 {{ $h := .Head }}
 <div class="card rank">
-    <table class="rank-table" role="table" data-collapse="10" data-collapse-text="{{ $h.More }}">
+    <table class="rank-table{{ if not $h.Place }} rank-table--unranked{{ end }}" role="table" data-collapse="10" data-collapse-text="{{ $h.More }}">
         <thead role="rowgroup"><tr role="row">
-            <th scope="col" role="columnheader" class="rank-table__place">{{ $h.Place }}</th>
+            {{ with $h.Place }}<th scope="col" role="columnheader" class="rank-table__place">{{ . }}</th>{{ end }}
             <th scope="col" role="columnheader">{{ $h.Name }}</th>
             <th scope="col" role="columnheader" class="rank-table__wins">{{ $h.Wins }}</th>
             {{ with $h.Price }}<th scope="col" role="columnheader" class="rank-table__price num">{{ . }}</th>{{ end }}
@@ -136,7 +136,7 @@
         <tbody role="rowgroup">
         {{ range .Rows }}
         <tr role="row">
-            <td role="cell" class="rank-table__place">{{ .Rank }}</td>
+            {{ if $h.Place }}<td role="cell" class="rank-table__place">{{ .Rank }}</td>{{ end }}
             <th scope="row" role="rowheader" class="rank-table__name"><a href="{{ .Path }}"><strong>{{ .Title }}</strong>{{ with .Sub }}<span class="muted">{{ . }}</span>{{ end }}</a>{{ if .Provisional }}<span class="pill">{{ $h.Provisional }}</span>{{ end }}</th>
             <td role="cell" class="rank-table__wins"><span class="wins">{{ template "bar" .Percent }}<b>{{ tenth .Wins }}</b></span></td>
             {{ if $h.Price }}<td role="cell" class="rank-table__price num">{{ if gt .EurPerKg 0.0 }}{{ if .PriceFrom }}<span class="muted">Des de</span> {{ end }}{{ eur .EurPerKg }} €/kg{{ else }}<span class="muted">{{ $h.NoPrice }}</span>{{ end }}</td>{{ end }}

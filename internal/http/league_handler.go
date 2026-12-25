@@ -52,7 +52,7 @@ type TypeLink struct {
 
 // LeagueContent is the payload for marques.html. Kind selects the block:
 // "league" (/marques), "supermarkets" (/supermercats), "brand"
-// (/marques/{id}) or "type" (/tipus/{id}).
+// (/marques/{id}), "type" (/tipus/{id}) or "flavour" (/sabors/{slug}).
 type LeagueContent struct {
 	HX        bool
 	Kind      string
@@ -62,6 +62,7 @@ type LeagueContent struct {
 	PageTitle string
 	MetaDesc  string
 	Lead      string
+	Note      string // caveat under the table of a flavour page
 
 	Brands   []BrandRow
 	Products []ProductRow
@@ -138,7 +139,10 @@ func (h *Handler) renderLeague(w http.ResponseWriter, r *http.Request, c LeagueC
 		c.OGImage = "/public/assets/og/marques.png?v=3"
 	}
 	if c.VoteURL == "" {
-		c.VoteURL, c.VoteText = "/vota", "Vota"
+		c.VoteURL = "/vota"
+	}
+	if c.VoteText == "" {
+		c.VoteText = "Vota"
 	}
 	c.Share.URL = siteBaseURL + c.Path
 	c.Share.Lang = "ca"

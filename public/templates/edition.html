@@ -78,7 +78,7 @@
         <div>
             <h1 class="display display--l">{{ .Title }}</h1>
             <p class="lead">{{ .Lead }}</p>
-            <p class="note">{{ if .Live }}{{ if $es }}Se cierra el {{ .Cutoff }}.{{ else }}Es tanca el {{ .Cutoff }}.{{ end }}{{ else }}{{ if $es }}Ranking cerrado.{{ else }}Rànquing tancat.{{ end }}{{ end }}
+            <p class="note">{{ if .Live }}{{ if $es }}Se cierra el {{ .Cutoff }}.{{ else }}Es tanca el {{ .Cutoff }}.{{ end }}{{ else }}{{ if $es }}Ranking cerrado. Los duelos siguen abiertos.{{ else }}Rànquing tancat. Els duels continuen oberts.{{ end }}{{ end }}
             {{ if $es }}Datos del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, con {{ thousands .Duels }} duelos.{{ else }}Dades del <time datetime="{{ .AsOfISO }}">{{ .AsOf }}</time>, amb {{ thousands .Duels }} duels.{{ end }}
             {{ if $es }}<a href="{{ .PathCa }}" hreflang="ca" lang="ca">Llegeix-ho en català</a>{{ else }}<a href="{{ .PathEs }}" hreflang="es" lang="es">Leer en castellano</a>{{ end }}</p>
         </div>

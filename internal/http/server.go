@@ -339,6 +339,7 @@ func (srv *Server) Run() error {
 		r.Get("/supermercats", srv.handler.supermarketLeague)
 		r.Get("/tipus", typeRedirect)
 		r.Get("/tipus/{id}", srv.handler.typePage)
+		r.Get("/sabors/{slug}", srv.handler.flavourPage)
 
 		// Seasonal editions ("Rànquing torrons Nadal 2026"), live until the
 		// night of Reis, then frozen.

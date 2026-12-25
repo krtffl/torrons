@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
 
@@ -20,6 +21,10 @@ import (
 type TorroDetail struct {
 	Brand     string
 	BrandName string
+	// Seller is the brand, with its supermarket for an own-brand:
+	// "Hacendado (Mercadona)". People search for the shop as often as for
+	// the label.
+	Seller string
 
 	Id    string
 	Name  string
@@ -64,8 +69,46 @@ type TorroDetail struct {
 	HasIntensity   bool
 	IntensityLevel int
 
-	HasPhoto bool
+	HasPhoto     bool
+	Discontinued bool
+	Flavours     []flavour
 }
+
+// SearchTitle is the <title>: product, brand and shop, which is what people
+// type, then what the page answers.
+func (d TorroDetail) SearchTitle() string {
+	what := "vots"
+	switch {
+	case d.Discontinued:
+		what = "ja no es ven"
+	case d.hasPrice():
+		what = "preu i vots"
+	}
+	title := fmt.Sprintf("%s · %s", d.Name, d.Seller)
+	// Search results cut titles at about 60 characters: a long name keeps
+	// the room for itself.
+	if full := title + ": " + what; d.Discontinued || utf8.RuneCountInString(full) <= 65 {
+		title = full
+	}
+	return strings.ToLower(title)
+}
+
+// SearchDesc is the meta description.
+func (d TorroDetail) SearchDesc() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "%s, %s.", d.Name, d.Seller)
+	if d.Discontinued {
+		b.WriteString(" ja no es ven: mira quins torrons s'hi assemblen.")
+	} else {
+		b.WriteString(" l'has tastat? vota'l en un duel i mira on queda al rànquing.")
+	}
+	if d.hasPrice() {
+		fmt.Fprintf(&b, " preu: %s € (%s €/kg).", eur(d.Standing.Price()), eur(d.Standing.EurPerKg()))
+	}
+	return strings.ToLower(b.String())
+}
+
+func (d TorroDetail) hasPrice() bool { return d.Standing != nil && d.Standing.HasPrice() }
 
 // TorroDetailContent holds data for the product detail page template.
 type TorroDetailContent struct {
@@ -116,6 +159,9 @@ func (h *Handler) torroDetail(w http.ResponseWriter, r *http.Request) {
 
 // place fills in what the league knows about the product.
 func (d *TorroDetail) place(s *leagueSnapshot) {
+	if b := s.brand(d.Brand); b != nil {
+		d.Seller = brandLabel(b.Name, deref(b.Retailer))
+	}
 	if t := s.productType(d.TypeId); t != nil {
 		d.TypeText = deref(t.Description)
 	}
@@ -127,8 +173,8 @@ func (d *TorroDetail) place(s *leagueSnapshot) {
 	} else {
 		return
 	}
-	if class := duelClass(d.TypeId); class != "" {
-		d.VoteURL = "/classes/" + class + "/vote?torro=" + url.QueryEscape(d.Id)
+	if duelClass(d.TypeId) != "" {
+		d.VoteURL = duelURL(d.Standing.ProductStanding)
 	}
 	if src, err := url.Parse(deref(d.Standing.PriceSource)); err == nil {
 		d.PriceSite = strings.TrimPrefix(src.Hostname(), "www.")
@@ -146,6 +192,9 @@ func newTorroDetail(t *domain.Torro) TorroDetail {
 		Id:              t.Id,
 		Brand:           t.Brand,
 		BrandName:       t.BrandName,
+		Seller:          t.BrandName,
+		Discontinued:    t.Discontinued,
+		Flavours:        flavoursOf(t.Name),
 		Name:            t.Name,
 		Image:           t.Image,
 		Allergens:       t.Allergens,

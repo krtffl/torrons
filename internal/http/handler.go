@@ -27,6 +27,7 @@ import (
 var templateFuncs = template.FuncMap{
 	"seasonYear":     seasonYear,
 	"lastSeasonYear": lastSeasonYear,
+	"flavours":       func() []flavour { return flavours },
 	"eur":            eur,
 	"deref":          deref,
 	"lower":          strings.ToLower,
@@ -68,14 +69,15 @@ func eur(v float64) string {
 // seasonYear returns the year that names the current torró season, used by
 // the templates for titles/descriptions ("Torrorèndum 2026"). A season is
 // branded by the year its campaign starts in: voting runs Nov–Dec and the
-// reveal lands on Jan 6, so January still belongs to the previous calendar
-// year's season, and February onwards brands the upcoming one. Kept
+// reveal lands on Jan 6. Until the summer people still look for what they
+// tasted that Christmas and every ranking holds that season's votes, so the
+// first half of the year keeps its label; from July the upcoming one. Kept
 // time-derived (not campaign-table-derived) so rendering never depends on
 // campaign rows existing.
 func seasonYear() int { return seasonYearAt(time.Now()) }
 
 func seasonYearAt(now time.Time) int {
-	if now.Month() == time.January {
+	if now.Month() < time.July {
 		return now.Year() - 1
 	}
 	return now.Year()
@@ -84,10 +86,11 @@ func seasonYearAt(now time.Time) int {
 // lastSeasonYear returns the year naming the most recently PLAYED season:
 // the in-progress one during Nov–Jan, otherwise the previous one. The
 // retrospective pages (wrapped, reveal, stats, history) summarize data from
-// that season, so from Feb through Oct they must keep last season's label
+// that season, so from July through October they must keep last season's label
 // while seasonYear already brands the upcoming one.
-func lastSeasonYear() int {
-	now := time.Now()
+func lastSeasonYear() int { return lastSeasonYearAt(time.Now()) }
+
+func lastSeasonYearAt(now time.Time) int {
 	if now.Month() >= time.November {
 		return now.Year()
 	}

@@ -4,7 +4,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="{{ .Torro.Name | lower }} de {{ .Torro.BrandName | lower }}{{ with .Torro.Kind }} ({{ . | lower }}){{ end }}: posició al rànquing, duels que guanyaria i preu. posa'l a prova en un duel i compara'l amb la resta de torrons.">
+    <meta name="description" content="{{ .Torro.SearchDesc }}">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://torro.cat/torro/{{ .Torro.Id }}">
 
@@ -45,8 +45,8 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://torro.cat/torro/{{ .Torro.Id }}">
-    <meta property="og:title" content="{{ .Torro.Name | lower }} - torrorèndum {{ seasonYear }}">
-    <meta property="og:description" content="{{ .Torro.Name | lower }} - vota'l al torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
+    <meta property="og:title" content="{{ .Torro.Name | lower }}, {{ .Torro.Seller | lower }}">
+    <meta property="og:description" content="{{ .Torro.SearchDesc }}">
     <!-- Product photo (not the generic site card): shares of a product page
          should show the product. Dimensions vary per photo, so no
          og:image:width/height here. -->
@@ -57,12 +57,12 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://torro.cat/torro/{{ .Torro.Id }}">
-    <meta name="twitter:title" content="{{ .Torro.Name | lower }} - torrorèndum {{ seasonYear }}">
-    <meta name="twitter:description" content="{{ .Torro.Name | lower }} - vota'l al torrorèndum {{ seasonYear }} i compara'l amb la resta de torrons.">
+    <meta name="twitter:title" content="{{ .Torro.Name | lower }}, {{ .Torro.Seller | lower }}">
+    <meta name="twitter:description" content="{{ .Torro.SearchDesc }}">
     <meta name="twitter:image" content="{{ if hasSuffix .Torro.Image ".svg" }}https://torro.cat/public/assets/og/site.png?v=3{{ else }}https://torro.cat/public/images/{{ .Torro.Image }}{{ end }}">
 
     {{ template "head-assets" }}
-    <title>{{ .Torro.Name | lower }} · {{ .Torro.BrandName | lower }} - torrorèndum {{ seasonYear }}</title>
+    <title>{{ .Torro.SearchTitle }}</title>
   </head>
   <body>
     {{ template "header" . }}
@@ -82,7 +82,7 @@
     <div class="product__side">
         <div class="card product__card">
             {{ if $t.HasPhoto }}<img class="product__photo" src="/public/images/{{ $t.Image }}" alt="{{ $t.Name }}, {{ de $t.BrandName }}">{{ else if $t.TypeId }}{{ slab $t.TypeId }}{{ end }}
-            <h1 class="display display--s">{{ $t.BrandName }}, {{ $t.Name }}</h1>
+            <h1 class="display display--s">{{ $t.Seller }}, {{ $t.Name }}</h1>
             {{ if or $t.Kind $t.HasWeight }}<p>{{ $t.Kind }}{{ if and $t.Kind $t.HasWeight }}, {{ end }}{{ if $t.HasWeight }}{{ $t.Weight }}{{ end }}</p>{{ end }}
             {{ with $t.Standing }}{{ if .LowData }}<p><span class="pill">Provisional: menys de 20 duels</span></p>{{ end }}{{ end }}
             {{ if $t.HasDescription }}<p>{{ $t.Description }}</p>{{ end }}
@@ -138,6 +138,8 @@
         </section>
         {{ end }}
         <a class="link" href="/marques/{{ $t.Brand }}">Tots els torrons {{ de $t.BrandName }}</a>
+        {{ range $t.Flavours }}<a class="link" href="{{ .Path }}">Torrons {{ .Name }}, de totes les marques</a>
+        {{ end }}
     </div>
 </article>
 {{ end }}
