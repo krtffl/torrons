@@ -23,7 +23,7 @@ import (
 // X-Forwarded-For / X-Real-IP ONLY when the direct TCP peer is one of the
 // configured trusted proxies. It replaces chi's middleware.RealIP, which trusts
 // those headers from ANY client and so let a client spoof its IP to bypass the
-// per-IP rate limiter. Downstream limiters (httprate.KeyByIP) then key off a
+// per-IP rate limiter. Downstream limiters (keyByClientIP) then key off a
 // value the client cannot forge.
 type trustedProxyResolver struct {
 	nets []*net.IPNet

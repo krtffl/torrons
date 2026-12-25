@@ -39,7 +39,7 @@ package http
 //
 //	DB_HOST=localhost DB_PORT=5433 DB_USER=myUser DB_PASSWORD=myPassword \
 //	  DB_NAME=databaseName DB_SSL_MODE=disable \
-//	  go test -tags=integration ./internal/http/... ./internal/game/...
+//	  go test -p 1 -tags=integration ./internal/http/... ./internal/game/...
 //
 // Note: internal/api.NewDatabaseConnection also runs these same migrations
 // automatically on connect, so step 2 is technically redundant if you only

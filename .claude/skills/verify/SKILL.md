@@ -52,11 +52,12 @@ CI also runs `.github/workflows/security.yml` — on every PR, on push to `main`
 | gofmt | gofmt -l . | pass |
 | build | go build ./... | pass |
 | vet | go vet ./... | pass |
+| lint | golangci-lint run ./... | pass (0 issues) |
 | test | go test ./... | pass (6 packages with tests) |
 | release build | make dist | skipped: no build inputs changed |
-| integration | go test -tags=integration ./internal/http/... | skipped: Docker Hub 429 on postgres:16 |
+| integration | go test -p 1 -tags=integration ./internal/http/... ./internal/game/... | skipped: Docker Hub 429 on postgres:16 |
 | e2e | test/e2e/run.sh | skipped: no HTTP contract changed |
 | security | gitleaks / osv / semgrep | CI only (images not pullable here) |
 ```
 
-Then exactly one line: `VERIFY: pass` or `VERIFY: fail (<step>)`. Steps 1-4 must pass. If 6 or 7 applies to the change and could not run, say so in the verdict: `VERIFY: pass (integration not run: <reason>)`.
+Then exactly one line: `VERIFY: pass` or `VERIFY: fail (<step>)`. Steps 1-4 (3b included) and 6 must pass. If 6 could not run, or 7 applies to the change and could not run, say so in the verdict: `VERIFY: pass (integration not run: <reason>)`.

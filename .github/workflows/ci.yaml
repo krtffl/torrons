@@ -53,6 +53,7 @@ jobs:
 
       - name: lint
         env:
+          # renovate: datasource=docker depName=golangci/golangci-lint
           IMAGE: golangci/golangci-lint:v2.14.0@sha256:ad862ba6b3798cbe0fd9fd7408d498fd74fbd2623a92406b2fd3898faf0bf98f
         run: docker run --rm -v "$PWD:/repo" -w /repo "$IMAGE" golangci-lint run ./...
 
