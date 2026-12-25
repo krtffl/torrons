@@ -303,8 +303,7 @@ func TestIntegration_Undo(t *testing.T) {
 	voter := newVoter(t, db)
 	rc := domain.RoundContext{Mode: domain.ModeBrands}
 	first := start(t, s, voter, rc)
-	out, err := s.Pick(ctx, voter, first.Id, first.Cards[0].subject())
-	if err != nil {
+	if _, err := s.Pick(ctx, voter, first.Id, first.Cards[0].subject()); err != nil {
 		t.Fatal(err)
 	}
 	reopened, err := s.Undo(ctx, voter, first.Id)
@@ -322,7 +321,8 @@ func TestIntegration_Undo(t *testing.T) {
 	}
 
 	// Only the latest pick, and only for a while.
-	if out, err = s.Pick(ctx, voter, first.Id, first.Cards[1].subject()); err != nil {
+	out, err := s.Pick(ctx, voter, first.Id, first.Cards[1].subject())
+	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err = s.Pick(ctx, voter, out.Next.Id, out.Next.Cards[0].subject()); err != nil {
@@ -439,7 +439,15 @@ func TestIntegration_OldDuelsCount(t *testing.T) {
 	ctx := context.Background()
 	voter := newVoter(t, db)
 	var pairing, winner, loser string
-	if err := db.QueryRow(`SELECT "Id", "Torro1", "Torro2" FROM "Pairings" WHERE "Class" = 'arena-tou' ORDER BY random() LIMIT 1`).
+	// The server creates the pairings when it starts, so a database that was
+	// only migrated has none: make one, or reuse it if it exists.
+	if err := db.QueryRow(`
+		INSERT INTO "Pairings" ("Id", "Torro1", "Torro2", "Class")
+		SELECT $1, min(t."Id"), max(t."Id"), 'arena-tou'
+		FROM (SELECT "Id" FROM "Torrons" WHERE "Type" = 'tou' ORDER BY random() LIMIT 2) t
+		ON CONFLICT (LEAST("Torro1", "Torro2"), GREATEST("Torro1", "Torro2"), "Class")
+			DO UPDATE SET "Class" = EXCLUDED."Class"
+		RETURNING "Id", "Torro1", "Torro2"`, uuid.NewString()).
 		Scan(&pairing, &winner, &loser); err != nil {
 		t.Fatal(err)
 	}

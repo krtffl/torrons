@@ -156,6 +156,12 @@ func (h *Handler) history(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if err := rows.Err(); err != nil {
+		logger.Error("[Handler - History] Rows error: %v", err)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
 	// Check if there are more results
 	hasMore := len(votes) > limit
 	if hasMore {

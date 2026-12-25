@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-chi/httprate"
 	"github.com/go-chi/render"
 	"github.com/google/uuid"
 
@@ -22,7 +23,7 @@ import (
 // X-Forwarded-For / X-Real-IP ONLY when the direct TCP peer is one of the
 // configured trusted proxies. It replaces chi's middleware.RealIP, which trusts
 // those headers from ANY client and so let a client spoof its IP to bypass the
-// per-IP rate limiter. Downstream limiters (httprate.KeyByIP) then key off a
+// per-IP rate limiter. Downstream limiters (keyByClientIP) then key off a
 // value the client cannot forge.
 type trustedProxyResolver struct {
 	nets []*net.IPNet
@@ -94,6 +95,12 @@ func (t *trustedProxyResolver) middleware(next http.Handler) http.Handler {
 		r.RemoteAddr = t.clientIP(r)
 		next.ServeHTTP(w, r)
 	})
+}
+
+// keyByClientIP is the per-IP rate-limit key. RemoteAddr is already the real
+// client address, set by trustedProxyResolver above; IPv6 counts per /64.
+func keyByClientIP(r *http.Request) (string, error) {
+	return httprate.CanonicalizeIP(r.RemoteAddr), nil
 }
 
 // defaultHTMLContentType sets a default text/html Content-Type for the web-UI

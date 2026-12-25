@@ -139,7 +139,7 @@ func submitIndexNow(ctx context.Context, key string, urls []string) error {
 	}
 	// Drain before closing so the keep-alive connection can be reused.
 	defer resp.Body.Close()
-	defer io.Copy(io.Discard, resp.Body)
+	defer func() { _, _ = io.Copy(io.Discard, resp.Body) }()
 
 	// 200 and 202 both mean accepted per the IndexNow spec.
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusAccepted {

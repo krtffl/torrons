@@ -6,7 +6,7 @@ This guide will help you set up and test all the new features locally before dep
 
 ### Prerequisites
 
-- Go 1.24.7+ installed
+- Go 1.27+ installed
 - PostgreSQL 12+ installed and running
 - Port 3000 and 5432 available
 

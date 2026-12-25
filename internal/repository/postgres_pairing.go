@@ -92,7 +92,7 @@ func (r *postgresPairingRepo) List(ctx context.Context) ([]*domain.Pairing, erro
 		pairings = append(pairings, pairing)
 	}
 
-	return pairings, nil
+	return pairings, handleErrors(rows.Err())
 }
 
 func (r *postgresPairingRepo) ListByClass(ctx context.Context, classId string) ([]*domain.Pairing, error) {
@@ -123,7 +123,7 @@ func (r *postgresPairingRepo) ListByClass(ctx context.Context, classId string) (
 		pairings = append(pairings, pairing)
 	}
 
-	return pairings, nil
+	return pairings, handleErrors(rows.Err())
 }
 
 func (r *postgresPairingRepo) GetRandom(ctx context.Context, classId string) (*domain.Pairing, error) {

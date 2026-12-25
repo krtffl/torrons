@@ -85,20 +85,8 @@ func (l *logrusLogger) Errorf(format string, args ...interface{}) {
 	l.log.Errorf(format, args...)
 }
 
-func (l *logrusLogger) Tracef(format string, args ...interface{}) {
-	l.log.Tracef(format, args...)
-}
-
 func (l *logrusLogger) Fatalf(format string, args ...interface{}) {
 	l.log.Fatalf(format, args...)
-}
-
-func (l *logrusLogger) Panicf(format string, args ...interface{}) {
-	l.log.Panicf(format, args...)
-}
-
-func (l *logrusLogger) DebugWithFields(fields map[string]interface{}) {
-	l.log.WithFields(fields).Debug()
 }
 
 func (l *logrusLogger) Log(level Level, msg string, fields map[string]interface{}) {

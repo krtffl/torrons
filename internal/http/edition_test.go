@@ -106,7 +106,9 @@ func TestEditionLiveThenFrozen(t *testing.T) {
 		}
 	}
 	calls := len(repo.until)
-	h.editionData(context.Background(), ed, ed.Cutoff.Add(48*time.Hour))
+	if _, _, err := h.editionData(context.Background(), ed, ed.Cutoff.Add(48*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
 	if len(repo.until) != calls {
 		t.Fatalf("frozen edition must be loaded once")
 	}
@@ -174,7 +176,7 @@ func TestFrozenEditionBacksOffAfterFailure(t *testing.T) {
 	if _, _, err := h.editionData(context.Background(), ed, now.Add(time.Second)); err == nil || repo.calls != 1 {
 		t.Fatalf("want a fast failure without a second load, calls=%d", repo.calls)
 	}
-	h.editionData(context.Background(), ed, now.Add(frozenRetryAfter+time.Second))
+	_, _, _ = h.editionData(context.Background(), ed, now.Add(frozenRetryAfter+time.Second))
 	if repo.calls != 2 {
 		t.Fatalf("want a retry after the back-off, calls=%d", repo.calls)
 	}
