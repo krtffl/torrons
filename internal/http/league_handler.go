@@ -52,7 +52,7 @@ type TypeLink struct {
 
 // LeagueContent is the payload for marques.html. Kind selects the block:
 // "league" (/marques), "supermarkets" (/supermercats), "brand"
-// (/marques/{id}) or "type" (/tipus/{id}).
+// (/marques/{id}), "type" (/tipus/{id}) or "flavour" (/sabors/{slug}).
 type LeagueContent struct {
 	HX        bool
 	Kind      string
@@ -62,6 +62,7 @@ type LeagueContent struct {
 	PageTitle string
 	MetaDesc  string
 	Lead      string
+	Note      string // caveat under the table of a flavour page
 
 	Brands   []BrandRow
 	Products []ProductRow
@@ -104,16 +105,21 @@ type ShareBar struct {
 func (s ShareBar) LowerText() string { return strings.ToLower(s.Text) }
 
 func (s ShareBar) WhatsApp() template.URL {
-	return template.URL("https://wa.me/?text=" + queryComponent(s.LowerText()+" "+s.URL))
+	return template.URL("https://wa.me/?text=" + queryComponent(s.LowerText()+" "+withVia(s.URL, "whatsapp")))
 }
 
 func (s ShareBar) Telegram() template.URL {
-	return template.URL("https://t.me/share/url?url=" + queryComponent(s.URL) + "&text=" + queryComponent(s.LowerText()))
+	return template.URL("https://t.me/share/url?url=" + queryComponent(withVia(s.URL, "telegram")) + "&text=" + queryComponent(s.LowerText()))
 }
 
 func (s ShareBar) X() template.URL {
-	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.LowerText()) + "&url=" + queryComponent(s.URL))
+	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.LowerText()) + "&url=" + queryComponent(withVia(s.URL, "x")))
 }
+
+// CopyURL and NativeURL are the links behind the copy button and the phone's
+// own share menu.
+func (s ShareBar) CopyURL() string   { return withVia(s.URL, "copy") }
+func (s ShareBar) NativeURL() string { return withVia(s.URL, "share-menu") }
 
 func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
 	var links []TypeLink
@@ -133,7 +139,10 @@ func (h *Handler) renderLeague(w http.ResponseWriter, r *http.Request, c LeagueC
 		c.OGImage = "/public/assets/og/marques.png?v=3"
 	}
 	if c.VoteURL == "" {
-		c.VoteURL, c.VoteText = "/vota", "Vota"
+		c.VoteURL = "/vota"
+	}
+	if c.VoteText == "" {
+		c.VoteText = "Vota"
 	}
 	c.Share.URL = siteBaseURL + c.Path
 	c.Share.Lang = "ca"

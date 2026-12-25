@@ -16,7 +16,7 @@
       "description": "{{ .MetaDesc }}",
       "url": "https://torro.cat{{ .Path }}",
       "inLanguage": "ca",
-      "itemListOrder": "https://schema.org/ItemListOrderAscending",
+      "itemListOrder": "https://schema.org/{{ if eq .Kind "flavour" }}ItemListUnordered{{ else }}ItemListOrderAscending{{ end }}",
       {{ if .Brands }}"numberOfItems": {{ len .Brands }},
       "itemListElement": [
         {{ range $i, $b := .Brands }}{{ if $i }},{{ end }}{
@@ -82,7 +82,7 @@
 
 {{ define "league" }}
 <div class="wrap page">
-    {{ if .Brand }}<p class="crumb"><a class="link" href="/marques">Totes les marques</a></p>{{ end }}
+    {{ if or .Brand (eq .Kind "flavour") }}<p class="crumb"><a class="link" href="/marques">Totes les marques</a></p>{{ end }}
     <div class="page__head">
         <div>
             <h1 class="display display--l">{{ .Title }}</h1>
@@ -103,7 +103,7 @@
 
     {{ if not .Brand }}
     <div class="page__tools">
-        <div>
+        {{ if or .TypeId .Filters }}<div>
             {{ if .TypeId }}
             <form class="type-select" action="/tipus" data-type-select>
                 <label for="type-select">Tipus</label>
@@ -114,7 +114,7 @@
             </form>
             {{ end }}
             {{ template "filters" .Filters }}
-        </div>
+        </div>{{ end }}
         <a class="button" href="{{ .VoteURL }}">{{ .VoteText }}</a>
     </div>
     {{ end }}
@@ -126,6 +126,11 @@
 
     <div class="prose">
         {{ if eq .Kind "type" }}{{ with .Type }}{{ with .Description }}<p>{{ . }}</p>{{ end }}{{ end }}{{ end }}
+        {{ if eq .Kind "flavour" }}{{ with .Note }}<p>{{ . }}</p>{{ end }}
+        <p>
+            La llista va del més barat al més car per quilo. Barreja tipus de torró diferents, i els duels són entre
+            torrons del mateix tipus. Per això la xifra diu com va cadascun contra els del seu tipus, no contra la resta de la llista.
+        </p>{{ end }}
         <h2>Com es calcula</h2>
         <p>
             La majoria de duels comparen dos torrons del mateix tipus i de marques diferents. També compten
@@ -137,6 +142,7 @@
             Si no has tastat un torró, digues-ho al duel i, mentre n'hi hagi d'altres, no et sortirà més. Els preus són de
             prestatgeria o de la botiga de la marca.
         </p>
+        <p>Per sabor: {{ range $i, $f := flavours }}{{ if $i }}, {{ end }}<a href="{{ $f.Path }}">{{ $f.Name }}</a>{{ end }}.</p>
         <p class="note">Dades del <time datetime="{{ .UpdatedAtISO }}">{{ .UpdatedAt }}</time>. Els noms i productes són marques dels seus propietaris.</p>
     </div>
 </div>

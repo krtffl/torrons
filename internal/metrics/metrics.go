@@ -65,6 +65,13 @@ var (
 		Help: "Cookie-less requests served anonymously instead of creating a user.",
 	}, []string{"reason"})
 
+	// Arrivals counts visits from outside the site by channel. A person
+	// counts once per day and source; bots count per request.
+	Arrivals = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "torro_arrivals_total",
+		Help: "Visits from outside the site by channel and kind of visitor (person, unconfirmed, bot).",
+	}, []string{"channel", "visitor"})
+
 	// Panics counts recovered handler panics.
 	Panics = prometheus.NewCounter(prometheus.CounterOpts{
 		Name: "torro_http_panics_total",
@@ -82,7 +89,7 @@ func init() {
 		collectors.NewGoCollector(),
 		collectors.NewProcessCollector(collectors.ProcessCollectorOpts{}),
 		HTTPRequests, HTTPDuration, Votes, Skips, Panics, buildInfo,
-		UsersCreated, UsersSkipped, GameRounds,
+		UsersCreated, UsersSkipped, GameRounds, Arrivals,
 	)
 	buildInfo.WithLabelValues(version.Version, version.Revision).Set(1)
 	// Export both vote series at 0 from start-up. A CounterVec series only
@@ -94,6 +101,11 @@ func init() {
 	for _, mode := range []string{"marques", "sabor", "marca", "tots"} {
 		for _, result := range []string{"picked", "passed", "undone"} {
 			GameRounds.WithLabelValues(mode, result)
+		}
+	}
+	for _, channel := range []string{"search", "ai", "social", "shared", "email", "link", "campaign", "direct"} {
+		for _, visitor := range []string{"person", "unconfirmed", "bot"} {
+			Arrivals.WithLabelValues(channel, visitor)
 		}
 	}
 	for _, reason := range []string{"probe", "method"} {

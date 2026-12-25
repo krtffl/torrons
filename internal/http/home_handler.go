@@ -127,7 +127,8 @@ func (h *Handler) homeContent(ctx context.Context, now time.Time) HomeContent {
 
 	ed := editions[len(editions)-1]
 	c.Season = seasonBand(ed, now)
-	if !now.Before(ed.Cutoff) && seasonYearAt(now) == ed.Year {
+	resultsEnd := time.Date(ed.Year+1, time.February, 1, 0, 0, 0, 0, madrid)
+	if !now.Before(ed.Cutoff) && now.Before(resultsEnd) {
 		if frozen, _, err := h.editionData(ctx, ed, now); err != nil {
 			logger.Error("[Handler - Index] Couldn't load the closed edition. %v", err)
 		} else {

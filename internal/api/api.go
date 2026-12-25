@@ -103,6 +103,8 @@ func New(c *config.Config, runMigrations bool) *Torrons {
 		c.AdminToken,
 	)
 
+	handler.EnableArrivals(repository.NewArrivalRepo(db))
+
 	if c.GameEnabled {
 		handler.EnableGame(game.NewService(repository.NewGameRepo(db), brandRepo, productTypeRepo))
 		logger.Info("[API - New] - 2.0 game enabled under /api/game")

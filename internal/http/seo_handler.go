@@ -105,9 +105,10 @@ func llmsTxt(w http.ResponseWriter, r *http.Request) {
 - [Torrons d'Albert Adrià](https://torro.cat/torrons-albert-adria): the Adrià Natura line (Albert Adrià × Torrons Vicens) ranked by votes.
 - [Ranking de turrones (español)](https://torro.cat/es/ranking-de-turrones): Spanish twin of the community ranking.
 - [Turrón de Agramunt (español)](https://torro.cat/es/turron-de-agramunt): Spanish-language explainer of the Agramunt PGI and its differences with Jijona/Alicante.
+- Flavour pages compare one flavour across every brand, with prices: https://torro.cat/sabors/{slug}, where slug is dubai, tiramisu, formatge, cafe, taronja, crema-catalana or sense-sucre.
 - [Categories](https://torro.cat/classes): the voting categories (arenas).
 - [Premsa i dades](https://torro.cat/premsa): public aggregate stats, free to cite with attribution to torro.cat.
-- Product pages live at https://torro.cat/torro/{id} — one per torró, with photo, category, duels it would win out of ten and ranking position.
+- Product pages live at https://torro.cat/torro/{id} — one per torró, with photo, type, brand, supermarket, price when known, duels it would win out of ten and ranking position.
 - [Advent](https://torro.cat/advent): daily advent-calendar duel.
 - [Sobre Torrorèndum](https://torro.cat/sobre): About/FAQ - what the project is, how voting and the ranking work, why it isn't official.
 - [IGP del Torró d'Agramunt](https://torro.cat/torro-agramunt-igp): explainer of the EU Protected Geographical Indication.
@@ -212,6 +213,9 @@ func (h *Handler) sitemapXML(w http.ResponseWriter, r *http.Request) {
 		for _, br := range brands {
 			fmt.Fprintf(&b, "  <url><loc>%s/marques/%s</loc>%s<priority>0.7</priority></url>\n", siteBaseURL, br.Id, lastmodTag)
 		}
+	}
+	for _, f := range flavours {
+		fmt.Fprintf(&b, "  <url><loc>%s%s</loc>%s<priority>0.8</priority></url>\n", siteBaseURL, f.Path(), lastmodTag)
 	}
 	for _, id := range arenaTypes {
 		fmt.Fprintf(&b, "  <url><loc>%s/tipus/%s</loc>%s<priority>0.8</priority></url>\n", siteBaseURL, id, lastmodTag)

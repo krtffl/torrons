@@ -6,10 +6,10 @@
 {{ $es := eq .Lang "es" }}
 <div class="share-bar" role="group" aria-label="{{ if $es }}Compartir{{ else }}Comparteix{{ end }}">
     <span class="share-bar-label">{{ if $es }}¿Quién tiene razón? Pásalo:{{ else }}Qui té raó? Passa-ho:{{ end }}</span>
-    <button type="button" class="chip" data-share-native data-share-text="{{ .LowerText }}" data-share-url="{{ .URL }}" hidden>{{ if $es }}Compartir{{ else }}Comparteix{{ end }}</button>
+    <button type="button" class="chip" data-share-native data-share-text="{{ .LowerText }}" data-share-url="{{ .NativeURL }}" hidden>{{ if $es }}Compartir{{ else }}Comparteix{{ end }}</button>
     <a class="chip" href="{{ .WhatsApp }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     <a class="chip" href="{{ .Telegram }}" target="_blank" rel="noopener noreferrer">Telegram</a>
     <a class="chip" href="{{ .X }}" target="_blank" rel="noopener noreferrer">X</a>
-    <button type="button" class="chip" data-share-copy="{{ .URL }}" data-share-done="{{ if $es }}¡Copiado!{{ else }}Copiat!{{ end }}" hidden>{{ if $es }}Copiar enlace{{ else }}Copia l'enllaç{{ end }}</button>
+    <button type="button" class="chip" data-share-copy="{{ .CopyURL }}" data-share-done="{{ if $es }}¡Copiado!{{ else }}Copiat!{{ end }}" hidden>{{ if $es }}Copiar enlace{{ else }}Copia l'enllaç{{ end }}</button>
 </div>
 {{ end }}{{ end }}

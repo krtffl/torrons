@@ -147,7 +147,7 @@
             {{ slab .First.TypeId }}
             <p class="result-winner__title">{{ .First.Title }}</p>
             {{ $tie := gt (len .First.Names) 1 }}{{ range .First.Names }}<p class="result-winner__name{{ if $tie }} result-winner__name--tie{{ end }}"><a href="{{ .Path }}">{{ .Title }}</a></p>{{ end }}
-            <a class="button button--light" href="{{ .Path }}" data-share-native-link data-share-text="{{ .Share.LowerText }}" data-share-url="{{ .Share.URL }}">Comparteix el resultat</a>
+            <a class="button button--light" href="{{ .Path }}" data-share-native-link data-share-text="{{ .Share.LowerText }}" data-share-url="{{ .Share.NativeURL }}">Comparteix el resultat</a>
         </div>
         <a class="button button--line" href="{{ .AllPath }}">{{ .AllText }}</a>
     </div>
