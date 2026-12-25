@@ -19,12 +19,15 @@ WITH votes AS (
     SELECT "UserId", "CreatedAt" AT TIME ZONE 'UTC' FROM "BracketMatchVotes"
     UNION ALL
     SELECT "UserId", "ClosedAt" FROM "Rounds" WHERE "Status" = 'picked'
+), last_votes AS (
+    SELECT "UserId", MAX(at) AS at FROM votes
+    WHERE (at AT TIME ZONE 'Europe/Madrid')::date <= :'until'::date
+    GROUP BY "UserId"
 ), arrivals AS (
-    SELECT * FROM "Arrivals" a
+    SELECT a.* FROM "Arrivals" a
+    LEFT JOIN last_votes l ON l."UserId" = a."UserId"
     -- Unconfirmed arrivals only count for people who went on to vote.
-    WHERE ("Confirmed" OR EXISTS (
-            SELECT 1 FROM votes
-            WHERE votes."UserId" = a."UserId" AND votes.at >= a."ArrivedAt" - INTERVAL '1 minute'))
+    WHERE (a."Confirmed" OR l.at >= a."ArrivedAt" - INTERVAL '1 minute')
       AND "Day" BETWEEN :'since'::date AND :'until'::date
 ), visitors AS (
     SELECT DISTINCT ON ("UserId")

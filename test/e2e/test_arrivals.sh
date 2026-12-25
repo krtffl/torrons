@@ -16,7 +16,7 @@ assert_arrivals() {
 	if [[ "$got" == "$want" ]]; then _ok "[$id] $desc"; else _no "[$id] $desc (got '$got', want '$want')"; fi
 }
 
-PSQL -q -c "INSERT INTO \"Users\"(\"Id\") VALUES ('e2e-arr-1'),('e2e-arr-2'),('e2e-arr-3'),('e2e-arr-4'),('e2e-arr-5') ON CONFLICT DO NOTHING; DELETE FROM \"Arrivals\" WHERE \"UserId\" LIKE 'e2e-arr-%'" >/dev/null
+PSQL -q -c "INSERT INTO \"Users\"(\"Id\") VALUES ('e2e-arr-1'),('e2e-arr-2'),('e2e-arr-3'),('e2e-arr-4'),('e2e-arr-5'),('e2e-arr-6') ON CONFLICT DO NOTHING; DELETE FROM \"Arrivals\" WHERE \"UserId\" LIKE 'e2e-arr-%'" >/dev/null
 
 _c1=(-A "$_UA" -b 'torrons_user_id=e2e-arr-1' "${_NAV[@]}")
 curl_code GET /marques "${_c1[@]}" -e 'https://www.google.es/' >/dev/null
@@ -46,6 +46,11 @@ _c5=(-A "$_UA" -b 'torrons_user_id=e2e-arr-5' "${_NAV[@]}" -H 'Sec-Fetch-Site: c
 curl_code GET '/marques?via=whatsapp' "${_c5[@]}" >/dev/null
 curl_code GET /marques "${_c5[@]}" >/dev/null
 assert_arrivals ARR8 "an unknown origin adds nothing after a known one" "shared/whatsapp /marques true" e2e-arr-5
+
+_c6=(-A "$_UA" -b 'torrons_user_id=e2e-arr-6' "${_NAV[@]}")
+curl_code GET /marques "${_c6[@]}" -H 'Sec-Purpose: prefetch;prerender' >/dev/null
+curl_code GET /marques "${_c6[@]}" >/dev/null
+assert_arrivals ARR9 "a real direct visit confirms a preloaded one" "direct/direct /marques true" e2e-arr-6
 
 assert_body_contains ARR4 "share links carry their tag" 'via%3Dwhatsapp' GET /marques
 assert_body_contains ARR5 "canonical address stays untagged" '<link rel="canonical" href="https://torro.cat/marques">' GET '/marques?via=whatsapp'

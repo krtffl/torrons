@@ -38,10 +38,10 @@ WhatsApp messages carry no origin, so a link pasted by hand counts as
 - **Confirmed** arrivals carry the `Sec-Fetch-*` headers that browsers send
   when opening a page (Chrome, Firefox, and Safari since 16.4, 2023).
 - **Unconfirmed** ones claim to be a browser without them: mostly scripts,
-  plus a few old phones. Also pages Google loads ahead of a click: a click on
-  one sends nothing, so it can't be told from no click. The source table counts
-  unconfirmed arrivals only when that visitor voted, so visitors from search
-  are undercounted; voters are not.
+  plus a few old phones. Also pages a search engine or browser loads ahead of a
+  click: the click then sends nothing, so it can't be told from no click. The source table counts
+  unconfirmed arrivals only when that visitor voted, so visitors are
+  undercounted, mostly from search; voters are not.
 - A bot driving a real browser under a normal name still passes. Voters are
   the number to trust.
 

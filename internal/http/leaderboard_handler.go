@@ -37,7 +37,7 @@ type LeaderboardContent struct {
 	Entries            []LeaderboardEntry
 	Error              string
 	MinVotes           int
-	ShareText          string // URL-encoded text for social sharing
+	ShareText          string // Text for social sharing
 	ShareUrl           string // URL to share
 
 	// Dietary/allergen filter chips state
