@@ -334,7 +334,7 @@
 
     <div class="hero-copy">
         <h1 class="hero-headline">Quin és el millor torró?</h1>
-        {{ with closedEdition }}<p class="hero-tagline">Has tastat algun torró aquestes festes? Vota'l en un duel: el rànquing es mou amb cada vot. I mira com va quedar el <a href="{{ .PathCa }}" hx-get="{{ .PathCa }}" hx-target="#main-content" hx-push-url="{{ .PathCa }}">Nadal {{ .Year }}</a>.</p>
+        {{ with closedEdition }}<p class="hero-tagline">Has tastat algun torró per Nadal? Vota'l en un duel: el rànquing es mou amb cada vot. I mira com va quedar el <a href="{{ .PathCa }}" hx-get="{{ .PathCa }}" hx-target="#main-content" hx-push-url="{{ .PathCa }}">Nadal {{ .Year }}</a>.</p>
         {{ else }}<p class="hero-tagline">Tres setmanes de votació oberta. Després, quadre eliminatori. Un sol guanyador el dia de Reis.</p>{{ end }}
     </div>
 

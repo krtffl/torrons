@@ -85,8 +85,9 @@ func seasonYearAt(now time.Time) int {
 // retrospective pages (wrapped, reveal, stats, history) summarize data from
 // that season, so from July through October they must keep last season's label
 // while seasonYear already brands the upcoming one.
-func lastSeasonYear() int {
-	now := time.Now()
+func lastSeasonYear() int { return lastSeasonYearAt(time.Now()) }
+
+func lastSeasonYearAt(now time.Time) int {
 	if now.Month() >= time.November {
 		return now.Year()
 	}

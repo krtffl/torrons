@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
 
@@ -82,11 +83,20 @@ type TorroDetail struct {
 // SearchTitle is the <title>: product, brand and shop, which is what people
 // type, then what the page answers.
 func (d TorroDetail) SearchTitle() string {
-	what := "rànquing i vots"
-	if d.HasPrice {
-		what = "preu i rànquing"
+	what := "vots"
+	switch {
+	case d.Discontinued:
+		what = "ja no es ven"
+	case d.HasPrice:
+		what = "preu i vots"
 	}
-	return strings.ToLower(fmt.Sprintf("%s · %s: %s", d.Name, d.Seller, what))
+	title := fmt.Sprintf("%s · %s", d.Name, d.Seller)
+	// Search results cut titles at about 60 characters: a long name keeps
+	// the room for itself.
+	if full := title + ": " + what; d.Discontinued || utf8.RuneCountInString(full) <= 65 {
+		title = full
+	}
+	return strings.ToLower(title)
 }
 
 // SearchDesc is the meta description.

@@ -221,7 +221,7 @@
                 <span class="torro-eyebrow">Rànquing{{ with .Torro.TypeName }}: {{ . }}{{ end }}</span>
             </div>
             {{ if .Torro.LowData }}
-            <p class="torro-description">{{ if .Torro.Duels }}Només ha jugat {{ .Torro.Duels }} {{ if eq .Torro.Duels 1 }}duel{{ else }}duels{{ end }}{{ else }}Encara no ha jugat cap duel{{ end }}: en calen 20 per dir quin lloc ocupa. El teu vot hi compta molt.</p>
+            <p class="torro-description">{{ if .Torro.Duels }}Només ha jugat {{ .Torro.Duels }} {{ if eq .Torro.Duels 1 }}duel{{ else }}duels{{ end }}{{ else }}Encara no ha jugat cap duel{{ end }}: {{ if .Torro.TypePath }}en calen 20 per dir quin lloc ocupa{{ else }}en calen 20 per donar-li puntuació{{ end }}. El teu vot hi compta molt.</p>
             {{ else }}
             <div class="torro-rank-stats">
                 {{ if .Torro.HasRank }}

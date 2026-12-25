@@ -45,12 +45,12 @@ var editions = []edition{
 	},
 }
 
-// closedEditionAt returns the season's edition once its vote has closed, nil
-// before that and once the next season takes over. Voting itself never
+// closedEditionAt returns the last played season's edition once its vote has
+// closed, nil before that and from November, when the next season starts. Voting itself never
 // closes; pages use this to say so.
 func closedEditionAt(now time.Time) *edition {
 	for i := range editions {
-		if ed := &editions[i]; ed.Year == seasonYearAt(now) && !now.Before(ed.Cutoff) {
+		if ed := &editions[i]; ed.Year == lastSeasonYearAt(now) && !now.Before(ed.Cutoff) {
 			return ed
 		}
 	}

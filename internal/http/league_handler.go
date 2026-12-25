@@ -63,6 +63,7 @@ type LeagueContent struct {
 	PageTitle string
 	MetaDesc  string
 	Lead      string
+	Note      string // caveat under the table of a flavour page
 
 	Brands   []BrandRow
 	Products []ProductRow

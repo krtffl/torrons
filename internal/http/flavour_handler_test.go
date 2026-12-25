@@ -10,15 +10,19 @@ import (
 
 func TestFlavoursOf(t *testing.T) {
 	for name, want := range map[string]string{
-		"Turrón de Chocolate Estilo Dubái":           "dubai",
-		"Torró Dubai de Xocolata amb Festuc":         "dubai",
-		"Turrón de tarta de queso":                   "formatge",
-		"Turrón praliné de tiramisú sin gluten":      "tiramisu",
-		"Turrón Capuccino":                           "cafe",
-		"Turrón de café sin azúcar":                  "cafe sense-sucre",
-		"Torró de crema catalana sense sucre afegit": "crema-catalana sense-sucre",
-		"Turrón de yema sin gluten":                  "",
-		"Turrón imperial sin sal":                    "",
+		"Turrón de Chocolate Estilo Dubái":                  "dubai",
+		"Torró Dubai de Xocolata amb Festuc":                "dubai",
+		"Turrón de tarta de queso":                          "formatge",
+		"Turrón praliné de tiramisú sin gluten":             "tiramisu",
+		"Turrón Capuccino":                                  "cafe",
+		"Turrón de café sin azúcar":                         "cafe sense-sucre",
+		"Torró de crema catalana sense sucre afegit":        "crema-catalana sense-sucre",
+		"Turrón de yema sin gluten":                         "",
+		"Turrón blando de almendras 0% azúcares añadidos":   "sense-sucre",
+		"Turrón de choco crujiente s/ azúcar":               "sense-sucre",
+		"Turrón de Coco con Edulcorantes":                   "sense-sucre",
+		"Turrón de Jijona Fuente de Proteína -30% azúcares": "",
+		"Turrón imperial sin sal":                           "",
 	} {
 		var got []string
 		for _, f := range flavoursOf(name) {
@@ -90,7 +94,7 @@ func TestTorroPlace(t *testing.T) {
 	if d.VoteURL != "/classes/arena-tou/vote?torro=e" || !d.HasRank || d.Rank != 5 || d.TypePath != "/tipus/tou" {
 		t.Errorf("place = %+v", d)
 	}
-	if got, want := d.SearchTitle(), "turrón blando · hacendado (mercadona): preu i rànquing"; got != want {
+	if got, want := d.SearchTitle(), "turrón blando · hacendado (mercadona): preu i vots"; got != want {
 		t.Errorf("SearchTitle = %q, want %q", got, want)
 	}
 	if desc := d.SearchDesc(); !strings.Contains(desc, "2,00 € (10,00 €/kg)") || !strings.Contains(desc, "l'has tastat?") {
@@ -108,7 +112,7 @@ func TestTorroPlace(t *testing.T) {
 	// No longer sold: nothing to vote on, but still a way onward.
 	d = newTorroDetail(&domain.Torro{Id: "gone", Type: &tou, Discontinued: true})
 	d.place(s)
-	if d.VoteURL != "" || related(d) != "abcd" || !strings.Contains(d.SearchDesc(), "ja no es ven") {
+	if d.VoteURL != "" || related(d) != "abcd" || !strings.Contains(d.SearchDesc(), "ja no es ven") || !strings.HasSuffix(d.SearchTitle(), "ja no es ven") {
 		t.Errorf("discontinued = %+v", d)
 	}
 }
@@ -125,7 +129,9 @@ func TestSeasonAndClosedEdition(t *testing.T) {
 		{at(2027, time.January, 7), 2026, true},
 		{at(2027, time.February, 20), 2026, true},
 		{at(2027, time.June, 30), 2026, true},
-		{at(2027, time.July, 1), 2027, false},
+		{at(2027, time.July, 1), 2027, true},
+		{at(2027, time.October, 31), 2027, true},
+		{at(2027, time.November, 1), 2027, false},
 		{at(2027, time.December, 1), 2027, false},
 	} {
 		if got := seasonYearAt(c.now); got != c.season {

@@ -16,7 +16,7 @@
       "description": "{{ .MetaDesc }}",
       "url": "https://torro.cat{{ .Path }}",
       "inLanguage": "ca",
-      "itemListOrder": "https://schema.org/ItemListOrderAscending",
+      "itemListOrder": "https://schema.org/{{ if eq .Kind "flavour" }}ItemListUnordered{{ else }}ItemListOrderAscending{{ end }}",
       {{ if .Brands }}"numberOfItems": {{ len .Brands }},
       "itemListElement": [
         {{ range $i, $b := .Brands }}{{ if $i }},{{ end }}{
@@ -164,7 +164,7 @@
         <table class="league-table">
             <caption class="sr-only">{{ .Title }}</caption>
             <thead><tr>
-                <th scope="col" class="num">#</th>
+                {{ if ne .Kind "flavour" }}<th scope="col" class="num">#</th>{{ end }}
                 <th scope="col">Torró</th>
                 {{ if not .Brand }}<th scope="col" class="col-wide">Marca</th>{{ end }}
                 <th scope="col" class="num">Puntuació</th>
@@ -175,7 +175,7 @@
             {{ $brand := .Brand }}
             {{ range .Products }}
             <tr>
-                <td class="num league-rank">{{ .Rank }}</td>
+                {{ if ne $.Kind "flavour" }}<td class="num league-rank">{{ .Rank }}</td>{{ end }}
                 <th scope="row"><a {{ template "league-link" (printf "/torro/%s" .Id) }}>{{ .Name }}</a>
                     {{ if not $brand }}<span class="league-sub only-narrow">{{ .BrandName }}</span>{{ end }}</th>
                 {{ if not $brand }}<td class="col-wide"><a {{ template "league-link" (printf "/marques/%s" .Brand) }}>{{ .BrandName }}</a>{{ with .Retailer }} <span class="league-sub">{{ . }}</span>{{ end }}</td>{{ end }}
@@ -191,7 +191,7 @@
 
     <div class="content-body">
         {{ if eq .Kind "type" }}{{ with .Type }}{{ with .Description }}<p>{{ . }}</p>{{ end }}{{ end }}{{ end }}
-        {{ if eq .Kind "flavour" }}<p>Aquesta llista barreja tipus de torró diferents. Els duels, en canvi, són entre torrons del mateix tipus: la puntuació diu com va cadascun contra els del seu tipus, no contra la resta de la llista.</p>{{ end }}
+        {{ if eq .Kind "flavour" }}{{ with .Note }}<p>{{ . }}</p>{{ end }}<p>La llista va del més barat al més car per quilo. Barreja tipus de torró diferents. Els duels, en canvi, són entre torrons del mateix tipus: la puntuació diu com va cadascun contra els del seu tipus, no contra la resta de la llista.</p>{{ end }}
         <h2>Com es calcula?</h2>
         <p>
             Cada duel enfronta dos torrons del mateix tipus de marques diferents. Cada pocs minuts

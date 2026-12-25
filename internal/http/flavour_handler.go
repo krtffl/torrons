@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"sort"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -23,18 +25,24 @@ type flavour struct {
 	Name   string // follows "Torrons "
 	NameEs string // follows "turrón ", what Spanish searches say
 	match  *regexp.Regexp
+	Note   string // what the page has to make clear, if anything
 }
 
 // Only flavours with at least five products from three brands: fewer would
 // be a page with nothing to compare.
 var flavours = []flavour{
-	{"dubai", "estil Dubai", "Dubái", regexp.MustCompile(`(?i)dub[aá]i|kataifi`)},
-	{"tiramisu", "de tiramisú", "de tiramisú", regexp.MustCompile(`(?i)tiramis[uú]`)},
-	{"formatge", "de formatge", "de queso o cheesecake", regexp.MustCompile(`(?i)cheesecake|formatge|queso`)},
-	{"cafe", "de cafè", "de café", regexp.MustCompile(`(?i)caf[eèé]|cap+uc+ino`)},
-	{"taronja", "de taronja", "de naranja", regexp.MustCompile(`(?i)taronja|naranja`)},
-	{"crema-catalana", "de crema catalana", "de crema catalana", regexp.MustCompile(`(?i)crema catalana`)},
-	{"sense-sucre", "sense sucre", "sin azúcar", regexp.MustCompile(`(?i)sense sucre|sin az[uú]car`)},
+	{Slug: "dubai", Name: "estil Dubai", NameEs: "Dubái", match: regexp.MustCompile(`(?i)dub[aá]i|kataifi`)},
+	{Slug: "tiramisu", Name: "de tiramisú", NameEs: "de tiramisú", match: regexp.MustCompile(`(?i)tiramis[uú]`)},
+	{Slug: "formatge", Name: "de formatge", NameEs: "de queso o cheesecake", match: regexp.MustCompile(`(?i)cheesecake|formatge|queso`)},
+	{Slug: "cafe", Name: "de cafè", NameEs: "de café", match: regexp.MustCompile(`(?i)caf[eèé]|cap+uc+ino`)},
+	{Slug: "taronja", Name: "de taronja", NameEs: "de naranja", match: regexp.MustCompile(`(?i)taronja|naranja`)},
+	{Slug: "crema-catalana", Name: "de crema catalana", NameEs: "de crema catalana", match: regexp.MustCompile(`(?i)crema catalana`)},
+	{
+		Slug: "sense-sucre", Name: "sense sucre o sense sucres afegits", NameEs: "sin azúcar",
+		// "-30% azúcares" is not sugar-free: the 0 must stand alone.
+		match: regexp.MustCompile(`(?i)sense sucre|sin az[uú]car|s/ ?az[uú]car|(?:^|[^0-9])0 ?% (?:de )?(?:az[uú]car|sucre)|edulcorant`),
+		Note:  "Hi surten els torrons que al nom diuen «sense sucre», «sense sucres afegits» o «amb edulcorants». No vol dir que no portin gens de sucre: mira sempre l'etiqueta.",
+	},
 }
 
 func (f flavour) Path() string { return "/sabors/" + f.Slug }
@@ -74,7 +82,19 @@ func (h *Handler) flavourPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	voteURL := duelURL(products[0].ProductStanding)
+	// Cheapest per kilo first: scores of different types don't compare, so
+	// this list is not a ranking. Unknown prices go last.
+	sort.SliceStable(products, func(i, j int) bool {
+		a, b := products[i].EurPerKg(), products[j].EurPerKg()
+		return a > 0 && (b == 0 || a < b)
+	})
+
+	for i := range products {
+		products[i].Rank = i + 1
+	}
+
+	// A different product each day, so the votes spread over the list.
+	voteURL := duelURL(products[time.Now().YearDay()%len(products)].ProductStanding)
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "flavour",
 		VoteURL:   voteURL,
@@ -82,9 +102,10 @@ func (h *Handler) flavourPage(w http.ResponseWriter, r *http.Request) {
 		Path:      f.Path(),
 		Eyebrow:   "Per sabor",
 		Title:     fmt.Sprintf("Torrons %s: totes les marques", f.Name),
-		PageTitle: fmt.Sprintf("Torrons %s %d: marques, preus i rànquing", f.Name, seasonYear()),
-		MetaDesc: fmt.Sprintf("Has tastat un torró %s (turrón %s)? %d torrons de %d marques, amb preu per quilo i rànquing per vots. Vota el que has provat.",
+		PageTitle: fmt.Sprintf("Torrons %s %d: marques i preus", f.Name, seasonYear()),
+		MetaDesc: fmt.Sprintf("Has tastat un torró %s (turrón %s)? %d torrons de %d marques, amb el preu per quilo. Vota el que has provat.",
 			f.Name, f.NameEs, len(products), countBrands(products)),
+		Note:     f.Note,
 		Lead:     flavourLead(*f, products),
 		Products: products,
 		Types:    h.typeLinks(s),
