@@ -107,10 +107,10 @@ func (srv *Server) Run() error {
 	// few clicks, and carrier-grade NAT puts many mobile users behind one
 	// IP. Assets are embedded and cached. 300/min still
 	// stops scrapers and floods; votes have their own per-user limit below.
-	pageLimiter := httprate.Limit(
-		300,                                     // requests
-		1*time.Minute,                           // per duration
-		httprate.WithKeyFuncs(httprate.KeyByIP), // per IP address
+	pageLimiter := httprate.LimitBy(
+		300,
+		1*time.Minute,
+		keyByClientIP,
 		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
 			logger.Warn("[HTTP Server] Rate limit exceeded for IP: %s", r.RemoteAddr)
 			http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
@@ -118,10 +118,10 @@ func (srv *Server) Run() error {
 	)
 	// Assets get their own, much higher ceiling so one IP still can't pull
 	// the image set or force CSS re-compression in a tight loop.
-	assetLimiter := httprate.Limit(
+	assetLimiter := httprate.LimitBy(
 		3000,
 		1*time.Minute,
-		httprate.WithKeyFuncs(httprate.KeyByIP),
+		keyByClientIP,
 		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
 			logger.Warn("[HTTP Server] Asset rate limit exceeded for IP: %s", r.RemoteAddr)
 			http.Error(w, "Rate limit exceeded. Please try again later.", http.StatusTooManyRequests)
@@ -151,10 +151,10 @@ func (srv *Server) Run() error {
 	// repeatedly from the same small fixed pairing pool per class, so
 	// blocking a re-vote outright would eventually lock a user out of
 	// voting entirely once they'd seen every pairing once.
-	voteRateLimiter := httprate.Limit(
+	voteRateLimiter := httprate.LimitBy(
 		20,
 		1*time.Minute,
-		httprate.WithKeyFuncs(func(r *http.Request) (string, error) {
+		func(r *http.Request) (string, error) {
 			// Anonymous voters (no user) are limited per client IP rather
 			// than sharing one "" bucket. RemoteAddr is already the real
 			// client IP (trusted-proxy resolver above).
@@ -162,7 +162,7 @@ func (srv *Server) Run() error {
 				return id, nil
 			}
 			return "ip:" + r.RemoteAddr, nil
-		}),
+		},
 		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
 			logger.Warn("[HTTP Server] Vote rate limit exceeded for user %s", GetUserIDFromContext(r.Context()))
 			http.Error(w, "You're voting too quickly. Please slow down.", http.StatusTooManyRequests)

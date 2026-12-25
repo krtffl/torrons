@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-chi/httprate"
 	"github.com/go-chi/render"
 	"github.com/google/uuid"
 
@@ -94,6 +95,12 @@ func (t *trustedProxyResolver) middleware(next http.Handler) http.Handler {
 		r.RemoteAddr = t.clientIP(r)
 		next.ServeHTTP(w, r)
 	})
+}
+
+// keyByClientIP is the per-IP rate-limit key. RemoteAddr is already the real
+// client address, set by trustedProxyResolver above; IPv6 counts per /64.
+func keyByClientIP(r *http.Request) (string, error) {
+	return httprate.CanonicalizeIP(r.RemoteAddr), nil
 }
 
 // defaultHTMLContentType sets a default text/html Content-Type for the web-UI

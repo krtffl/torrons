@@ -699,8 +699,5 @@ func (h *Handler) notFound(w http.ResponseWriter, r *http.Request) {
 }
 
 func isHX(r *http.Request) bool {
-	if r.Header.Get("HX-Request") == "true" {
-		return true
-	}
-	return false
+	return r.Header.Get("HX-Request") == "true"
 }

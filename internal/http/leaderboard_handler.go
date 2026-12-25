@@ -211,7 +211,7 @@ func (h *Handler) fetchPersonalLeaderboard(r *http.Request, userId, category str
 	}
 
 	if voteCount < minVotes {
-		return nil, fmt.Sprintf("No tens prou vots per veure els resultats personalitzats"), minVotes
+		return nil, "No tens prou vots per veure els resultats personalitzats", minVotes
 	}
 
 	// Fetch personalized leaderboard
@@ -364,7 +364,8 @@ func (h *Handler) calculateRankChanges(r *http.Request, w http.ResponseWriter, e
 	previousRanks := make(map[string]int)
 	if cookie, err := r.Cookie(cookieName); err == nil && cookie.Value != "" {
 		decodedValue, _ := url.QueryUnescape(cookie.Value)
-		json.Unmarshal([]byte(decodedValue), &previousRanks)
+		// An unreadable cookie only means no arrows this time; a new one is set below.
+		_ = json.Unmarshal([]byte(decodedValue), &previousRanks)
 	}
 
 	// Create new ranks map for storing

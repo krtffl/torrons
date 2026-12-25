@@ -514,7 +514,7 @@ func NewDatabaseConnection(c config.Database, runMigrations bool) (*sql.DB, erro
 	}
 
 	err = m.Up()
-	if err != nil && err == migrate.ErrNoChange {
+	if errors.Is(err, migrate.ErrNoChange) {
 		v, _, err := m.Version()
 		if err != nil {
 			return nil, err

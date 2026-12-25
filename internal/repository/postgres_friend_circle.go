@@ -178,7 +178,7 @@ func (r *postgresFriendCircleRepo) ListForUser(ctx context.Context, userId strin
 		circles = append(circles, circle)
 	}
 
-	return circles, nil
+	return circles, handleErrors(rows.Err())
 }
 
 // GetCircleLeaderboard mirrors postgres_user_elo_snapshot.go's

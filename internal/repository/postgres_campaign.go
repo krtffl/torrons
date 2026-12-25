@@ -131,7 +131,7 @@ func (r *postgresCampaignRepo) List(ctx context.Context) ([]*domain.Campaign, er
 		campaigns = append(campaigns, campaign)
 	}
 
-	return campaigns, nil
+	return campaigns, handleErrors(rows.Err())
 }
 
 func (r *postgresCampaignRepo) GetActive(ctx context.Context) (*domain.Campaign, error) {
@@ -199,7 +199,7 @@ func (r *postgresCampaignRepo) GetByYear(ctx context.Context, year int) ([]*doma
 		campaigns = append(campaigns, campaign)
 	}
 
-	return campaigns, nil
+	return campaigns, handleErrors(rows.Err())
 }
 
 func (r *postgresCampaignRepo) UpdateStatus(ctx context.Context, id string, status string) error {

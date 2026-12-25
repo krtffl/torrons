@@ -343,11 +343,8 @@ func deref(s *string) string {
 // lowerFirst lowercases an initial capital so a type name reads naturally
 // mid-sentence ("el millor torró tou").
 func lowerFirst(s string) string {
-	for i, r := range s {
-		if r >= 'A' && r <= 'Z' {
-			return string(r+('a'-'A')) + s[i+1:]
-		}
-		return s
+	if s != "" && s[0] >= 'A' && s[0] <= 'Z' {
+		return string(s[0]+('a'-'A')) + s[1:]
 	}
 	return s
 }
