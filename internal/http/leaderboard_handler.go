@@ -37,7 +37,7 @@ type LeaderboardContent struct {
 	Entries            []LeaderboardEntry
 	Error              string
 	MinVotes           int
-	ShareText          string // URL-encoded text for social sharing
+	ShareText          string // Text for social sharing
 	ShareUrl           string // URL to share
 
 	// Dietary/allergen filter chips state
@@ -137,7 +137,7 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 	shareUrl := "https://torro.cat" // Default to homepage
 	if viewType == "personal" && len(entries) > 0 {
 		shareText = h.generateShareText(entries, category)
-		shareUrl = fmt.Sprintf("https://torro.cat/leaderboard?view=personal&category=%s", category)
+		shareUrl = withVia(fmt.Sprintf("https://torro.cat/leaderboard?view=personal&category=%s", category), "leaderboard")
 	}
 
 	content := LeaderboardContent{
@@ -150,8 +150,8 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 		Entries:            entries,
 		Error:              errorMsg,
 		MinVotes:           minVotes,
-		ShareText:          url.QueryEscape(strings.ToLower(shareText)),
-		ShareUrl:           url.QueryEscape(shareUrl),
+		ShareText:          strings.ToLower(shareText),
+		ShareUrl:           shareUrl,
 		FilterVegan:        filter.IsVegan,
 		FilterGlutenFree:   filter.IsGlutenFree,
 		FilterLactoseFree:  filter.IsLactoseFree,

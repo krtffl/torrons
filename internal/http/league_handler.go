@@ -99,16 +99,21 @@ type ShareBar struct {
 func (s ShareBar) LowerText() string { return strings.ToLower(s.Text) }
 
 func (s ShareBar) WhatsApp() template.URL {
-	return template.URL("https://wa.me/?text=" + queryComponent(s.LowerText()+" "+s.URL))
+	return template.URL("https://wa.me/?text=" + queryComponent(s.LowerText()+" "+withVia(s.URL, "whatsapp")))
 }
 
 func (s ShareBar) Telegram() template.URL {
-	return template.URL("https://t.me/share/url?url=" + queryComponent(s.URL) + "&text=" + queryComponent(s.LowerText()))
+	return template.URL("https://t.me/share/url?url=" + queryComponent(withVia(s.URL, "telegram")) + "&text=" + queryComponent(s.LowerText()))
 }
 
 func (s ShareBar) X() template.URL {
-	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.LowerText()) + "&url=" + queryComponent(s.URL))
+	return template.URL("https://x.com/intent/post?text=" + queryComponent(s.LowerText()) + "&url=" + queryComponent(withVia(s.URL, "x")))
 }
+
+// CopyURL and NativeURL are the links behind the copy button and the phone's
+// own share menu.
+func (s ShareBar) CopyURL() string   { return withVia(s.URL, "copy") }
+func (s ShareBar) NativeURL() string { return withVia(s.URL, "share-menu") }
 
 func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
 	var links []TypeLink
