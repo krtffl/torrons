@@ -51,6 +51,7 @@ done
 _vary="$(curl -s -o /dev/null -D - -H "$(_xff)" "${BASE_URL}/sobre" | grep -i '^vary:' | tr -d '\r')"
 if grep -qi 'HX-Request' <<<"$_vary"; then _ok "[CACHE10] /sobre Vary: HX-Request present"; else _no "[CACHE10] /sobre missing Vary: HX-Request ($_vary)"; fi
 
-# A DB-backed page (categories can change) is deliberately NOT cached.
+# A DB-backed page (categories can change) is deliberately NOT cached: at most
+# "private", which goes out with a new visitor's cookie.
 _classes_cc="$(curl -s -o /dev/null -D - -H "$(_xff)" "${BASE_URL}/classes" | grep -i '^cache-control:' | tr -d '\r')"
-if [[ -z "$_classes_cc" ]]; then _ok "[CACHE11] /classes correctly has no Cache-Control (DB-backed)"; else _no "[CACHE11] /classes unexpectedly cached ($_classes_cc)"; fi
+if [[ -z "$_classes_cc" || "${_classes_cc#*: }" == "private" ]]; then _ok "[CACHE11] /classes is not cached (DB-backed)"; else _no "[CACHE11] /classes unexpectedly cached ($_classes_cc)"; fi

@@ -3,7 +3,7 @@
 
 printf '\n\033[1m[arrivals]\033[0m\n'
 
-_UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+_UA="$BROWSER_UA"
 _NAV=(-H 'Sec-Fetch-Mode: navigate' -H 'Sec-Fetch-Dest: document')
 
 # arrivals_of USER -> "channel/source landing confirmed" lines

@@ -37,7 +37,7 @@ for _scope in season all me; do
 	assert_status "G3-$_scope" "torró championship"  200 GET "/api/game/championships/torrons?scope=$_scope&flavour=dur&sugar_free=true" -b "$C_GAME"
 	assert_status "G4-$_scope" "flavour race"        200 GET "/api/game/championships/flavours/tou?scope=$_scope" -b "$C_GAME"
 done
-assert_status G50 "own table needs a voter" 401 GET "/api/game/championships/brands?scope=me"
+assert_status G50 "own table needs a voter" 401 GET "/api/game/championships/brands?scope=me" -A 'curl/8.5.0'
 assert_status G51 "bad filter"              400 GET "/api/game/championships/torrons?limit=-1" -b "$C_GAME"
 assert_status G52 "unknown scope"           400 GET "/api/game/championships/brands?scope=nope" -b "$C_GAME"
 assert_header G53 "never cached"            Cache-Control no-store GET /api/game/championships/brands -b "$C_GAME"
