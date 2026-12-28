@@ -4,6 +4,10 @@ How torro.cat looks and why. The approved design (dídac, 2026-12-23) keeps the
 cream, burgundy and serif of the 2026 site and makes the duel, the rankings and
 the menu clearer. It launches after the Nadal 2026 vote closes on 6 January 2027.
 
+The style guide, for anyone who picks the site up, is in
+[style-guide/](style-guide/README.md): look, features, pages, pieces, checklists.
+It must match the code; `make check-guide` compares them, and CI runs it.
+
 ## Rules
 
 - **Everything visible is lowercase**, by CSS (`html { text-transform: lowercase }`).

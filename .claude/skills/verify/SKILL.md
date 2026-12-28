@@ -6,11 +6,11 @@ allowed-tools: Bash, Read, Grep, Glob
 
 # verify — the krtffl/torrons gate
 
-"Done" here means the four steps of `.github/workflows/ci.yaml` (job `test`) are green locally, plus the deeper suites whenever the change touches what only they cover.
+"Done" here means the five steps of `.github/workflows/ci.yaml` (job `test`) are green locally, plus the deeper suites whenever the change touches what only they cover.
 
 ## The gate, in order
 
-Run from the repo root. `ci.yaml` runs on every push and PR with no path filter, so **steps 1-4 always run**, even for a docs-only change.
+Run from the repo root. `ci.yaml` runs on every push and PR with no path filter, so **steps 1-4b always run**, even for a docs-only change.
 
 | # | Step | Command | Source |
 |---|---|---|---|
@@ -18,6 +18,7 @@ Run from the repo root. `ci.yaml` runs on every push and PR with no path filter,
 | 2 | build | `go build ./...` | ci.yaml `build` |
 | 3 | vet | `go vet ./...` | ci.yaml `vet` |
 | 4 | test | `go test ./...` | ci.yaml `test`; README "Testing" (fast tier) |
+| 4b | style guide | `node scripts/check-guide.mjs` (or `make check-guide`) → the guide in `docs/style-guide/` matches the code | ci.yaml `style guide matches the code`; needs Node, no packages |
 | 5 | release build (if `Makefile`, `Dockerfile`, `version/`, `config/` or `cmd/` changed) | `make dist && make clean` | Dockerfile runs `make dist` / `make dist-arm64` |
 | 6 | integration (if `internal/http/` handlers that call `h.db.Begin()`, repository `*Tx` methods, or `migrations/` changed) | the three README steps: throwaway `postgres:16`, `migrate … up`, then `DB_HOST=localhost DB_PORT=5433 … go test -tags=integration ./internal/http/... ./internal/game/...` | README "Testing" (integration tier); `internal/http/integration_test.go`. **Not in CI** |
 | 7 | e2e (if routing, middleware, headers, caching, rate limiting or any HTTP contract changed) | `test/e2e/run.sh` (or `ONLY=<module> test/e2e/run.sh`) | `test/e2e/README.md`. **Not in CI** |
@@ -58,4 +59,4 @@ CI also runs `.github/workflows/security.yml` — on every PR, on push to `main`
 | security | gitleaks / osv / semgrep | CI only (images not pullable here) |
 ```
 
-Then exactly one line: `VERIFY: pass` or `VERIFY: fail (<step>)`. Steps 1-4 must pass. If 6 or 7 applies to the change and could not run, say so in the verdict: `VERIFY: pass (integration not run: <reason>)`.
+Then exactly one line: `VERIFY: pass` or `VERIFY: fail (<step>)`. Steps 1-4b must pass. If 6 or 7 applies to the change and could not run, say so in the verdict: `VERIFY: pass (integration not run: <reason>)`.

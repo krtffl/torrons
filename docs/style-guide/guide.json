@@ -1,0 +1,276 @@
+{
+  "site": "torro.cat",
+  "guide": "https://claude.ai/artifact/5nnDrcC9K7eCvP5XyA87kL",
+  "rules": "https://claude.ai/artifact/9NaxVSYJJ3Xr5zEiYyuXjH",
+  "tokens": {
+    "source": [
+      "public/css/main.css",
+      "public/css/site.css"
+    ],
+    "watch": ".",
+    "values": {
+      "background": [
+        "color-background",
+        "#F6EFE2"
+      ],
+      "card": [
+        "color-card",
+        "#FFFBF4"
+      ],
+      "surface": [
+        "color-surface",
+        "#EFE6D6"
+      ],
+      "border": [
+        "color-border",
+        "#E2D5BD"
+      ],
+      "chip-border": [
+        "color-chip-border",
+        "#8C7A64"
+      ],
+      "text": [
+        "color-text",
+        "#2B1D14"
+      ],
+      "text-light": [
+        "color-text-light",
+        "#6B5A47"
+      ],
+      "ink-dim": [
+        "color-ink-dim",
+        "#D9C7A8"
+      ],
+      "competition": [
+        "color-competition",
+        "#7A1F2B"
+      ],
+      "competition-dark": [
+        "color-competition-dark",
+        "#4F1219"
+      ],
+      "competition-contrast": [
+        "color-competition-contrast",
+        "#FFF8EE"
+      ],
+      "gutter-phone": [
+        "gutter",
+        "20px"
+      ],
+      "wrap": [
+        "wrap",
+        "1200px"
+      ],
+      "radius-card": [
+        "radius-card",
+        "14px"
+      ],
+      "radius-pill": [
+        "radius-pill",
+        "999px"
+      ],
+      "dur-slow": [
+        "dur-slow",
+        "280ms"
+      ]
+    },
+    "rules": {
+      "display-xl": [
+        "public/css/site.css",
+        ".display--xl",
+        "font-size",
+        "clamp(36px, 6vw, 72px)"
+      ],
+      "display-l": [
+        "public/css/site.css",
+        ".display--l",
+        "font-size",
+        "clamp(32px, 5vw, 60px)"
+      ],
+      "duel-title": [
+        "public/css/site.css",
+        ".duel-card__title",
+        "font-size",
+        "clamp(36px, 4.6vw, 60px)"
+      ],
+      "display": [
+        "public/css/site.css",
+        ".display",
+        "font-size",
+        "clamp(30px, 3.4vw, 40px)"
+      ],
+      "display-xs": [
+        "public/css/site.css",
+        ".display--xs",
+        "font-size",
+        "24px"
+      ],
+      "prose": [
+        "public/css/site.css",
+        ".prose",
+        "font-size",
+        "18px"
+      ],
+      "lead": [
+        "public/css/site.css",
+        ".lead",
+        "font-size",
+        "clamp(17px, 1.5vw, 19px)"
+      ],
+      "button": [
+        "public/css/site.css",
+        ".button",
+        "font",
+        "600 17px/1.25 var(--font-family)"
+      ],
+      "body-size": [
+        "public/css/main.css",
+        "body",
+        "font",
+        "16px/1.55 var(--font-family)"
+      ],
+      "note": [
+        "public/css/site.css",
+        ".note",
+        "font-size",
+        "15px"
+      ],
+      "pill": [
+        "public/css/site.css",
+        ".pill",
+        "font-size",
+        "13px"
+      ],
+      "gutter": [
+        "public/css/site.css",
+        "@media (min-width: 760px) { :root",
+        "--gutter",
+        "40px"
+      ],
+      "reading": [
+        "public/css/site.css",
+        ".prose",
+        "max-width",
+        "640px"
+      ],
+      "row": [
+        "public/css/site.css",
+        ".page__head > div",
+        "gap",
+        "14px"
+      ],
+      "control": [
+        "public/css/site.css",
+        ".chip",
+        "min-height",
+        "44px"
+      ],
+      "button-height": [
+        "public/css/site.css",
+        ".button",
+        "min-height",
+        "52px"
+      ],
+      "tab-bar": [
+        "public/css/site.css",
+        "@media (max-width: 759px) { :root",
+        "--tab-bar-height",
+        "68px"
+      ],
+      "transition-fast": [
+        "public/css/main.css",
+        ":root",
+        "--transition-fast",
+        "120ms var(--ease-standard)"
+      ],
+      "tab-bar-layer": [
+        "public/css/site.css",
+        "@media (max-width: 759px) { .tab-bar",
+        "z-index",
+        "20"
+      ],
+      "skip-link-layer": [
+        "public/css/site.css",
+        ".skip-link",
+        "z-index",
+        "30"
+      ]
+    },
+    "unlisted": [
+      "color-focus",
+      "font-family",
+      "font-family-heading",
+      "ease-standard",
+      "transition-fast",
+      "tab-bar-height",
+      "chevron"
+    ]
+  },
+  "lists": [
+    {
+      "what": "page",
+      "page": "3-pages.md",
+      "under": [
+        "Pages a reader visits",
+        "Pages about the reader",
+        "Pages to read",
+        "Pages for one moment"
+      ],
+      "from": {
+        "dir": "public/templates",
+        "match": "^(?!(?:partials|share|countdown)\\.)(.+)\\.html$"
+      }
+    },
+    {
+      "what": "piece",
+      "page": "4-pieces.md",
+      "under": [
+        "Small pieces",
+        "Larger pieces",
+        "The frame",
+        "Pieces of one page"
+      ],
+      "from": {
+        "dir": "public/templates",
+        "match": "(partials|share|countdown|index|bracket|friends)\\.html$",
+        "grep": "define \"(?!home\"|friends\"|bracket-overview\"|bracket-vote-page\")([\\w-]+)\""
+      }
+    },
+    {
+      "what": "look",
+      "page": "4-pieces.md",
+      "under": [
+        "Shared looks",
+        "Looks of one piece or page"
+      ],
+      "from": {
+        "dir": "public/css",
+        "match": "site\\.css$",
+        "grep": "(?<=\\n)\\s*\\.(?!content-|(?:duel-area|duel-type|duel-card|bar|rank-table|top-card|share-bar|bracket-side)[\\s,{:.\\[>])([a-z]+(?:-[a-z]+)*)(?=[\\s,{:.\\[>])"
+      }
+    },
+    {
+      "what": "script",
+      "page": "4-pieces.md",
+      "under": [
+        "Pieces nobody sees"
+      ],
+      "from": {
+        "dir": "public/js",
+        "match": "^(.+\\.js)$"
+      }
+    },
+    {
+      "what": "browser entry",
+      "page": "2-what-exists.md",
+      "under": [
+        "What it keeps in the reader's browser"
+      ],
+      "from": {
+        "dir": "internal/http",
+        "match": "middleware\\.go$",
+        "grep": "cookieName = \"([\\w-]+)\""
+      }
+    }
+  ]
+}

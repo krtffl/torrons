@@ -1,6 +1,6 @@
 # CI gate for regular pushes and pull requests.
 #
-# Scope: fast checks only (gofmt, build, vet, unit tests) — no database.
+# Scope: fast checks only (gofmt, build, vet, unit tests, style guide) — no database.
 # Deliberately does NOT run the `-tags=integration` suite, since that
 # requires a Postgres service container. A future job/workflow can add
 # a `postgres:` services block and a separate `go test -tags=integration
@@ -43,3 +43,7 @@ jobs:
 
       - name: test
         run: go test ./...
+
+      # Node comes with the runner; the script has no dependencies.
+      - name: style guide matches the code
+        run: node scripts/check-guide.mjs
