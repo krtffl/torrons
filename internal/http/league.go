@@ -122,6 +122,9 @@ type leagueSnapshot struct {
 	At       time.Time
 	// Duels is the number of results the fit used.
 	Duels int
+	// Tables is set on a closed edition only: its brand tables as they
+	// were, saved so that later changes to brand scoring don't move them.
+	Tables *editionTables
 }
 
 const leagueCacheTTL = 60 * time.Second

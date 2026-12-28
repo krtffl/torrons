@@ -192,6 +192,7 @@ func (h *Handler) closedStandings(ctx context.Context, ed edition, now time.Time
 		// The last moment that counts (6 Jan, 23:59:59), so the page's data
 		// date matches "fixed as it stood on 6 January".
 		s.At = ed.Cutoff.Add(-time.Second)
+		s.Tables = buildEditionTables(s)
 		if now.Before(ed.Cutoff.Add(editionSaveGrace)) {
 			return s, false, nil
 		}
@@ -273,6 +274,26 @@ func (h *Handler) editionHandler(ed edition, lang string) http.HandlerFunc {
 	}
 }
 
+// editionTables is an edition's brand tables, ranked.
+type editionTables struct {
+	Brands   []BrandRow
+	Supers   []BrandRow
+	BrandTie bool
+	SuperTie bool
+}
+
+func buildEditionTables(s *leagueSnapshot) *editionTables {
+	t := &editionTables{
+		Brands: buildBrandLeague(s.Products, s.Brands, ""),
+		Supers: buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand),
+	}
+	tie := func(rows []BrandRow) bool {
+		return len(rows) > 1 && !rows[1].LowData() && brandsTooClose(rows[0], rows[1])
+	}
+	t.BrandTie, t.SuperTie = tie(t.Brands), tie(t.Supers)
+	return t
+}
+
 func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) EditionContent {
 	c := EditionContent{
 		Lang:   lang,
@@ -294,14 +315,15 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	}
 	c.AsOfISO = s.At.In(madrid).Format("2006-01-02")
 
-	league := buildBrandLeague(s.Products, s.Brands, "")
-	c.BrandTie = len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1])
-	if len(league) > editionTopBrands {
-		league = league[:editionTopBrands]
+	tables := s.Tables
+	if tables == nil {
+		tables = buildEditionTables(s)
 	}
-	c.Brands = league
-	c.Supers = buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand)
-	c.SuperTie = len(c.Supers) > 1 && !c.Supers[1].LowData() && brandsTooClose(c.Supers[0], c.Supers[1])
+	c.Brands, c.BrandTie = tables.Brands, tables.BrandTie
+	if len(c.Brands) > editionTopBrands {
+		c.Brands = c.Brands[:editionTopBrands]
+	}
+	c.Supers, c.SuperTie = tables.Supers, tables.SuperTie
 
 	for _, id := range arenaTypes {
 		t := s.productType(id)

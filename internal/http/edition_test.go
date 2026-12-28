@@ -147,6 +147,16 @@ func TestEditionLiveThenFrozen(t *testing.T) {
 	if !reflect.DeepEqual(again, s) {
 		t.Fatalf("restart changed the closed edition")
 	}
+
+	// Brand tables come from the saved rows, not from scoring the saved
+	// products again: a later change to brand scoring must not move them.
+	want := buildEdition(ed, "ca", false, again)
+	rescored := *again
+	rescored.Products = nil
+	got2 := buildEdition(ed, "ca", false, &rescored)
+	if !reflect.DeepEqual(got2.Brands, want.Brands) || !reflect.DeepEqual(got2.Supers, want.Supers) || got2.Lead != want.Lead || len(want.Brands) == 0 {
+		t.Fatalf("closed brand tables must not be recomputed")
+	}
 	leagueCache.snap = nil
 	frozenEditions.snaps = nil
 }
