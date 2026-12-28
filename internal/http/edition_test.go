@@ -18,6 +18,7 @@ type fakeLeagueRepo struct {
 	outcomes []rating.Outcome
 	until    []*time.Time
 	saved    []byte
+	saveErr  error
 }
 
 func (f *fakeLeagueRepo) ProductStandings(context.Context) ([]*domain.ProductStanding, error) {
@@ -34,6 +35,9 @@ func (f *fakeLeagueRepo) EditionSnapshot(context.Context, int) ([]byte, error) {
 }
 
 func (f *fakeLeagueRepo) SaveEditionSnapshot(_ context.Context, _ int, data []byte) error {
+	if f.saveErr != nil {
+		return f.saveErr
+	}
 	if f.saved == nil {
 		f.saved = data
 	}
@@ -167,6 +171,44 @@ func TestBuildEditionLeads(t *testing.T) {
 	}
 	if len(es.Types) != 2 || es.Types[0].Id != "tou" || es.Types[0].Name != "Turrón blando" || len(es.Types[0].Rows) != 3 {
 		t.Errorf("es types: %+v", es.Types)
+	}
+}
+
+// A visit right after the cutoff must not save the standings before votes
+// still being written have landed, and a failed save must not hide the page.
+func TestClosedEditionSavesOnlyAfterGrace(t *testing.T) {
+	repo, brands, types := editionFixture()
+	h := &Handler{leagueRepo: repo, brandRepo: brands, productTypeRepo: types}
+	ed := editions[0]
+	reset := func() { frozenEditions.snaps, frozenEditions.provisional = nil, nil }
+	reset()
+	defer reset()
+	visit := func(after time.Duration) *leagueSnapshot {
+		t.Helper()
+		s, live, err := h.editionData(context.Background(), ed, ed.Cutoff.Add(after))
+		if err != nil || live {
+			t.Fatalf("%s after the cutoff: live=%v err=%v", after, live, err)
+		}
+		return s
+	}
+
+	if s := visit(time.Millisecond); s.Duels != 660 || repo.saved != nil {
+		t.Fatalf("in the grace period: duels=%d saved=%v", s.Duels, repo.saved != nil)
+	}
+	loads := len(repo.until)
+	if visit(2 * time.Second); len(repo.until) != loads {
+		t.Fatal("visits seconds apart should share one fit")
+	}
+
+	// A vote cast before the cutoff commits after that visit.
+	repo.outcomes = append(repo.outcomes, rating.Outcome{Winner: "v-tou", Loser: "e-tou", N: 1})
+	repo.saveErr = context.DeadlineExceeded
+	if s := visit(editionSaveGrace); s.Duels != 661 || editionSaved(ed.Year) {
+		t.Fatalf("failed save: duels=%d saved=%v", s.Duels, editionSaved(ed.Year))
+	}
+	repo.saveErr = nil
+	if s := visit(editionSaveGrace + frozenRetryAfter); s.Duels != 661 || !editionSaved(ed.Year) {
+		t.Fatalf("after the grace period: duels=%d saved=%v", s.Duels, editionSaved(ed.Year))
 	}
 }
 

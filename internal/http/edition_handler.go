@@ -112,9 +112,23 @@ var frozenEditions struct {
 	// failed remembers a failed load so queued requests fail fast for a
 	// few seconds instead of each retrying a slow query under the lock.
 	failed map[int]time.Time
+	// provisional holds standings that are right to show but not saved yet,
+	// reused for a few seconds so visits don't each refit.
+	provisional map[int]provisionalStandings
+}
+
+type provisionalStandings struct {
+	snap *leagueSnapshot
+	at   time.Time
 }
 
 const frozenRetryAfter = 10 * time.Second
+
+// editionSaveGrace is how long after the cutoff the standings are saved. A
+// vote counts by when its transaction started, so one started before the
+// cutoff may commit a little after it; the first save is final and must not
+// miss it. Longer than the database's 30s statement timeout.
+const editionSaveGrace = time.Minute
 
 func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*leagueSnapshot, bool, error) {
 	if now.Before(ed.Cutoff) {
@@ -129,9 +143,12 @@ func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*
 	if t, ok := frozenEditions.failed[ed.Year]; ok && now.Sub(t) < frozenRetryAfter {
 		return nil, false, fmt.Errorf("edition %d: recent load failed, retrying after %s", ed.Year, frozenRetryAfter)
 	}
+	if p, ok := frozenEditions.provisional[ed.Year]; ok && now.Sub(p.at) < frozenRetryAfter {
+		return p.snap, false, nil
+	}
 	loadCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
-	s, err := h.closedStandings(loadCtx, ed)
+	s, saved, err := h.closedStandings(loadCtx, ed, now)
 	if err != nil {
 		if frozenEditions.failed == nil {
 			frozenEditions.failed = map[int]time.Time{}
@@ -140,6 +157,14 @@ func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*
 		return nil, false, err
 	}
 	delete(frozenEditions.failed, ed.Year)
+	if !saved {
+		if frozenEditions.provisional == nil {
+			frozenEditions.provisional = map[int]provisionalStandings{}
+		}
+		frozenEditions.provisional[ed.Year] = provisionalStandings{s, now}
+		return s, false, nil
+	}
+	delete(frozenEditions.provisional, ed.Year)
 	if frozenEditions.snaps == nil {
 		frozenEditions.snaps = map[int]*leagueSnapshot{}
 	}
@@ -147,58 +172,72 @@ func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*
 	return s, false, nil
 }
 
-// closedStandings returns the edition's saved standings, saving them first if
-// nothing has yet. They include every product on sale at that moment, voted
+// closedStandings returns the edition's standings at its cutoff and whether
+// they are the saved, final ones. It saves them if nothing has yet, once the
+// grace period is over; a failed save is retried and doesn't stop the page
+// from showing them. They include every product on sale at that moment, voted
 // or not, exactly like the live page: leaving some out would change brand
 // averages, and so the order, at the very moment of closing.
-func (h *Handler) closedStandings(ctx context.Context, ed edition) (*leagueSnapshot, error) {
+func (h *Handler) closedStandings(ctx context.Context, ed edition, now time.Time) (*leagueSnapshot, bool, error) {
 	saved, err := h.leagueRepo.EditionSnapshot(ctx, ed.Year)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if saved == nil {
 		cutoff := ed.Cutoff.UTC()
 		s, err := h.loadLeagueUntil(ctx, &cutoff)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		// The last moment that counts (6 Jan, 23:59:59), so the page's data
 		// date matches "fixed as it stood on 6 January".
 		s.At = ed.Cutoff.Add(-time.Second)
+		if now.Before(ed.Cutoff.Add(editionSaveGrace)) {
+			return s, false, nil
+		}
 		data, err := json.Marshal(s)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		if err := h.leagueRepo.SaveEditionSnapshot(ctx, ed.Year, data); err != nil {
-			return nil, err
+			logger.Error("[Edition %d] Couldn't save the closing standings. %v", ed.Year, err)
+			return s, false, nil
 		}
 		// Read back: if another process saved first, its copy is the one.
 		if saved, err = h.leagueRepo.EditionSnapshot(ctx, ed.Year); err != nil {
-			return nil, err
+			return nil, false, err
 		}
 	}
 	s := &leagueSnapshot{}
 	if err := json.Unmarshal(saved, s); err != nil {
-		return nil, fmt.Errorf("edition %d: reading saved standings: %w", ed.Year, err)
+		return nil, false, fmt.Errorf("edition %d: reading saved standings: %w", ed.Year, err)
 	}
-	return s, nil
+	return s, true, nil
 }
 
-// runEditionFreezer saves each edition's standings as soon as it closes,
+// editionSaved reports whether the final standings are saved and loaded.
+func editionSaved(year int) bool {
+	frozenEditions.mu.Lock()
+	defer frozenEditions.mu.Unlock()
+	return frozenEditions.snaps[year] != nil
+}
+
+// runEditionFreezer saves each edition's standings soon after it closes,
 // without waiting for a visit, so nothing deployed later can change them.
 func (h *Handler) runEditionFreezer(ctx context.Context) {
 	for _, ed := range editions {
 		for {
 			now := time.Now()
-			// A few seconds' grace, so votes in flight at the cutoff commit.
-			wait := ed.Cutoff.Add(5 * time.Second).Sub(now)
+			wait := ed.Cutoff.Add(editionSaveGrace).Sub(now)
 			if wait <= 0 {
 				_, _, err := h.editionData(ctx, ed, now)
-				if err == nil {
+				if editionSaved(ed.Year) {
 					break
 				}
-				logger.Error("[Edition %d] Couldn't save the closing standings, retrying. %v", ed.Year, err)
-				wait = time.Minute
+				if err != nil {
+					logger.Error("[Edition %d] Couldn't load the closing standings, retrying. %v", ed.Year, err)
+				}
+				wait = 2 * frozenRetryAfter
 			}
 			select {
 			case <-ctx.Done():
