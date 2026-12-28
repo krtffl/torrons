@@ -81,12 +81,13 @@ There is one owner, dídac. There is no other team.
 | change | who decides |
 |---|---|
 | A fault: something does not do what this guide says | you fix it, someone else reviews it |
-| A new colour, type size, piece or page | dídac, before building it |
+| A new colour, type size, piece or page, or a change to one | dídac, before building it |
+| Something new that the site does | dídac, before building it. See «Checklists» |
 | Any text the site says in its own name | dídac. A spelling mistake is a fault: fix it |
 | How votes turn into places | dídac. It changes who wins |
 | A new torró, brand or price, with its source | you, following the checklist |
 | Photos of products, and anything about a brand's rights | dídac |
-| Opening or closing a vote, a release, anything that costs money | dídac |
+| Opening or closing a vote, a release or undoing one, anything that costs money | dídac |
 
 ## Where to read more
 
