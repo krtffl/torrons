@@ -236,27 +236,39 @@ const untriedFilterSQL = `
               WHERE t."UserId" = $3 AND NOT t."Tried"
                 AND t."Torro" IN (p."Torro1", p."Torro2"))`
 
-func (r *postgresPairingRepo) GetRandomForUser(ctx context.Context, classId, excludeId, userId string) (*domain.Pairing, error) {
-	if userId == "" {
-		if excludeId == "" {
-			return r.GetRandom(ctx, classId)
-		}
-		return r.GetRandomExcluding(ctx, classId, excludeId)
-	}
+// shortListSQL keeps only pairings between two short-listed products.
+const shortListSQL = `
+          AND EXISTS (SELECT 1 FROM "Torrons" sl WHERE sl."Id" = p."Torro1" AND sl."ShortList")
+          AND EXISTS (SELECT 1 FROM "Torrons" sl WHERE sl."Id" = p."Torro2" AND sl."ShortList")`
 
+func (r *postgresPairingRepo) GetRandomForUser(ctx context.Context, classId, excludeId, userId string) (*domain.Pairing, error) {
+	// The short list first; classes without one, and voters who have ruled
+	// it out product by product, draw from the whole class.
+	for _, scope := range []string{shortListSQL, ""} {
+		pairing, err := r.drawForUser(ctx, classId, excludeId, userId, scope)
+		if err != nil || pairing != nil {
+			return pairing, err
+		}
+	}
+	if excludeId == "" {
+		return r.GetRandom(ctx, classId)
+	}
+	return r.GetRandomExcluding(ctx, classId, excludeId)
+}
+
+// drawForUser draws one of the class's pairings that scope (extra SQL
+// conditions on p) lets through, or nil if there is none.
+func (r *postgresPairingRepo) drawForUser(ctx context.Context, classId, excludeId, userId, scope string) (*domain.Pairing, error) {
 	where := `
         FROM "Pairings" p
-        WHERE p."Class" = $1 AND p."Id" <> $2` + activeSQL("p.") + untriedFilterSQL
+        WHERE p."Class" = $1 AND p."Id" <> $2` + activeSQL("p.") + untriedFilterSQL + scope
 
 	var count int
 	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*)`+where, classId, excludeId, userId).Scan(&count); err != nil {
 		return nil, handleErrors(err)
 	}
 	if count == 0 {
-		if excludeId == "" {
-			return r.GetRandom(ctx, classId)
-		}
-		return r.GetRandomExcluding(ctx, classId, excludeId)
+		return nil, nil
 	}
 
 	offsetBig, err := rand.Int(rand.Reader, big.NewInt(int64(count)))

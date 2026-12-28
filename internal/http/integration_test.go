@@ -712,3 +712,65 @@ func TestIntegration_DuelAroundOneTorro(t *testing.T) {
 		t.Error("a torró outside the class has no duel")
 	}
 }
+
+// TestIntegration_ShortListFirst covers which duels a class serves: between
+// short-listed products while the voter has any left, else the whole class.
+func TestIntegration_ShortListFirst(t *testing.T) {
+	db := setupIntegrationDB(t)
+	ctx := context.Background()
+	pairings := repository.NewPairingRepo(db)
+
+	classId := insertTestClass(t, db, "Short List Test Class")
+	a := insertTestTorro(t, db, classId, "Llista A", 1500)
+	b := insertTestTorro(t, db, classId, "Llista B", 1500)
+	other := insertTestTorro(t, db, classId, "Fora de llista", 1500)
+	ids := map[string]string{}
+	for name, pair := range map[string][2]string{"short": {a, b}, "a": {a, other}, "b": {b, other}} {
+		p, err := pairings.Create(ctx, &domain.Pairing{Torro1: pair[0], Torro2: pair[1], Class: classId})
+		if err != nil {
+			t.Fatalf("failed to create pairing: %v", err)
+		}
+		ids[name] = p.Id
+	}
+	user, err := repository.NewUserRepo(db).Create(ctx, &domain.User{Id: uuid.NewString()})
+	if err != nil {
+		t.Fatalf("failed to create test user: %v", err)
+	}
+	draws := func(excludeId, userId string) map[string]bool {
+		t.Helper()
+		got := map[string]bool{}
+		for range 40 {
+			p, err := pairings.GetRandomForUser(ctx, classId, excludeId, userId)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got[p.Id] = true
+		}
+		return got
+	}
+
+	if got := draws("", user.Id); len(got) != 3 {
+		t.Errorf("without a short list, drew %d of the 3 duels", len(got))
+	}
+
+	// Test products share a brand and have no type, so they can share the
+	// one-seat-per-brand-and-type index.
+	if _, err := db.ExecContext(ctx, `UPDATE "Torrons" SET "ShortList" = true WHERE "Id" IN ($1, $2)`, a, b); err != nil {
+		t.Fatal(err)
+	}
+	for _, userId := range []string{user.Id, ""} {
+		if got := draws("", userId); len(got) != 1 || !got[ids["short"]] {
+			t.Errorf("user %q: drew %v, want only the short-list duel", userId, got)
+		}
+	}
+	if got := draws(ids["short"], user.Id); got[ids["short"]] || len(got) != 2 {
+		t.Errorf("after the only short-list duel, drew %v, want the two others", got)
+	}
+
+	if err := repository.NewTastingRepo(db).Set(ctx, user.Id, a, false); err != nil {
+		t.Fatal(err)
+	}
+	if got := draws("", user.Id); len(got) != 1 || !got[ids["b"]] {
+		t.Errorf("a voter who hasn't tried A drew %v, want only B against the other", got)
+	}
+}
