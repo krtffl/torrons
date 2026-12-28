@@ -5,6 +5,8 @@
  *
  *   tokens  { source, prefix?, watch, values: { guideName: [codeName, codeValue] }, unlisted: [codeName] }
  *           - each value must still be the one in `source`, and the one tokens.json shows
+ *           - a colour with themes: the first theme is that value, and each other one must be a value
+ *             that the code gives to the same name somewhere
  *           - a code name that matches `watch` must be in `values` or in `unlisted`
  *           rules: { guideName: [file, selector, property, value] }, for a value that is written
  *           in a rule and not in a variable; checked the same way, in the first rule that has it
@@ -49,16 +51,32 @@ export function shown(value) {
   );
 }
 
-/** `--name: value;` declarations of a stylesheet; the first one wins (later ones are themes and media). */
-export function declarations(source, prefix = '--') {
+/** Every `--name: value;` of a stylesheet, in order, by name. */
+export function allDeclarations(source, prefix = '--') {
   const found = new Map();
   const clean = source.replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, name, value] of clean.matchAll(
     new RegExp(`(?<=[\\s;{])${prefix}([\\w-]+)\\s*:\\s*([^;}]+)`, 'g')
-  )) {
-    if (!found.has(name)) found.set(name, value.trim());
-  }
+  ))
+    found.set(name, [...(found.get(name) ?? []), value.trim()]);
   return found;
+}
+
+/** The first value of each name (later ones are themes and media). */
+export function declarations(source, prefix = '--') {
+  return new Map(
+    [...allDeclarations(source, prefix)].map(([name, [first]]) => [name, first])
+  );
+}
+
+/** The text up to the brace that closes a block already open. */
+function untilClosed(text) {
+  let depth = 1;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '{') depth++;
+    if (text[i] === '}' && --depth === 0) return text.slice(0, i);
+  }
+  return text;
 }
 
 /** The same for code that is not CSS, by the patterns in `declare`. Lines that are only a comment do not count. */
@@ -83,7 +101,9 @@ export function ruleValue(source, selector, property) {
     selector,
   ];
   if (!uncommented.includes(media)) return undefined;
-  const clean = uncommented.slice(uncommented.indexOf(media) + media.length);
+  const clean = media
+    ? uncommented.split(media).slice(1).map(untilClosed).join('\n')
+    : uncommented;
   for (const [, selectors, body] of clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (!selectors.split(/,(?![^(]*\))/).some((s) => s.trim() === rule))
       continue;
@@ -109,6 +129,7 @@ function checkTokens(
 ) {
   const text = [source].flat().map(read).join('\n');
   const code = declare ? declared(text, declare) : declarations(text, prefix);
+  const every = declare ? new Map() : allDeclarations(text, prefix);
   const drawn = new Map();
   for (const [family, group] of Object.entries(tokensJson)) {
     for (const t of group?.tokens ?? []) drawn.set(t.name, t.value);
@@ -140,7 +161,15 @@ function checkTokens(
       problems.push(
         `token ${name}: the guide says ${expected}, the code says ${now}`
       );
-    const picture = drawn.get(name);
+    const themes = drawn.get(name);
+    const [picture, ...others] =
+      typeof themes === 'object' ? Object.values(themes) : [themes];
+    const given = (every.get(codeName) ?? []).map((v) => shown(whole(v)));
+    for (const other of others)
+      if (!declare && !given.includes(shown(other)))
+        problems.push(
+          `token ${name}: tokens.json shows ${other} in another theme, and ${codeName} never has it in the code`
+        );
     if (picture === undefined)
       problems.push(`token ${name}: not in tokens.json`);
     else if (
