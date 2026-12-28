@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"sync"
@@ -103,8 +104,8 @@ type EditionContent struct {
 	OGImage string
 }
 
-// frozenEditions caches each edition's standings once its cutoff has passed:
-// results before the cutoff never change, so one load is enough.
+// frozenEditions caches each edition's saved standings once its cutoff has
+// passed: they never change, so one load is enough.
 var frozenEditions struct {
 	mu    sync.Mutex
 	snaps map[int]*leagueSnapshot
@@ -130,8 +131,7 @@ func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*
 	}
 	loadCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
-	cutoff := ed.Cutoff.UTC()
-	s, err := h.loadLeagueUntil(loadCtx, &cutoff)
+	s, err := h.closedStandings(loadCtx, ed)
 	if err != nil {
 		if frozenEditions.failed == nil {
 			frozenEditions.failed = map[int]time.Time{}
@@ -140,14 +140,74 @@ func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*
 		return nil, false, err
 	}
 	delete(frozenEditions.failed, ed.Year)
-	// The last moment that counts (6 Jan, 23:59:59), so the page's data
-	// date matches "fixed as it stood on 6 January".
-	s.At = ed.Cutoff.Add(-time.Second)
 	if frozenEditions.snaps == nil {
 		frozenEditions.snaps = map[int]*leagueSnapshot{}
 	}
 	frozenEditions.snaps[ed.Year] = s
 	return s, false, nil
+}
+
+// closedStandings returns the edition's saved standings, saving them first if
+// nothing has yet. They include every product on sale at that moment, voted
+// or not, exactly like the live page: leaving some out would change brand
+// averages, and so the order, at the very moment of closing.
+func (h *Handler) closedStandings(ctx context.Context, ed edition) (*leagueSnapshot, error) {
+	saved, err := h.leagueRepo.EditionSnapshot(ctx, ed.Year)
+	if err != nil {
+		return nil, err
+	}
+	if saved == nil {
+		cutoff := ed.Cutoff.UTC()
+		s, err := h.loadLeagueUntil(ctx, &cutoff)
+		if err != nil {
+			return nil, err
+		}
+		// The last moment that counts (6 Jan, 23:59:59), so the page's data
+		// date matches "fixed as it stood on 6 January".
+		s.At = ed.Cutoff.Add(-time.Second)
+		data, err := json.Marshal(s)
+		if err != nil {
+			return nil, err
+		}
+		if err := h.leagueRepo.SaveEditionSnapshot(ctx, ed.Year, data); err != nil {
+			return nil, err
+		}
+		// Read back: if another process saved first, its copy is the one.
+		if saved, err = h.leagueRepo.EditionSnapshot(ctx, ed.Year); err != nil {
+			return nil, err
+		}
+	}
+	s := &leagueSnapshot{}
+	if err := json.Unmarshal(saved, s); err != nil {
+		return nil, fmt.Errorf("edition %d: reading saved standings: %w", ed.Year, err)
+	}
+	return s, nil
+}
+
+// runEditionFreezer saves each edition's standings as soon as it closes,
+// without waiting for a visit, so nothing deployed later can change them.
+func (h *Handler) runEditionFreezer(ctx context.Context) {
+	for _, ed := range editions {
+		for {
+			now := time.Now()
+			// A few seconds' grace, so votes in flight at the cutoff commit.
+			wait := ed.Cutoff.Add(5 * time.Second).Sub(now)
+			if wait <= 0 {
+				_, _, err := h.editionData(ctx, ed, now)
+				if err == nil {
+					break
+				}
+				logger.Error("[Edition %d] Couldn't save the closing standings, retrying. %v", ed.Year, err)
+				wait = time.Minute
+			}
+			select {
+			case <-ctx.Done():
+				return
+			// Capped, so a corrected system clock is noticed.
+			case <-time.After(min(wait, time.Hour)):
+			}
+		}
+	}
 }
 
 // editionHandler serves one edition in one language.
@@ -237,6 +297,10 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	c.Lead = editionLead(c, es)
 	c.Share = ShareBar{URL: siteBaseURL + c.Path, Lang: lang}
 	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=2", ed.Year, lang)
+	if !live {
+		// The live card says when voting closes.
+		c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s-tancada.png", ed.Year, lang)
+	}
 	switch {
 	case es && live:
 		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... Vota antes de Reyes", ed.Year)
@@ -264,7 +328,12 @@ func superName(b *domain.Brand) string {
 
 func editionLead(c EditionContent, es bool) string {
 	if len(c.Brands) == 0 || c.Brands[0].LowData() {
-		if es {
+		switch {
+		case es && !c.Live:
+			return "La edición se cerró sin suficientes duelos para declarar un ganador."
+		case !c.Live:
+			return "L'edició es va tancar sense prou duels per declarar cap guanyador."
+		case es:
 			return "Todavía no hay suficientes duelos para declarar un ganador: cada voto cuenta."
 		}
 		return notEnoughVotes

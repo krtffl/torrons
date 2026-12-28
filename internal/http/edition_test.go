@@ -2,8 +2,8 @@ package http
 
 import (
 	"context"
-	"fmt"
 	"io/fs"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -17,6 +17,7 @@ type fakeLeagueRepo struct {
 	products func() []*domain.ProductStanding
 	outcomes []rating.Outcome
 	until    []*time.Time
+	saved    []byte
 }
 
 func (f *fakeLeagueRepo) ProductStandings(context.Context) ([]*domain.ProductStanding, error) {
@@ -26,6 +27,17 @@ func (f *fakeLeagueRepo) ProductStandings(context.Context) ([]*domain.ProductSta
 func (f *fakeLeagueRepo) Outcomes(_ context.Context, until *time.Time) ([]rating.Outcome, error) {
 	f.until = append(f.until, until)
 	return f.outcomes, nil
+}
+
+func (f *fakeLeagueRepo) EditionSnapshot(context.Context, int) ([]byte, error) {
+	return f.saved, nil
+}
+
+func (f *fakeLeagueRepo) SaveEditionSnapshot(_ context.Context, _ int, data []byte) error {
+	if f.saved == nil {
+		f.saved = data
+	}
+	return nil
 }
 
 type fakeBrandRepo struct{ brands []*domain.Brand }
@@ -60,7 +72,7 @@ func editionFixture() (*fakeLeagueRepo, fakeBrandRepo, fakeTypeRepo) {
 				{Id: "v-tou", Name: "Tou ametlla", Brand: "vicens", BrandName: "Torrons Vicens", Type: "tou"},
 				{Id: "h-tou", Name: "Turrón blando", Brand: "hacendado", BrandName: "Hacendado", BrandKind: domain.BrandKindOwnBrand, Retailer: &hac, Type: "tou"},
 				{Id: "e-tou", Name: "Turrón blando", Brand: "eci", BrandName: "El Corte Inglés", BrandKind: domain.BrandKindOwnBrand, Retailer: &eci, Type: "tou"},
-				// Added after the cutoff: no duels yet.
+				// On sale, but no duels yet.
 				{Id: "v-dur", Name: "Dur ametlla", Brand: "vicens", BrandName: "Torrons Vicens", Type: "dur"},
 			}
 		},
@@ -100,15 +112,36 @@ func TestEditionLiveThenFrozen(t *testing.T) {
 	if !s.At.Equal(ed.Cutoff.Add(-time.Second)) || s.Duels != 660 {
 		t.Fatalf("frozen snapshot: at=%v duels=%d", s.At, s.Duels)
 	}
-	for _, p := range s.Products {
-		if p.Id == "v-dur" {
-			t.Fatalf("frozen edition must drop products with no duels before the cutoff")
+	// Closing alone must not move the table: same products, scores and order.
+	before, err := h.leagueData(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	lb, fb := buildEdition(ed, "ca", true, before).Brands, buildEdition(ed, "ca", false, s).Brands
+	if len(lb) != len(fb) {
+		t.Fatalf("closing changed the number of brands: %d -> %d", len(lb), len(fb))
+	}
+	for i := range lb {
+		if lb[i].Brand.Id != fb[i].Brand.Id || lb[i].Score != fb[i].Score || lb[i].Margin != fb[i].Margin {
+			t.Errorf("closing moved rank %d: %s %.1f -> %s %.1f", i+1, lb[i].Brand.Id, lb[i].Score, fb[i].Brand.Id, fb[i].Score)
 		}
 	}
 	calls := len(repo.until)
 	h.editionData(context.Background(), ed, ed.Cutoff.Add(48*time.Hour))
 	if len(repo.until) != calls {
 		t.Fatalf("frozen edition must be loaded once")
+	}
+
+	// A restart after the catalogue changed still shows the saved table.
+	frozenEditions.snaps = nil
+	all := repo.products
+	repo.products = func() []*domain.ProductStanding { return all()[1:] }
+	again, _, err := h.editionData(context.Background(), ed, ed.Cutoff.Add(72*time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(again, s) {
+		t.Fatalf("restart changed the closed edition")
 	}
 	leagueCache.snap = nil
 	frozenEditions.snaps = nil
@@ -137,6 +170,21 @@ func TestBuildEditionLeads(t *testing.T) {
 	}
 }
 
+func TestClosedEditionWithFewVotes(t *testing.T) {
+	repo, brands, types := editionFixture()
+	repo.outcomes = []rating.Outcome{{Winner: "v-tou", Loser: "h-tou", N: 3}}
+	h := &Handler{leagueRepo: repo, brandRepo: brands, productTypeRepo: types}
+	s, err := h.loadLeague(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for lang, moving := range map[string]string{"ca": "es mou", "es": "cada voto cuenta"} {
+		if c := buildEdition(editions[0], lang, false, s); strings.Contains(c.Lead, moving) || !strings.Contains(c.Lead, "tanc") && !strings.Contains(c.Lead, "cerró") {
+			t.Errorf("%s: a closed edition can't say votes still move it: %q", lang, c.Lead)
+		}
+	}
+}
+
 func TestThousandsAndSuperName(t *testing.T) {
 	for in, want := range map[int]string{0: "0", 999: "999", 1000: "1.000", 27984: "27.984", 1234567: "1.234.567", -1500: "-1.500"} {
 		if got := thousands(in); got != want {
@@ -150,6 +198,10 @@ func TestThousandsAndSuperName(t *testing.T) {
 }
 
 type failingLeagueRepo struct{ calls int }
+
+func (f *failingLeagueRepo) EditionSnapshot(context.Context, int) ([]byte, error) { return nil, nil }
+
+func (f *failingLeagueRepo) SaveEditionSnapshot(context.Context, int, []byte) error { return nil }
 
 func (f *failingLeagueRepo) ProductStandings(context.Context) ([]*domain.ProductStanding, error) {
 	f.calls++
@@ -241,9 +293,12 @@ func TestShareBarIntents(t *testing.T) {
 func TestEditionOGImagesExist(t *testing.T) {
 	for _, ed := range editions {
 		for _, lang := range []string{"ca", "es"} {
-			name := fmt.Sprintf("public/assets/og/nadal-%d-%s.png", ed.Year, lang)
-			if _, err := fs.Stat(torrons.Public, name); err != nil {
-				t.Errorf("edition %d (%s) has no preview card %s: run tools/og/render.js", ed.Year, lang, name)
+			for _, live := range []bool{true, false} {
+				c := buildEdition(ed, lang, live, &leagueSnapshot{})
+				name, _, _ := strings.Cut(strings.TrimPrefix(c.OGImage, "/"), "?")
+				if _, err := fs.Stat(torrons.Public, name); err != nil {
+					t.Errorf("edition %d (%s) has no preview card %s: run tools/og/render.js", ed.Year, lang, name)
+				}
 			}
 		}
 	}
