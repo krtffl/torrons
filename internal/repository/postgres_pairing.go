@@ -236,19 +236,27 @@ const untriedFilterSQL = `
               WHERE t."UserId" = $3 AND NOT t."Tried"
                 AND t."Torro" IN (p."Torro1", p."Torro2"))`
 
-// shortListSQL keeps only pairings between two short-listed products.
+// shortListSQL keeps only pairings of a brand arena between two short-listed
+// products. Other classes hold some of the same products but have no list.
 const shortListSQL = `
+          AND EXISTS (SELECT 1 FROM "Classes" c WHERE c."Id" = p."Class" AND c."ProductType" IS NOT NULL)
           AND EXISTS (SELECT 1 FROM "Torrons" sl WHERE sl."Id" = p."Torro1" AND sl."ShortList")
           AND EXISTS (SELECT 1 FROM "Torrons" sl WHERE sl."Id" = p."Torro2" AND sl."ShortList")`
 
+// minShortDuels is how many short-list duels a voter must have left to stay on
+// it. With fewer, the same handful would come up again and again.
+const minShortDuels = 10
+
 func (r *postgresPairingRepo) GetRandomForUser(ctx context.Context, classId, excludeId, userId string) (*domain.Pairing, error) {
 	// The short list first; classes without one, and voters who have ruled
-	// it out product by product, draw from the whole class.
-	for _, scope := range []string{shortListSQL, ""} {
-		pairing, err := r.drawForUser(ctx, classId, excludeId, userId, scope)
-		if err != nil || pairing != nil {
-			return pairing, err
-		}
+	// most of it out product by product, draw from the whole class.
+	pairing, err := r.drawForUser(ctx, classId, excludeId, userId, shortListSQL, minShortDuels)
+	if err != nil || pairing != nil {
+		return pairing, err
+	}
+	pairing, err = r.drawForUser(ctx, classId, excludeId, userId, "", 1)
+	if err != nil || pairing != nil {
+		return pairing, err
 	}
 	if excludeId == "" {
 		return r.GetRandom(ctx, classId)
@@ -257,8 +265,8 @@ func (r *postgresPairingRepo) GetRandomForUser(ctx context.Context, classId, exc
 }
 
 // drawForUser draws one of the class's pairings that scope (extra SQL
-// conditions on p) lets through, or nil if there is none.
-func (r *postgresPairingRepo) drawForUser(ctx context.Context, classId, excludeId, userId, scope string) (*domain.Pairing, error) {
+// conditions on p) lets through, or nil if there are fewer than atLeast.
+func (r *postgresPairingRepo) drawForUser(ctx context.Context, classId, excludeId, userId, scope string, atLeast int) (*domain.Pairing, error) {
 	where := `
         FROM "Pairings" p
         WHERE p."Class" = $1 AND p."Id" <> $2` + activeSQL("p.") + untriedFilterSQL + scope
@@ -267,7 +275,7 @@ func (r *postgresPairingRepo) drawForUser(ctx context.Context, classId, excludeI
 	if err := r.db.QueryRowContext(ctx, `SELECT COUNT(*)`+where, classId, excludeId, userId).Scan(&count); err != nil {
 		return nil, handleErrors(err)
 	}
-	if count == 0 {
+	if count < atLeast {
 		return nil, nil
 	}
 

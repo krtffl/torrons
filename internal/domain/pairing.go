@@ -24,11 +24,10 @@ type PairingRepo interface {
 
 	// GetRandomForUser draws a random pairing of the class, skipping
 	// excludeId (if non-empty) and any matchup with a product the user has
-	// said they haven't tried. In a class with a short list (one product per
-	// brand, see docs/PAIRING.md) it draws between short-listed products
-	// while any are left. If that leaves nothing, it falls back to the whole
-	// class and then to GetRandomExcluding, so the voter is never stuck
-	// without a duel.
+	// said they haven't tried. In a brand arena with a short list (one product
+	// per brand, see docs/PAIRING.md) it draws between short-listed products
+	// while enough are left. Then it falls back to the whole class, and then
+	// to GetRandomExcluding, so the voter is never stuck without a duel.
 	GetRandomForUser(ctx context.Context, classId, excludeId, userId string) (*Pairing, error)
 
 	// GetRandomWith draws a random pairing of the class that includes

@@ -1,6 +1,7 @@
 package http
 
 import (
+	"math"
 	"testing"
 
 	"github.com/krtffl/torro/internal/domain"
@@ -31,8 +32,9 @@ func TestBuildBrandLeague(t *testing.T) {
 	if top.Brand.Id != "a" || top.Rank != 1 {
 		t.Fatalf("want Alfa first, got %s rank %d", top.Brand.Id, top.Rank)
 	}
-	if top.Score != 1550 {
-		t.Errorf("specialty must not count: want score 1550, got %v", top.Score)
+	// (1600*30 + 1500*5) / 35
+	if math.Abs(top.Score-55500.0/35) > 1e-9 {
+		t.Errorf("specialty must not count and duels must weigh: want score 1585.7, got %v", top.Score)
 	}
 	if top.Compared != 2 || top.Duels != 35 {
 		t.Errorf("want 2 compared / 35 duels, got %d / %d", top.Compared, top.Duels)
@@ -75,7 +77,7 @@ func TestBrandLeagueCountsOnlyArenaTypes(t *testing.T) {
 	}
 }
 
-func TestBrandLeagueLeavesOutUnvotedProducts(t *testing.T) {
+func TestBrandLeagueWeighsProductsByDuels(t *testing.T) {
 	brands := []*domain.Brand{
 		{Id: "long", Name: "Long range", Kind: domain.BrandKindMaker},
 		{Id: "one", Name: "One product", Kind: domain.BrandKindMaker},
@@ -85,6 +87,7 @@ func TestBrandLeagueLeavesOutUnvotedProducts(t *testing.T) {
 		{Id: "l1", Brand: "long", Type: "tou", Rating: 1700, RatingSE: 100, Duels: 30},
 		{Id: "l2", Brand: "long", Type: "tou", Rating: 1500, RatingSE: 245},
 		{Id: "l3", Brand: "long", Type: "dur", Rating: 1500, RatingSE: 245},
+		{Id: "l4", Brand: "long", Type: "dur", Rating: 1390, RatingSE: 220, Duels: 1},
 		{Id: "o1", Brand: "one", Type: "tou", Rating: 1600, RatingSE: 100, Duels: 30},
 		{Id: "n1", Brand: "new", Type: "tou", Rating: 1500, RatingSE: 245},
 	}
@@ -92,8 +95,8 @@ func TestBrandLeagueLeavesOutUnvotedProducts(t *testing.T) {
 	if len(rows) != 3 {
 		t.Fatalf("want all 3 brands, got %d", len(rows))
 	}
-	if top := rows[0]; top.Brand.Id != "long" || top.Score != 1700 || top.Compared != 3 || top.Margin != 196 {
-		t.Errorf("unvoted products must not pull the score: got %s %v ±%v, %d compared", top.Brand.Id, top.Score, top.Margin, top.Compared)
+	if top := rows[0]; top.Brand.Id != "long" || top.Score != 1690 || top.Compared != 4 || math.Abs(top.Margin-190.19) > 0.01 {
+		t.Errorf("products with few duels must barely move the score: got %s %v ±%v, %d compared", top.Brand.Id, top.Score, top.Margin, top.Compared)
 	}
 	if last := rows[2]; last.Brand.Id != "new" || last.Score != 1500 || last.Best == nil {
 		t.Errorf("a brand with no duels scores 1500, got %+v", last)

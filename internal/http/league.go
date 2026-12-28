@@ -19,7 +19,7 @@ const lowDataDuels = 20
 type BrandRow struct {
 	Rank  int
 	Brand *domain.Brand
-	Score float64 // mean rating of the brand's comparable products with duels
+	Score float64 // mean rating of the brand's comparable products, weighted by duels
 	// Margin is the half-width of the score's 95% interval.
 	Margin   float64
 	Compared int // products in like-for-like types
@@ -44,9 +44,10 @@ func (p ProductRow) LowData() bool { return p.Duels < lowDataDuels }
 // buildBrandLeague ranks brands by the mean rating of their products in
 // like-for-like types. Creative one-offs ("especialitat") are left out of the
 // score so a brand isn't rewarded or punished for flavours nobody else makes.
-// So are products without a single duel: they sit at the 1500 start, and since
-// duels favour a short list (docs/PAIRING.md) they would hold every brand with
-// a long range near the average. A brand with no duels at all scores 1500.
+// Each product weighs as much as its duels: most duels are between short-listed
+// products (docs/PAIRING.md), and the rest, still near the 1500 start or up
+// there on one lucky vote, would otherwise decide the score of a brand with a
+// long range. A brand with no duels at all scores 1500.
 // kind filters the league ("" = every brand). Brands with no comparable
 // product are left out.
 func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand, kind domain.BrandKind) []BrandRow {
@@ -63,7 +64,7 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 
 	sums := map[string]float64{}
 	vars := map[string]float64{}
-	counted := map[string]int{}
+	weights := map[string]float64{}
 	voted := map[string]bool{}
 	for _, p := range products {
 		if p.Duels > 0 && isArenaType(p.Type) {
@@ -79,10 +80,14 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		}
 		row.Compared++
 		row.Duels += p.Duels
-		if p.Duels > 0 || !voted[p.Brand] {
-			counted[p.Brand]++
-			sums[p.Brand] += p.Rating
-			vars[p.Brand] += p.RatingSE * p.RatingSE
+		weight := float64(p.Duels)
+		if !voted[p.Brand] {
+			weight = 1
+		}
+		if weight > 0 {
+			weights[p.Brand] += weight
+			sums[p.Brand] += weight * p.Rating
+			vars[p.Brand] += weight * weight * p.RatingSE * p.RatingSE
 			if row.Best == nil || p.Rating > row.Best.Rating {
 				row.Best = p
 			}
@@ -97,10 +102,10 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		if r.Compared == 0 {
 			continue
 		}
-		n := float64(counted[r.Brand.Id])
-		r.Score = sums[r.Brand.Id] / n
+		w := weights[r.Brand.Id]
+		r.Score = sums[r.Brand.Id] / w
 		// Standard error of a mean of independent estimates.
-		r.Margin = 1.96 * math.Sqrt(vars[r.Brand.Id]) / n
+		r.Margin = 1.96 * math.Sqrt(vars[r.Brand.Id]) / w
 		out = append(out, *r)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
