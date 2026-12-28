@@ -473,9 +473,7 @@ input:not([type="submit"]), textarea { text-transform: none; }
     .duel-card__title { font-size: 27px; }
     .duel-card__title--long { font-size: 23px; }
     .duel-card .slab { width: 72px; }
-    /* Clear of the button. */
     .duel-card__pick { padding-inline: 16px; }
-    .duel__vs { left: 44%; }
 }
 
 /* ---------- home ---------- */

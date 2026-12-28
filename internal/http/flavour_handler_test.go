@@ -120,7 +120,7 @@ func TestTorroPlace(t *testing.T) {
 	if similar != "abcd" {
 		t.Errorf("similar = %q, want the first four of its type", similar)
 	}
-	if d.VoteURL != "" || d.Standing != nil || d.TypePath != "/tipus/tou" || !strings.Contains(d.SearchDesc(), "ja no es ven") || !strings.HasSuffix(d.SearchTitle(), "ja no es ven") {
+	if d.VoteURL != "" || d.Standing != nil || d.TypePath != "/tipus/tou" || !strings.Contains(d.SearchDesc(), "ja no es ven: mira'n d'altres del mateix tipus") || !strings.HasSuffix(d.SearchTitle(), "ja no es ven") {
 		t.Errorf("discontinued = %+v", d)
 	}
 }
