@@ -107,6 +107,7 @@ func policies() []policy {
 type params struct {
 	brandSD, productSD, tasteSD, randomClicks float64
 	perVoter                                  int
+	old                                       int // votes already cast under today's draw
 }
 
 type metrics struct {
@@ -118,13 +119,14 @@ type metrics struct {
 	touBest                 float64 // tou's published short-list number 1 is truly in its top 3
 	bigEst, bigTrue         float64 // big brands among the top 5, published and true
 	brandVoted, bigVoted    float64 // brand and bigEst when unvoted products are left out
+	brandDuels, bigDuels    float64 // the same, each product weighing as much as its duels
 }
 
 func (m metrics) list() []float64 {
-	return []float64{m.rhoAll, m.rhoShort, m.brand, m.n10, m.n20, m.brands20, 100 * m.sep, 100 * m.wrong, m.best, m.touBest, m.bigEst, m.bigTrue, m.brandVoted, m.bigVoted}
+	return []float64{m.rhoAll, m.rhoShort, m.brand, m.n10, m.n20, m.brands20, 100 * m.sep, 100 * m.wrong, m.best, m.touBest, m.bigEst, m.bigTrue, m.brandVoted, m.bigVoted, m.brandDuels, m.bigDuels}
 }
 
-var columns = []string{"rhoAll", "rhoSL", "brand", "n>=10", "n>=20", "br>=20", "sep%", "wrong%", "best", "touTop", "bigPub", "bigTru", "brndV", "bigV"}
+var columns = []string{"rhoAll", "rhoSL", "brand", "n>=10", "n>=20", "br>=20", "sep%", "wrong%", "best", "touTop", "bigPub", "bigTru", "brndV", "bigV", "brndD", "bigD"}
 
 func sigmoid(x float64) float64 { return 1 / (1 + math.Exp(-x)) }
 
@@ -188,7 +190,7 @@ func run(w *world, pol policy, pr params, seed uint64) [4]metrics {
 		taste := map[int]float64{}
 		for range pr.perVoter {
 			var i, j int
-			if pol.open > 0 && rng.Float64() < pol.open {
+			if votes < pr.old || pol.open > 0 && rng.Float64() < pol.open {
 				p := w.pairs[arena][rng.IntN(len(w.pairs[arena]))]
 				i, j = p[0], p[1]
 			} else {
@@ -304,11 +306,12 @@ func measure(w *world, s *state, truth []float64) metrics {
 	if sep > 0 {
 		m.wrong = wrong / sep
 	}
-	any := func(int) bool { return true }
-	voted := func(i int) bool { return s.games[i] > 0 }
+	any := func(int) float64 { return 1 }
+	voted := func(i int) float64 { return float64(min(1, s.games[i])) }
+	duels := func(i int) float64 { return float64(s.games[i]) }
 	est, tru, size := brandScores(w, s.rating, any), brandScores(w, truth, any), brandSizes(w)
-	estVoted := brandScores(w, s.rating, voted)
-	m.brand, m.brandVoted = spearman(est, tru), spearman(estVoted, tru)
+	estVoted, estDuels := brandScores(w, s.rating, voted), brandScores(w, s.rating, duels)
+	m.brand, m.brandVoted, m.brandDuels = spearman(est, tru), spearman(estVoted, tru), spearman(estDuels, tru)
 	all := make([]int, len(est))
 	for i := range all {
 		all[i] = i
@@ -320,6 +323,9 @@ func measure(w *world, s *state, truth []float64) metrics {
 		if size[byValue(estVoted, all)[k]] >= bigBrand {
 			m.bigVoted++
 		}
+		if size[byValue(estDuels, all)[k]] >= bigBrand {
+			m.bigDuels++
+		}
 		if size[byValue(tru, all)[k]] >= bigBrand {
 			m.bigTrue++
 		}
@@ -330,18 +336,18 @@ func measure(w *world, s *state, truth []float64) metrics {
 // bigBrand is how many products in these arenas make a brand "big".
 const bigBrand = 15
 
-// brandScores is the league's score: the mean of the brand's products that
-// count (0, the average, if none does).
-func brandScores(w *world, v []float64, counts func(i int) bool) []float64 {
+// brandScores is the league's score: the weighted mean of the brand's
+// products (0, the average, if none weighs anything).
+func brandScores(w *world, v []float64, weight func(i int) float64) []float64 {
 	sum, n := make([]float64, len(w.brands)), make([]float64, len(w.brands))
 	for i, p := range w.ps {
-		if counts(i) {
-			sum[w.brands[p.brand]] += v[i]
-			n[w.brands[p.brand]]++
-		}
+		sum[w.brands[p.brand]] += v[i] * weight(i)
+		n[w.brands[p.brand]] += weight(i)
 	}
 	for b := range sum {
-		sum[b] /= math.Max(1, n[b])
+		if n[b] > 0 {
+			sum[b] /= n[b]
+		}
 	}
 	return sum
 }
@@ -410,6 +416,7 @@ func main() {
 	reps := flag.Int("reps", 200, "simulated seasons per policy")
 	spread := flag.Float64("spread", 1, "scale of the true differences")
 	perVoter := flag.Int("per-voter", 20, "votes per visit")
+	old := flag.Int("old", 200, "votes already cast under today's draw, part of the total")
 	only := flag.String("only", "", "run only policies whose name contains this, plus today's")
 	flag.Parse()
 
@@ -439,7 +446,7 @@ func main() {
 			}
 		}
 	}
-	pr := params{brandSD: 0.3 * *spread, productSD: 0.5 * *spread, tasteSD: 0.7, randomClicks: 0.1, perVoter: *perVoter}
+	pr := params{brandSD: 0.3 * *spread, productSD: 0.5 * *spread, tasteSD: 0.7, randomClicks: 0.1, perVoter: *perVoter, old: *old}
 	fmt.Printf("products %d, short list %d, reps %d, %+v\n", len(w.ps), len(seen), *reps, pr)
 
 	var pols []policy
