@@ -157,6 +157,13 @@ func TestEditionLiveThenFrozen(t *testing.T) {
 	if !reflect.DeepEqual(got2.Brands, want.Brands) || !reflect.DeepEqual(got2.Supers, want.Supers) || got2.Lead != want.Lead || len(want.Brands) == 0 {
 		t.Fatalf("closed brand tables must not be recomputed")
 	}
+
+	// Nor do its sections follow later changes to the list of types.
+	defer func(ids []string) { arenaTypes = ids }(arenaTypes)
+	arenaTypes = []string{"dur"}
+	if got := buildEdition(ed, "ca", false, again); len(want.Types) < 2 || !reflect.DeepEqual(got.Types, want.Types) {
+		t.Fatalf("closed sections changed with the type list: %+v", got.Types)
+	}
 	leagueCache.snap = nil
 	frozenEditions.snaps = nil
 }

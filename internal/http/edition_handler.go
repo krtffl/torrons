@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"sync"
 	"time"
 	// Embedded zone database: the runtime image may have no /usr/share/zoneinfo.
@@ -274,18 +275,21 @@ func (h *Handler) editionHandler(ed edition, lang string) http.HandlerFunc {
 	}
 }
 
-// editionTables is an edition's brand tables, ranked.
+// editionTables is an edition's brand tables, ranked, and the product types
+// it has sections for, in order.
 type editionTables struct {
 	Brands   []BrandRow
 	Supers   []BrandRow
 	BrandTie bool
 	SuperTie bool
+	Types    []string
 }
 
 func buildEditionTables(s *leagueSnapshot) *editionTables {
 	t := &editionTables{
 		Brands: buildBrandLeague(s.Products, s.Brands, ""),
 		Supers: buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand),
+		Types:  slices.Clone(arenaTypes),
 	}
 	tie := func(rows []BrandRow) bool {
 		return len(rows) > 1 && !rows[1].LowData() && brandsTooClose(rows[0], rows[1])
@@ -325,7 +329,7 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	}
 	c.Supers, c.SuperTie = tables.Supers, tables.SuperTie
 
-	for _, id := range arenaTypes {
+	for _, id := range tables.Types {
 		t := s.productType(id)
 		if t == nil {
 			continue
