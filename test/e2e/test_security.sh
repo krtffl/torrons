@@ -59,8 +59,8 @@ if [[ -n "${SERVER_BIN:-}" ]]; then
 	for _i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:${_sec_port}/healthcheck" 2>/dev/null && break; sleep 0.5; done
 	_n="$(_first_429 "$_sec_port" _rotating_ip)"
 	kill -9 "$_sec_pid" 2>/dev/null
-	# Polling /healthcheck above spent some of the budget.
-	if ((_n > RATE_LIMIT - 40)); then
+	# The /healthcheck poll above spent a request or two of the budget.
+	if ((_n > RATE_LIMIT - 5)); then
 		_ok "[SEC07] untrusted peer: spoofed rotating X-Forwarded-For ignored, rate limit enforced (request $_n)"
 	else
 		_no "[SEC07] untrusted peer with rotating X-Forwarded-For: first 429 at request $_n of $_burst, want one near $RATE_LIMIT"

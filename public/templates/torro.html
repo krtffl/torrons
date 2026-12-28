@@ -132,10 +132,10 @@
 
         {{ if $t.Similar }}
         <section>
-            <h2 class="display display--xs">Altres torrons semblants</h2>
+            <h2 class="display display--xs">Altres torrons d'aquest tipus</h2>
             <ul class="neighbours neighbours--unranked">
                 {{ range $t.Similar }}
-                <li><a href="/torro/{{ .Id }}"><span>{{ .BrandName }}<span class="muted">{{ .Name }}</span>{{ if .LowData }}<span class="pill">Provisional</span>{{ end }}</span><span>{{ tenth .WinsInTen }}</span></a></li>
+                <li><a href="/torro/{{ .Id }}"><span>{{ .BrandName }}<span class="muted">{{ .Name }}</span></span></a></li>
                 {{ end }}
             </ul>
         </section>

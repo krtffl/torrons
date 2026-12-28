@@ -103,7 +103,7 @@ func (d TorroDetail) SearchDesc() string {
 	fmt.Fprintf(&b, "%s, %s.", d.Name, d.Seller)
 	switch {
 	case d.Discontinued && len(d.Similar) > 0:
-		b.WriteString(" ja no es ven: mira quins torrons s'hi assemblen.")
+		b.WriteString(" ja no es ven: mira'n d'altres del mateix tipus.")
 	case d.Discontinued:
 		b.WriteString(" ja no es ven.")
 	case d.TypePath != "":
@@ -200,9 +200,9 @@ func (d *TorroDetail) place(s *leagueSnapshot) {
 // similarTorros is how many others a page without neighbours links to.
 const similarTorros = 4
 
-// nextOf returns the n rows after id, wrapping round, so that every page links
-// to different products and the whole list can be reached. An id that isn't in
-// the list starts at the top.
+// nextOf returns the n rows after id, wrapping round, so that the pages of a
+// list link to different products and all of it can be reached. An id that isn't
+// in the list, such as a product no longer sold, gets the first n.
 func nextOf(rows []ProductRow, id string, n int) []ProductRow {
 	at := slices.IndexFunc(rows, func(p ProductRow) bool { return p.Id == id })
 	var out []ProductRow

@@ -145,8 +145,8 @@ func TestSimilarTorros(t *testing.T) {
 
 	d = newTorroDetail(&domain.Torro{Id: "x", Discontinued: true})
 	d.place(s)
-	if len(d.Similar) != 0 || strings.Contains(d.SearchDesc(), "assemblen") {
-		t.Errorf("a product without a type promises similar ones: %s", d.SearchDesc())
+	if len(d.Similar) != 0 || strings.Contains(d.SearchDesc(), "mateix tipus") {
+		t.Errorf("a product without a type promises others: %s", d.SearchDesc())
 	}
 }
 
