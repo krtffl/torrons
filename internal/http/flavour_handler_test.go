@@ -113,8 +113,40 @@ func TestTorroPlace(t *testing.T) {
 	// No longer sold: nothing to vote on, but still a way onward.
 	d = newTorroDetail(&domain.Torro{Id: "gone", Type: &tou, Discontinued: true})
 	d.place(s)
+	var similar string
+	for _, r := range d.Similar {
+		similar += r.Id
+	}
+	if similar != "abcd" {
+		t.Errorf("similar = %q, want the first four of its type", similar)
+	}
 	if d.VoteURL != "" || d.Standing != nil || d.TypePath != "/tipus/tou" || !strings.Contains(d.SearchDesc(), "ja no es ven") || !strings.HasSuffix(d.SearchTitle(), "ja no es ven") {
 		t.Errorf("discontinued = %+v", d)
+	}
+}
+
+// A type without a ranking still leads somewhere, to different products from
+// each page.
+func TestSimilarTorros(t *testing.T) {
+	s := &leagueSnapshot{}
+	for _, id := range []string{"a", "b", "c", "d", "e", "f"} {
+		s.Products = append(s.Products, &domain.ProductStanding{Id: id, Type: domain.ProductTypeSpecialty, Duels: 25})
+	}
+	kind := string(domain.ProductTypeSpecialty)
+	d := newTorroDetail(&domain.Torro{Id: "e", Type: &kind})
+	d.place(s)
+	var got string
+	for _, r := range d.Similar {
+		got += r.Id
+	}
+	if got != "fabc" || len(d.Neighbours) != 0 || strings.Contains(d.SearchDesc(), "rànquing") {
+		t.Errorf("similar = %q, want the next four wrapping round and no ranking claim: %s", got, d.SearchDesc())
+	}
+
+	d = newTorroDetail(&domain.Torro{Id: "x", Discontinued: true})
+	d.place(s)
+	if len(d.Similar) != 0 || strings.Contains(d.SearchDesc(), "assemblen") {
+		t.Errorf("a product without a type promises similar ones: %s", d.SearchDesc())
 	}
 }
 

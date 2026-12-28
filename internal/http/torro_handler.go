@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -44,9 +45,12 @@ type TorroDetail struct {
 	// Of is how many torrons its type ranking holds, 0 if it has none.
 	Of         int
 	Neighbours []ProductRow
-	PriceSite  string // "mercadona.es"
-	PriceDate  string // "desembre del 2026"
-	VoteURL    string
+	// Similar links to others of its type when it has no neighbours, because
+	// its type has no ranking or it is no longer sold.
+	Similar   []ProductRow
+	PriceSite string // "mercadona.es"
+	PriceDate string // "desembre del 2026"
+	VoteURL   string
 
 	HasDescription bool
 	Description    string
@@ -97,10 +101,15 @@ func (d TorroDetail) SearchTitle() string {
 func (d TorroDetail) SearchDesc() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s, %s.", d.Name, d.Seller)
-	if d.Discontinued {
+	switch {
+	case d.Discontinued && len(d.Similar) > 0:
 		b.WriteString(" ja no es ven: mira quins torrons s'hi assemblen.")
-	} else {
+	case d.Discontinued:
+		b.WriteString(" ja no es ven.")
+	case d.TypePath != "":
 		b.WriteString(" l'has tastat? vota'l en un duel i mira on queda al rànquing.")
+	default:
+		b.WriteString(" l'has tastat? vota'l en un duel.")
 	}
 	if d.hasPrice() {
 		fmt.Fprintf(&b, " preu: %s € (%s €/kg).", eur(d.Standing.Price()), eur(d.Standing.EurPerKg()))
@@ -170,7 +179,11 @@ func (d *TorroDetail) place(s *leagueSnapshot) {
 		d.Standing, d.Of, d.Neighbours = &row, pos.Of, pos.neighbours()
 	} else if rows := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Id == d.Id }); len(rows) > 0 {
 		d.Standing = &rows[0]
-	} else {
+	}
+	if len(d.Neighbours) == 0 && d.TypeId != "" {
+		d.Similar = nextOf(s.ofType(d.TypeId), d.Id, similarTorros)
+	}
+	if d.Standing == nil {
 		return
 	}
 	if duelClass(d.TypeId) != "" {
@@ -182,6 +195,23 @@ func (d *TorroDetail) place(s *leagueSnapshot) {
 	if at := d.Standing.PriceDate; at != nil {
 		d.PriceDate = catalanMonths[at.Month()] + fmt.Sprintf(" del %d", at.Year())
 	}
+}
+
+// similarTorros is how many others a page without neighbours links to.
+const similarTorros = 4
+
+// nextOf returns the n rows after id, wrapping round, so that every page links
+// to different products and the whole list can be reached. An id that isn't in
+// the list starts at the top.
+func nextOf(rows []ProductRow, id string, n int) []ProductRow {
+	at := slices.IndexFunc(rows, func(p ProductRow) bool { return p.Id == id })
+	var out []ProductRow
+	for i := 1; i <= len(rows) && len(out) < n; i++ {
+		if p := rows[(at+i)%len(rows)]; p.Id != id {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // newTorroDetail builds the presentation model for the detail page from the
