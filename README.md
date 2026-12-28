@@ -47,6 +47,7 @@ Four traditional categories plus cross-category comparison:
   - Ensures ELO convergence without explosion of comparisons
 - Cryptographically secure randomization
 - Discontinued products excluded
+- Tou, dur, crema cremada and xocolata cruixent arenas draw from a short list, one product per brand ([docs/PAIRING.md](docs/PAIRING.md))
 
 ### 7. **Modern Responsive UI**
 - External CSS with design tokens and variables
