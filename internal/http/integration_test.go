@@ -730,7 +730,7 @@ func TestIntegration_ShortListFirst(t *testing.T) {
 	arena := insertTestClass(t, db, "Short List Arena")
 	plain := insertTestClass(t, db, "Short List Plain Class")
 	typeId := "test-" + uuid.NewString()[:8]
-	exec(`INSERT INTO "ProductTypes" ("Id", "NameCa", "NameEs", "Family") VALUES ($1, $1, $1, 'classic')`, typeId)
+	exec(`INSERT INTO "ProductTypes" ("Id", "NameCa", "NameEs", "Family") VALUES ($1, $1, $1, 'crema')`, typeId)
 	exec(`UPDATE "Classes" SET "ProductType" = $1 WHERE "Id" = $2`, typeId, arena)
 
 	// Six listed products make 15 duels among themselves; two are unlisted.
