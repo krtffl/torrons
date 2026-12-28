@@ -65,6 +65,12 @@ assert_status  R14 "bracket overview class 5"   200 GET /bracket/5
 _embed_setcookie="$(curl_header GET /embed/leaderboard 'set-cookie')"
 if [[ -z "$_embed_setcookie" ]]; then _ok "[R24b] /embed/ sets no user cookie"; else _no "[R24b] /embed/ leaked Set-Cookie: $_embed_setcookie"; fi
 
+# --- who gets a user: browsers and crawlers do, monitoring probes don't ---
+assert_header  ID1 "a browser gets a user cookie"      "set-cookie" "torrons_user_id=" GET /
+assert_status  ID2 "a crawler can read the leaderboard" 200 GET /leaderboard -A 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+_probe_setcookie="$(curl_header GET / 'set-cookie' -A 'curl/8.5.0')"
+if [[ -z "$_probe_setcookie" ]]; then _ok "[ID3] a monitoring probe gets no user"; else _no "[ID3] a monitoring probe got a user: $_probe_setcookie"; fi
+
 section "OBSERVABILITY — version, metrics, structured logs"
 assert_status        OBS01 "version endpoint"            200 GET /version
 assert_body_contains OBS02 "version reports revision"     '"revision"' GET /version

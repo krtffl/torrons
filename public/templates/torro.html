@@ -130,6 +130,17 @@
         </section>
         {{ end }}
 
+        {{ if $t.Similar }}
+        <section>
+            <h2 class="display display--xs">Altres torrons d'aquest tipus</h2>
+            <ul class="neighbours neighbours--unranked">
+                {{ range $t.Similar }}
+                <li><a href="/torro/{{ .Id }}"><span>{{ .BrandName }}<span class="muted">{{ .Name }}</span></span></a></li>
+                {{ end }}
+            </ul>
+        </section>
+        {{ end }}
+
         {{ if or $t.TypeText $t.TypePath }}
         <section>
             {{ with $t.TypeText }}<h2 class="display display--xs">Què és: {{ lower $t.Kind }}</h2>

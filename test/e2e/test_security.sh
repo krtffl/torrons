@@ -15,18 +15,28 @@ assert_status SEC05 "SQL-metachar torró id is inert -> 404" \
 assert_status SEC05b "Torrons table intact after injection attempt" 200 GET /classes/1/vote
 
 # --- global per-IP rate limit works for a FIXED ip ---
-_rl_fixed() {
-	local ip="203.0.113.77" n=115 got429=0 i code
-	for i in $(seq 1 $n); do
-		code=$(curl -s -o /dev/null -w '%{http_code}' -H "X-Forwarded-For: $ip" "${BASE_URL}/api/campaign/countdown")
-		[[ "$code" == "429" ]] && got429=1
+# The page limit in internal/http/server.go. Bursts go 60 over it, because the
+# limiter's window slides while they run.
+RATE_LIMIT=300
+_burst=$((RATE_LIMIT + 60))
+
+# _first_429 PORT IP-FUNCTION -> number of the first blocked request, 0 if none
+_first_429() {
+	local port="$1" ip_of="$2" i code
+	for i in $(seq 1 "$_burst"); do
+		code=$(curl -s -o /dev/null -w '%{http_code}' -H "X-Forwarded-For: $("$ip_of" "$i")" "http://localhost:${port}/api/campaign/countdown")
+		[[ "$code" == "429" ]] && { echo "$i"; return; }
 	done
-	echo "$got429"
+	echo 0
 }
-if [[ "$(_rl_fixed)" == "1" ]]; then
-	_ok "[SEC06] global rate limit fires at >100/min for a fixed IP"
+_fixed_ip() { echo 203.0.113.77; }
+_rotating_ip() { echo "10.10.$(($1 / 256)).$(($1 % 256))"; }
+
+_n="$(_first_429 "${BASE_URL##*:}" _fixed_ip)"
+if ((_n > RATE_LIMIT)); then
+	_ok "[SEC06] rate limit fires for a fixed IP, and only past $RATE_LIMIT/min (request $_n)"
 else
-	_no "[SEC06] global rate limit never fired for a fixed IP (limiter broken?)"
+	_no "[SEC06] rate limit for a fixed IP: first 429 at request $_n of $_burst, want one past $RATE_LIMIT"
 fi
 
 # --- FIXED (Batch 3): X-Forwarded-For is only honored from a trusted proxy ---
@@ -47,16 +57,13 @@ if [[ -n "${SERVER_BIN:-}" ]]; then
 	_sec_pid=$!
 	disown "$_sec_pid" 2>/dev/null || true
 	for _i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:${_sec_port}/healthcheck" 2>/dev/null && break; sleep 0.5; done
-	_blocked=0
-	for _i in $(seq 1 140); do
-		_c=$(curl -s -o /dev/null -w '%{http_code}' -H "X-Forwarded-For: 10.10.$((_i/256)).$((_i%256))" "http://localhost:${_sec_port}/api/campaign/countdown")
-		[[ "$_c" == "429" ]] && _blocked=$((_blocked+1))
-	done
+	_n="$(_first_429 "$_sec_port" _rotating_ip)"
 	kill -9 "$_sec_pid" 2>/dev/null
-	if (( _blocked > 0 )); then
-		_ok "[SEC07] untrusted peer: spoofed rotating X-Forwarded-For ignored, rate limit enforced ($_blocked/140 blocked)"
+	# The /healthcheck poll above spent a request or two of the budget.
+	if ((_n > RATE_LIMIT - 5)); then
+		_ok "[SEC07] untrusted peer: spoofed rotating X-Forwarded-For ignored, rate limit enforced (request $_n)"
 	else
-		_no "[SEC07] untrusted peer still bypassed the rate limit via rotating X-Forwarded-For (0/140 blocked)"
+		_no "[SEC07] untrusted peer with rotating X-Forwarded-For: first 429 at request $_n of $_burst, want one near $RATE_LIMIT"
 	fi
 else
 	printf '  \033[36minfo\033[0m  [SEC07] skipped (SERVER_BIN not exported; run via run.sh)\n'

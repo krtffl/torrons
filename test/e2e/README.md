@@ -59,6 +59,11 @@ So when you fix, say, the `/classes/{id}/vote` 500→404 bug, the suite will
 
 ## Notes
 
+- **Requests go out as a browser** (`BROWSER_UA` in `lib.sh`): the server gives
+  curl's own user agent no user, as it does any monitoring probe, so pages that
+  need one would answer 401. Pass `-A` to test another client.
+- **The rate-limit checks know the limit** (`RATE_LIMIT` in `test_security.sh`).
+  Change it together with `pageLimiter` in `internal/http/server.go`.
 - **Perf module** uses generous, order-of-magnitude budgets and runs against the
   suite's freshly-seeded (small) DB, so it catches gross regressions but not the
   under-load collapse. To reproduce the real `/premsa` degradation, seed volume
