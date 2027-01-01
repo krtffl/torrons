@@ -52,16 +52,16 @@ var (
 // behave identically either way, but everything here is NRGBA for
 // consistency and so nothing has to be re-typed the day it gains an alpha.
 var (
-	colorCream      = color.NRGBA{R: 0x2B, G: 0x1D, B: 0x14, A: 0xFF} // #FFFAF1 - headline text, card background
-	colorGold       = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #EFC26E - accent/highlight
-	colorCardInk    = color.NRGBA{R: 0x2B, G: 0x1D, B: 0x14, A: 0xFF} // #3A2A1C - dark text on the cream card
-	colorTagInk     = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #B96F26 - card tag/category line
-	colorMetaInk    = color.NRGBA{R: 0x6B, G: 0x5A, B: 0x47, A: 0xFF} // #6B5A44 - small labels on the cream card
-	colorHeadToHead = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #8A2638 - the "en duels" stat value
-	colorCardBg     = color.NRGBA{R: 0xFF, G: 0xFB, B: 0xF4, A: 0xFF} // #FFFAF1 - result/info card fill
-	colorTileBg     = color.NRGBA{R: 0xFF, G: 0xFB, B: 0xF4, A: 0xFF} // rgba(255,250,241,.06)
-	colorTileBorder = color.NRGBA{R: 0xE2, G: 0xD5, B: 0xBD, A: 0xFF} // rgba(255,250,241,.14)
-	colorDotDim     = color.NRGBA{R: 0xD9, G: 0xBF, B: 0xA0, A: 0xFF} // rgba(255,250,241,.16)
+	colorCream      = color.NRGBA{R: 0x2B, G: 0x1D, B: 0x14, A: 0xFF} // #2B1D14 - headline text; the name is from an older, dark card
+	colorGold       = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #7A1F2B - accent/highlight
+	colorCardInk    = color.NRGBA{R: 0x2B, G: 0x1D, B: 0x14, A: 0xFF} // #2B1D14 - dark text on the cream card
+	colorTagInk     = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #7A1F2B - card tag/category line
+	colorMetaInk    = color.NRGBA{R: 0x6B, G: 0x5A, B: 0x47, A: 0xFF} // #6B5A47 - small labels on the cream card
+	colorHeadToHead = color.NRGBA{R: 0x7A, G: 0x1F, B: 0x2B, A: 0xFF} // #7A1F2B - the "en duels" stat value
+	colorCardBg     = color.NRGBA{R: 0xFF, G: 0xFB, B: 0xF4, A: 0xFF} // #FFFBF4 - result/info card fill
+	colorTileBg     = color.NRGBA{R: 0xFF, G: 0xFB, B: 0xF4, A: 0xFF} // #FFFBF4
+	colorTileBorder = color.NRGBA{R: 0xE2, G: 0xD5, B: 0xBD, A: 0xFF} // #E2D5BD
+	colorDotDim     = color.NRGBA{R: 0xD9, G: 0xBF, B: 0xA0, A: 0xFF} // #D9BFA0
 	colorPhotoBg    = color.NRGBA{R: 0xFF, G: 0xFF, B: 0xFF, A: 0xFF} // product photos are shot on white
 	colorCardRule   = color.NRGBA{R: 0xF0, G: 0xDF, B: 0xC2, A: 0xFF} // rule above the card stats
 	colorFootnote   = color.NRGBA{R: 0x8A, G: 0x74, B: 0x58, A: 0xFF}

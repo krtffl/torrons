@@ -246,8 +246,9 @@ func (srv *Server) Run() error {
 	// quickly. (Fingerprinted filenames + immutable would allow a max TTL on
 	// everything; that's a follow-up.)
 	// The alpine runtime image has no /etc/mime.types, and Go's built-in
-	// table lacks woff2, so self-hosted fonts would go out untyped.
+	// table lacks these two, so they would go out untyped.
 	_ = mime.AddExtensionType(".woff2", "font/woff2")
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
 	publicAssets := http.StripPrefix("/public/", fileServer)
 	r.Handle("/public/*", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {

@@ -244,6 +244,16 @@ func formatCatalanDate(t time.Time) string {
 	return fmt.Sprintf("%d %s%s de %d", t.Day(), particle, month, t.Year())
 }
 
+// catalanDay renders a stored RFC 3339 timestamp as the Catalan date it was in
+// Madrid ("25 de desembre de 2026"). An unreadable value is returned as it is.
+func catalanDay(timestamp string) string {
+	t, err := time.Parse(time.RFC3339, timestamp)
+	if err != nil {
+		return timestamp
+	}
+	return formatCatalanDate(t.In(madrid))
+}
+
 // spanishMonths maps time.Month to lowercase Spanish month names for the
 // /es/ pages' visible dates.
 var spanishMonths = [...]string{

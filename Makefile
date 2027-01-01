@@ -24,7 +24,7 @@ endif
 # Database connection string
 DB_URL := postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=$(DB_SSL_MODE)
 
-.PHONY: run build dist dist-arm64 clean migrate migrate-up migrate-down migrate-create migrate-version help
+.PHONY: run build dist dist-arm64 clean migrate migrate-up migrate-down migrate-create migrate-version check-guide help
 
 run:
 	go run cmd/server/main.go
@@ -65,6 +65,10 @@ migrate-force:
 	@read -p "Enter version to force: " version; \
 	migrate -path migrations -database "$(DB_URL)" force $$version
 
+# The style guide in docs/style-guide must match the code
+check-guide:
+	@node scripts/check-guide.mjs
+
 # Help command
 help:
 	@echo "Available commands:"
@@ -77,5 +81,6 @@ help:
 	@echo "  make migrate-create   - Create a new migration file"
 	@echo "  make migrate-version  - Show current migration version"
 	@echo "  make migrate-force    - Force migration to specific version (use with caution)"
+	@echo "  make check-guide      - Compare the style guide with the code (needs Node)"
 	@echo "  make clean            - Clean build artifacts"
 	@echo "  make help             - Show this help message"

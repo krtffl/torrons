@@ -1,5 +1,11 @@
 # Torrorèndum 2025 - Torrons Vicens
 
+> **The style guide lives in `docs/style-guide/` and must match the code** (since 2026-12-28).
+> Start at [docs/style-guide/README.md](docs/style-guide/README.md): how to run the site, what exists,
+> every page and piece, checklists. `make check-guide` compares it with the code, both ways, and CI runs it.
+> Add a page, a piece or a CSS class and you add its row in the same change. Most of what follows
+> describes the 2025 site.
+
 Torrorèndum is an interactive voting application built with **Go** and **HTMX** that uses the **ELO rating system** to determine the best Torrons Vicens nougat products based on user preferences.
 
 ## 🎯 Overview

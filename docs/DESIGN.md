@@ -4,6 +4,10 @@ How torro.cat looks and why. The approved design (dídac, 2026-12-23) keeps the
 cream, burgundy and serif of the 2026 site and makes the duel, the rankings and
 the menu clearer. It launches after the Nadal 2026 vote closes on 6 January 2027.
 
+The style guide, for anyone who picks the site up, is in
+[style-guide/](style-guide/README.md): look, features, pages, pieces, checklists.
+It must match the code; `make check-guide` compares them, and CI runs it.
+
 ## Rules
 
 - **Everything visible is lowercase**, by CSS (`html { text-transform: lowercase }`).
@@ -39,6 +43,21 @@ the menu clearer. It launches after the Nadal 2026 vote closes on 6 January 2027
 
 Templates and assets are embedded in the binary: rebuild after changing them,
 and bump the `?v=` in `head-assets` when a stylesheet or script changes.
+
+## The mark
+
+A t that grows like an almond branch: two leaves make its crossbar and the stem
+carries an almond (owner's choice, December 2026). It replaces a real nougat
+company's logo, which the site had used as its icon and sent to Google as its own.
+
+- `public/icons/mark.svg`: the full drawing on light ground, in the header and footer.
+- `public/icons/favicon.svg`: without the vein and grooves, which blur under 48px.
+  `favicon.ico` and the 16 and 32px PNGs come from it.
+- `apple-touch-icon.png` (drawing at 86%), `android-chrome-*.png` (80%, so Android
+  can cut them to a circle) and `public/assets/logo-torro-cat.png`, the one in the
+  structured data, come from the full drawing.
+
+Change them together, and raise the `?v=` in `partials.html` and `site.webmanifest`.
 
 ## Seasons
 
