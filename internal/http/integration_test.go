@@ -732,6 +732,11 @@ func TestIntegration_ShortListFirst(t *testing.T) {
 	typeId := "test-" + uuid.NewString()[:8]
 	exec(`INSERT INTO "ProductTypes" ("Id", "NameCa", "NameEs", "Family") VALUES ($1, $1, $1, 'crema')`, typeId)
 	exec(`UPDATE "Classes" SET "ProductType" = $1 WHERE "Id" = $2`, typeId, arena)
+	// Leave no arena behind: the server would serve it.
+	t.Cleanup(func() {
+		exec(`UPDATE "Classes" SET "ProductType" = NULL WHERE "Id" = $1`, arena)
+		exec(`DELETE FROM "ProductTypes" WHERE "Id" = $1`, typeId)
+	})
 
 	// Six listed products make 15 duels among themselves; two are unlisted.
 	// Test products share a brand and have no type of their own, so the

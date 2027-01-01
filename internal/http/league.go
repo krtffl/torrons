@@ -15,6 +15,11 @@ import (
 // "poques dades" caveat: below it a rating mostly reflects the 1500 start.
 const lowDataDuels = 20
 
+// maxScoreWeight caps how much one product weighs in its brand's score, in
+// duels. Without it, a burst of votes for one torró would raise its rating and
+// its weight at once, and carry a brand with a long range to the top.
+const maxScoreWeight = 10
+
 // BrandRow is one brand in the league table.
 type BrandRow struct {
 	Rank  int
@@ -44,7 +49,7 @@ func (p ProductRow) LowData() bool { return p.Duels < lowDataDuels }
 // buildBrandLeague ranks brands by the mean rating of their products in
 // like-for-like types. Creative one-offs ("especialitat") are left out of the
 // score so a brand isn't rewarded or punished for flavours nobody else makes.
-// Each product weighs as much as its duels: most duels are between short-listed
+// Each product weighs as much as its duels, up to maxScoreWeight: most duels are between short-listed
 // products (docs/PAIRING.md), and the rest, still near the 1500 start or up
 // there on one lucky vote, would otherwise decide the score of a brand with a
 // long range. A brand with no duels at all scores 1500.
@@ -80,7 +85,7 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		}
 		row.Compared++
 		row.Duels += p.Duels
-		weight := float64(p.Duels)
+		weight := float64(min(p.Duels, maxScoreWeight))
 		if !voted[p.Brand] {
 			weight = 1
 		}

@@ -32,9 +32,9 @@ func TestBuildBrandLeague(t *testing.T) {
 	if top.Brand.Id != "a" || top.Rank != 1 {
 		t.Fatalf("want Alfa first, got %s rank %d", top.Brand.Id, top.Rank)
 	}
-	// (1600*30 + 1500*5) / 35
-	if math.Abs(top.Score-55500.0/35) > 1e-9 {
-		t.Errorf("specialty must not count and duels must weigh: want score 1585.7, got %v", top.Score)
+	// (1600*10 + 1500*5) / 15: a1's 30 duels weigh as 10.
+	if math.Abs(top.Score-23500.0/15) > 1e-9 {
+		t.Errorf("specialty must not count and duels must weigh: want score 1566.7, got %v", top.Score)
 	}
 	if top.Compared != 2 || top.Duels != 35 {
 		t.Errorf("want 2 compared / 35 duels, got %d / %d", top.Compared, top.Duels)
@@ -87,7 +87,7 @@ func TestBrandLeagueWeighsProductsByDuels(t *testing.T) {
 		{Id: "l1", Brand: "long", Type: "tou", Rating: 1700, RatingSE: 100, Duels: 30},
 		{Id: "l2", Brand: "long", Type: "tou", Rating: 1500, RatingSE: 245},
 		{Id: "l3", Brand: "long", Type: "dur", Rating: 1500, RatingSE: 245},
-		{Id: "l4", Brand: "long", Type: "dur", Rating: 1390, RatingSE: 220, Duels: 1},
+		{Id: "l4", Brand: "long", Type: "dur", Rating: 1480, RatingSE: 220, Duels: 1},
 		{Id: "o1", Brand: "one", Type: "tou", Rating: 1600, RatingSE: 100, Duels: 30},
 		{Id: "n1", Brand: "new", Type: "tou", Rating: 1500, RatingSE: 245},
 	}
@@ -95,7 +95,7 @@ func TestBrandLeagueWeighsProductsByDuels(t *testing.T) {
 	if len(rows) != 3 {
 		t.Fatalf("want all 3 brands, got %d", len(rows))
 	}
-	if top := rows[0]; top.Brand.Id != "long" || top.Score != 1690 || top.Compared != 4 || math.Abs(top.Margin-190.19) > 0.01 {
+	if top := rows[0]; top.Brand.Id != "long" || top.Score != 1680 || top.Compared != 4 || math.Abs(top.Margin-182.44) > 0.01 {
 		t.Errorf("products with few duels must barely move the score: got %s %v ±%v, %d compared", top.Brand.Id, top.Score, top.Margin, top.Compared)
 	}
 	if last := rows[2]; last.Brand.Id != "new" || last.Score != 1500 || last.Best == nil {

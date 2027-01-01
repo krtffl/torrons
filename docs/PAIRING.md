@@ -72,17 +72,30 @@ What else was tried:
   is worse: 75% against 86%.
 - **Brand league.** It gets no more accurate. A plain mean over a brand's
   products would get worse, and would hold back long ranges, since most of their
-  products sit near 1500. So each product now weighs as much as its duels:
+  products sit near 1500. So each product now weighs as much as its duels,
+  up to 10:
 
   | Votes | Brand order: old draw, plain mean | Short list, plain mean | Short list, weighted (what ships) |
   |---|---|---|---|
   | 300 | 0.35 | 0.37 | 0.37 |
-  | 1,000 | 0.55 | 0.55 | 0.58 |
-  | 3,000 | 0.74 | 0.65 | 0.72 |
+  | 1,000 | 0.55 | 0.55 | 0.59 |
+  | 3,000 | 0.74 | 0.65 | 0.73 |
 
-  Brands with 15+ products take 0.89 of the top 5 places in the truth. At 3,000
-  votes the plain mean gives them 0.40 and the weighted one 0.89; at 1,000, 0.34
-  and 0.75. The weights cost nothing under the old draw.
+  Brands with 15+ products take 0.89 of the top 5 places in the truth. At 1,000
+  votes the plain mean gives them 0.34 and the weighted one 0.70; at 3,000, 0.40
+  and 0.77.
+- **Targeted votes move a big brand more.** A fan club voting for one torró
+  raises its rating and its weight. Average place of the brand with the longest
+  range, before and after 50 extra wins for its listed tou (300 seasons):
+
+  | Votes before | Before | Plain mean | No cap | Cap of 10 (what ships) |
+  |---|---|---|---|---|
+  | 300 | 16 | 12 | 1 | 4 |
+  | 1,000 | 17 | 15 | 2 | 10 |
+  | 3,000 | 17 | 16 | 8 | 14 |
+
+  The cap costs no accuracy, but with few votes the brand table is easy to push.
+  Brands with a single product always were.
 - **A brand is judged mostly by its standard torró**, not by its best one.
 - **Exposure changes hands.** With the old draw Vicens is in 16% of `/vota`
   duels and Artesania in 2%. With the list, a brand with a seat in all four
@@ -99,6 +112,8 @@ What else was tried:
 - Voters who skip: simulated ones answer every duel, and the draw then repeats
   itself more for someone who knows few brands.
 - Whether standard versions are better or worse than the rest. It assumes neither.
+- Brand scores over all 14 like-for-like types: it covers only the four arenas
+  with a short list.
 - Where the 200 votes already cast went. It assumes the usual `/vota` split.
 - How different torrons really are, and how honest the clicks are.
 

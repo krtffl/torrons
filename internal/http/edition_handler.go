@@ -22,6 +22,9 @@ type edition struct {
 	Cutoff time.Time
 	PathCa string
 	PathEs string
+	// PlainMean marks an edition saved when a brand's score was the plain
+	// mean of its products, so its closed page explains that one.
+	PlainMean bool
 }
 
 var madrid = mustLoadLocation("Europe/Madrid")
@@ -42,6 +45,8 @@ var editions = []edition{
 		Cutoff: time.Date(2027, time.January, 7, 0, 0, 0, 0, madrid),
 		PathCa: "/ranquing-torrons-nadal-2026",
 		PathEs: "/es/ranking-turrones-navidad-2026",
+
+		PlainMean: true,
 	},
 }
 
@@ -91,6 +96,8 @@ type EditionContent struct {
 	AsOfISO   string
 	Cutoff    string
 	Duels     int
+	// Weighted is true when brand scores weigh products by their duels.
+	Weighted bool
 
 	Brands []BrandRow
 	Supers []BrandRow
@@ -182,6 +189,8 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 		Year:   ed.Year,
 		Live:   live,
 		Duels:  s.Duels,
+
+		Weighted: live || !ed.PlainMean,
 	}
 	es := lang == "es"
 	if es {

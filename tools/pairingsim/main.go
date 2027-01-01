@@ -119,7 +119,7 @@ type metrics struct {
 	touBest                 float64 // tou's published short-list number 1 is truly in its top 3
 	bigEst, bigTrue         float64 // big brands among the top 5, published and true
 	brandVoted, bigVoted    float64 // brand and bigEst when unvoted products are left out
-	brandDuels, bigDuels    float64 // the same, each product weighing as much as its duels
+	brandDuels, bigDuels    float64 // the same, each product weighing as much as its duels, up to 10
 }
 
 func (m metrics) list() []float64 {
@@ -308,7 +308,7 @@ func measure(w *world, s *state, truth []float64) metrics {
 	}
 	any := func(int) float64 { return 1 }
 	voted := func(i int) float64 { return float64(min(1, s.games[i])) }
-	duels := func(i int) float64 { return float64(s.games[i]) }
+	duels := func(i int) float64 { return float64(min(s.games[i], 10)) } // maxScoreWeight
 	est, tru, size := brandScores(w, s.rating, any), brandScores(w, truth, any), brandSizes(w)
 	estVoted, estDuels := brandScores(w, s.rating, voted), brandScores(w, s.rating, duels)
 	m.brand, m.brandVoted, m.brandDuels = spearman(est, tru), spearman(estVoted, tru), spearman(estDuels, tru)
