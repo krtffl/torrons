@@ -2,8 +2,10 @@ package http
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"sync"
 	"time"
 	// Embedded zone database: the runtime image may have no /usr/share/zoneinfo.
@@ -96,17 +98,31 @@ type EditionContent struct {
 	OGImage string
 }
 
-// frozenEditions caches each edition's standings once its cutoff has passed:
-// results before the cutoff never change, so one load is enough.
+// frozenEditions caches each edition's saved standings once its cutoff has
+// passed: they never change, so one load is enough.
 var frozenEditions struct {
 	mu    sync.Mutex
 	snaps map[int]*leagueSnapshot
 	// failed remembers a failed load so queued requests fail fast for a
 	// few seconds instead of each retrying a slow query under the lock.
 	failed map[int]time.Time
+	// provisional holds standings that are right to show but not saved yet,
+	// reused for a few seconds so visits don't each refit.
+	provisional map[int]provisionalStandings
+}
+
+type provisionalStandings struct {
+	snap *leagueSnapshot
+	at   time.Time
 }
 
 const frozenRetryAfter = 10 * time.Second
+
+// editionSaveGrace is how long after the cutoff the standings are saved. A
+// vote counts by when its transaction started, so one started before the
+// cutoff may commit a little after it; the first save is final and must not
+// miss it. Longer than the database's 30s statement timeout.
+const editionSaveGrace = time.Minute
 
 func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*leagueSnapshot, bool, error) {
 	if now.Before(ed.Cutoff) {
@@ -121,10 +137,12 @@ func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*
 	if t, ok := frozenEditions.failed[ed.Year]; ok && now.Sub(t) < frozenRetryAfter {
 		return nil, false, fmt.Errorf("edition %d: recent load failed, retrying after %s", ed.Year, frozenRetryAfter)
 	}
+	if p, ok := frozenEditions.provisional[ed.Year]; ok && now.Sub(p.at) < frozenRetryAfter {
+		return p.snap, false, nil
+	}
 	loadCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
-	cutoff := ed.Cutoff.UTC()
-	s, err := h.loadLeagueUntil(loadCtx, &cutoff)
+	s, saved, err := h.closedStandings(loadCtx, ed, now)
 	if err != nil {
 		if frozenEditions.failed == nil {
 			frozenEditions.failed = map[int]time.Time{}
@@ -133,14 +151,100 @@ func (h *Handler) editionData(ctx context.Context, ed edition, now time.Time) (*
 		return nil, false, err
 	}
 	delete(frozenEditions.failed, ed.Year)
-	// The last moment that counts (6 Jan, 23:59:59), so the page's data
-	// date matches "fixed as it stood on 6 January".
-	s.At = ed.Cutoff.Add(-time.Second)
+	if !saved {
+		if frozenEditions.provisional == nil {
+			frozenEditions.provisional = map[int]provisionalStandings{}
+		}
+		frozenEditions.provisional[ed.Year] = provisionalStandings{s, now}
+		return s, false, nil
+	}
+	delete(frozenEditions.provisional, ed.Year)
 	if frozenEditions.snaps == nil {
 		frozenEditions.snaps = map[int]*leagueSnapshot{}
 	}
 	frozenEditions.snaps[ed.Year] = s
 	return s, false, nil
+}
+
+// closedStandings returns the edition's standings at its cutoff and whether
+// they are the saved, final ones. It saves them if nothing has yet, once the
+// grace period is over; a failed save is retried and doesn't stop the page
+// from showing them. They include every product on sale at that moment, voted
+// or not, exactly like the live page: leaving some out would change brand
+// averages, and so the order, at the very moment of closing.
+func (h *Handler) closedStandings(ctx context.Context, ed edition, now time.Time) (*leagueSnapshot, bool, error) {
+	saved, err := h.leagueRepo.EditionSnapshot(ctx, ed.Year)
+	if err != nil {
+		return nil, false, err
+	}
+	if saved == nil {
+		cutoff := ed.Cutoff.UTC()
+		s, err := h.loadLeagueUntil(ctx, &cutoff)
+		if err != nil {
+			return nil, false, err
+		}
+		// The last moment that counts (6 Jan, 23:59:59), so the page's data
+		// date matches "fixed as it stood on 6 January".
+		s.At = ed.Cutoff.Add(-time.Second)
+		s.Tables = buildEditionTables(s)
+		if now.Before(ed.Cutoff.Add(editionSaveGrace)) {
+			return s, false, nil
+		}
+		data, err := json.Marshal(s)
+		if err != nil {
+			return nil, false, err
+		}
+		if err := h.leagueRepo.SaveEditionSnapshot(ctx, ed.Year, data); err != nil {
+			logger.Error("[Edition %d] Couldn't save the closing standings. %v", ed.Year, err)
+			return s, false, nil
+		}
+		// Read back: if another process saved first, its copy is the one.
+		if saved, err = h.leagueRepo.EditionSnapshot(ctx, ed.Year); err != nil {
+			return nil, false, err
+		}
+	}
+	s := &leagueSnapshot{}
+	if err := json.Unmarshal(saved, s); err != nil {
+		return nil, false, fmt.Errorf("edition %d: reading saved standings: %w", ed.Year, err)
+	}
+	// Derived from the saved ratings, and missing from standings saved by
+	// releases that didn't show duels won out of ten.
+	setTypeMeans(s.Products)
+	return s, true, nil
+}
+
+// editionSaved reports whether the final standings are saved and loaded.
+func editionSaved(year int) bool {
+	frozenEditions.mu.Lock()
+	defer frozenEditions.mu.Unlock()
+	return frozenEditions.snaps[year] != nil
+}
+
+// runEditionFreezer saves each edition's standings soon after it closes,
+// without waiting for a visit, so nothing deployed later can change them.
+func (h *Handler) runEditionFreezer(ctx context.Context) {
+	for _, ed := range editions {
+		for {
+			now := time.Now()
+			wait := ed.Cutoff.Add(editionSaveGrace).Sub(now)
+			if wait <= 0 {
+				_, _, err := h.editionData(ctx, ed, now)
+				if editionSaved(ed.Year) {
+					break
+				}
+				if err != nil {
+					logger.Error("[Edition %d] Couldn't load the closing standings, retrying. %v", ed.Year, err)
+				}
+				wait = 2 * frozenRetryAfter
+			}
+			select {
+			case <-ctx.Done():
+				return
+			// Capped, so a corrected system clock is noticed.
+			case <-time.After(min(wait, time.Hour)):
+			}
+		}
+	}
 }
 
 // editionHandler serves one edition in one language.
@@ -167,6 +271,29 @@ func (h *Handler) editionHandler(ed edition, lang string) http.HandlerFunc {
 	}
 }
 
+// editionTables is an edition's brand tables, ranked, and the product types
+// it has sections for, in order.
+type editionTables struct {
+	Brands   []BrandRow
+	Supers   []BrandRow
+	BrandTie bool
+	SuperTie bool
+	Types    []string
+}
+
+func buildEditionTables(s *leagueSnapshot) *editionTables {
+	t := &editionTables{
+		Brands: buildBrandLeague(s.Products, s.Brands, ""),
+		Supers: buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand),
+		Types:  slices.Clone(arenaTypes),
+	}
+	tie := func(rows []BrandRow) bool {
+		return len(rows) > 1 && !rows[0].LowData() && !rows[1].LowData() && brandsTooClose(rows[0], rows[1])
+	}
+	t.BrandTie, t.SuperTie = tie(t.Brands), tie(t.Supers)
+	return t
+}
+
 func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) EditionContent {
 	c := EditionContent{
 		Lang:   lang,
@@ -188,19 +315,19 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	}
 	c.AsOfISO = s.At.In(madrid).Format("2006-01-02")
 
-	league := buildBrandLeague(s.Products, s.Brands, "")
-	c.BrandTie = len(league) > 1 && !league[0].LowData() && !league[1].LowData() && brandsTooClose(league[0], league[1])
-	if len(league) > editionTopBrands {
-		league = league[:editionTopBrands]
+	tables := s.Tables
+	if tables == nil {
+		tables = buildEditionTables(s)
 	}
-	c.Brands = league
-	c.Supers = buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand)
-	c.SuperTie = len(c.Supers) > 1 && !c.Supers[0].LowData() && !c.Supers[1].LowData() && brandsTooClose(c.Supers[0], c.Supers[1])
-
+	c.Brands, c.BrandTie = tables.Brands, tables.BrandTie
+	if len(c.Brands) > editionTopBrands {
+		c.Brands = c.Brands[:editionTopBrands]
+	}
+	c.Supers, c.SuperTie = tables.Supers, tables.SuperTie
 	c.BrandTable = brandTable(c.Brands, lang)
 	c.SuperTable = brandTable(c.Supers, lang)
 
-	for _, id := range arenaTypes {
+	for _, id := range tables.Types {
 		t := s.productType(id)
 		if t == nil {
 			continue
@@ -234,6 +361,10 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	c.Lead = editionLead(c, es)
 	c.Share = ShareBar{URL: siteBaseURL + c.Path, Lang: lang}
 	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=3", ed.Year, lang)
+	if !live {
+		// The live card says when voting closes.
+		c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s-tancada.png", ed.Year, lang)
+	}
 	switch {
 	case es && live:
 		c.Share.Text = fmt.Sprintf("Ranking de turrones Navidad %d: Mercadona, Lidl, Vicens, El Almendro... Vota antes de Reyes", ed.Year)
@@ -281,7 +412,12 @@ func superName(b *domain.Brand) string {
 
 func editionLead(c EditionContent, es bool) string {
 	if len(c.Brands) == 0 || c.Brands[0].LowData() {
-		if es {
+		switch {
+		case es && !c.Live:
+			return "La edición se cerró sin suficientes duelos para declarar un ganador."
+		case !c.Live:
+			return "L'edició es va tancar sense prou duels per declarar cap guanyador."
+		case es:
 			return "Todavía no hay suficientes duelos para declarar un ganador: cada voto cuenta."
 		}
 		return notEnoughVotes

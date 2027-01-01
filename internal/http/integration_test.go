@@ -62,6 +62,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -747,5 +748,46 @@ func TestIntegration_UntriedAndOwnDuels(t *testing.T) {
 	}
 	if o := outcomes[0]; o.Winner != known || o.Loser != star || o.N != 2 {
 		t.Errorf("outcome %+v", o)
+	}
+}
+
+// TestIntegration_ClosedEditionSurvivesCatalogueChanges saves a closed
+// edition through the real table and reloads it as a restarted server would.
+func TestIntegration_ClosedEditionSurvivesCatalogueChanges(t *testing.T) {
+	db := setupIntegrationDB(t)
+	ctx := context.Background()
+	h := &Handler{
+		leagueRepo:      repository.NewLeagueRepo(db),
+		brandRepo:       repository.NewBrandRepo(db),
+		productTypeRepo: repository.NewProductTypeRepo(db),
+	}
+	// A year no real edition uses, so this never touches a real snapshot.
+	ed := edition{Year: 1999, Cutoff: time.Now().Add(-time.Hour)}
+	clean := func() {
+		frozenEditions.snaps, frozenEditions.provisional = nil, nil
+		if _, err := db.Exec(`DELETE FROM "EditionSnapshots" WHERE "Year" = 1999`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	clean()
+	t.Cleanup(clean)
+
+	first, _, err := h.editionData(ctx, ed, time.Now())
+	if err != nil || len(first.Products) == 0 || !editionSaved(ed.Year) {
+		t.Fatalf("first load: err=%v saved=%v", err, editionSaved(ed.Year))
+	}
+	id := first.Products[0].Id
+	if _, err := db.Exec(`UPDATE "Torrons" SET "Discontinued" = true WHERE "Id" = $1`, id); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Exec(`UPDATE "Torrons" SET "Discontinued" = false WHERE "Id" = $1`, id) })
+
+	frozenEditions.snaps = nil
+	again, _, err := h.editionData(ctx, ed, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(again.Products, first.Products) || again.Duels != first.Duels {
+		t.Fatal("the closed edition changed after a product was discontinued")
 	}
 }

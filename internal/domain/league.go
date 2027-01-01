@@ -77,4 +77,10 @@ type LeagueRepo interface {
 	Outcomes(ctx context.Context, until *time.Time) ([]rating.Outcome, error)
 	// UserOutcomes is Outcomes for one voter's own duels.
 	UserOutcomes(ctx context.Context, userId string) ([]rating.Outcome, error)
+	// EditionSnapshot returns a closed edition's saved standings, nil when
+	// none are saved yet.
+	EditionSnapshot(ctx context.Context, year int) ([]byte, error)
+	// SaveEditionSnapshot saves a closed edition's standings. The first
+	// save wins; later ones change nothing.
+	SaveEditionSnapshot(ctx context.Context, year int, data []byte) error
 }

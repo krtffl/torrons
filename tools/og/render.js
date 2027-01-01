@@ -17,6 +17,9 @@ const cards = [
   ['marques', 'Lliga de marques, Nadal 2026', 'Quina marca fa el millor torró?', 'Fabricants i marques de súper, cara a cara'],
   ['nadal-2026-ca', 'Rànquing Nadal 2026', 'El rànquing de torrons de la gent', 'Totes les marques, cara a cara. Es tanca la nit de Reis.'],
   ['nadal-2026-es', 'Ranking Navidad 2026', 'El ranking de turrones de la gente', 'Todas las marcas, cara a cara. Se cierra la noche de Reyes.'],
+  // Shown once the edition has closed.
+  ['nadal-2026-ca-tancada', 'Rànquing Nadal 2026', 'El rànquing de torrons de la gent', 'Totes les marques, cara a cara. Edició tancada.'],
+  ['nadal-2026-es-tancada', 'Ranking Navidad 2026', 'El ranking de turrones de la gente', 'Todas las marcas, cara a cara. Edición cerrada.'],
   ['vota', 'Vota', 'Dos torrons. Tu tries.', 'Totes les marques, cara a cara: torro.cat/vota'],
 ];
 

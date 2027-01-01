@@ -127,6 +127,9 @@ type leagueSnapshot struct {
 	At       time.Time
 	// Duels is the number of results the fit used.
 	Duels int
+	// Tables is set on a closed edition only: its brand tables as they
+	// were, saved so that later changes to brand scoring don't move them.
+	Tables *editionTables
 }
 
 const leagueCacheTTL = 60 * time.Second
@@ -184,18 +187,6 @@ func (h *Handler) loadLeagueUntil(ctx context.Context, until *time.Time) (*leagu
 		return nil, err
 	}
 	applyFit(products, outcomes)
-	if until != nil {
-		// A frozen edition shows what was voted on before the cutoff, not
-		// products added since (they would sit at the 1500 prior and skew
-		// their brand's average).
-		kept := products[:0]
-		for _, p := range products {
-			if p.Duels > 0 {
-				kept = append(kept, p)
-			}
-		}
-		products = kept
-	}
 	setTypeMeans(products)
 	brands, err := h.brandRepo.List(ctx)
 	if err != nil {
