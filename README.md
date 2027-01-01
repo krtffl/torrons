@@ -59,7 +59,7 @@ Four traditional categories plus cross-category comparison:
 ## 🏗️ Architecture
 
 ### Technology Stack
-- **Backend**: Go 1.24.7
+- **Backend**: Go 1.27
 - **Router**: Chi v5
 - **Database**: PostgreSQL with golang-migrate
 - **Frontend**: HTMX 1.9.9
@@ -148,7 +148,7 @@ Tests come in two tiers:
   methods together -- vote casting (`POST /pairings/{id}/vote`) and the
   full bracket lifecycle (create/vote/advance) -- are gated behind the
   `integration` build tag so they never run as part of a plain
-  `go test ./...`. To run them:
+  `go test ./...`. CI runs them too. To run them locally:
 
   ```bash
   # 1. Start a throwaway Postgres
@@ -167,7 +167,7 @@ Tests come in two tiers:
   # 3. Run the integration suite against it
   DB_HOST=localhost DB_PORT=5433 DB_USER=myUser DB_PASSWORD=myPassword \
     DB_NAME=databaseName DB_SSL_MODE=disable \
-    go test -tags=integration ./internal/http/... ./internal/game/...
+    go test -p 1 -tags=integration ./internal/http/... ./internal/game/...
   ```
 
   See `internal/http/integration_test.go`'s package doc comment for the

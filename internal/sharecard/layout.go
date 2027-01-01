@@ -95,50 +95,6 @@ func (c *canvas) drawSponsorPill(label string, y int) {
 	c.drawTracked(label, x0+sponsorPadX, y+sponsorPadY, styleSansBold, sizeSponsor, trackSponsor, creamAlpha(0x66))
 }
 
-// drawQR paints the QR-code-shaped placeholder (a deterministic pseudo-random
-// module pattern plus the three finder squares) in a cream rounded box
-// at top-left corner (x, y). This mirrors the mockup's own placeholder
-// exactly (it isn't a real scannable QR code there either - generating one
-// would need a QR encoding library this task doesn't call for).
-func (c *canvas) drawQR(x, y int) {
-	boxSize := qrBoxSize + 2*qrPad
-	fillRoundedRect(c.img, image.Rect(x, y, x+boxSize, y+boxSize), 20, colorCardBg)
-	strokeRoundedRect(c.img, image.Rect(x, y, x+boxSize, y+boxSize), 20, 2, colorTileBorder)
-
-	gx, gy := x+qrPad, y+qrPad
-	for row := 0; row < qrGrid; row++ {
-		for col := 0; col < qrGrid; col++ {
-			inTL := row < 3 && col < 3
-			inTR := row < 3 && col > 4
-			inBL := row > 4 && col < 3
-			if inTL || inTR || inBL {
-				continue
-			}
-			idx := uint32(row*qrGrid + col)
-			hash := idx * 2654435761
-			if hash%5 >= 2 {
-				continue
-			}
-			cx := gx + col*qrCellSize
-			cy := gy + row*qrCellSize
-			fillRoundedRect(c.img, image.Rect(cx, cy, cx+qrCellFill, cy+qrCellFill), 2, colorCardInk)
-		}
-	}
-
-	drawFinder := func(fx, fy int) {
-		fillRoundedRect(c.img, image.Rect(fx, fy, fx+qrFinder, fy+qrFinder), 6, colorCardInk)
-		pad := 8
-		fillRoundedRect(c.img, image.Rect(fx+pad, fy+pad, fx+qrFinder-pad, fy+qrFinder-pad), 3, colorCardBg)
-		inner := 16
-		ix := fx + (qrFinder-inner)/2
-		iy := fy + (qrFinder-inner)/2
-		fillRoundedRect(c.img, image.Rect(ix, iy, ix+inner, iy+inner), 2, colorCardInk)
-	}
-	drawFinder(gx, gy)
-	drawFinder(gx+qrGrid*qrCellSize-qrFinder, gy)
-	drawFinder(gx, gy+qrGrid*qrCellSize-qrFinder)
-}
-
 // ---------------------------------------------------------------------
 // Empty-state message (locked Wrapped, no votes yet, no champion yet)
 // ---------------------------------------------------------------------

@@ -193,16 +193,11 @@ const (
 	trackDotCaption = 0
 )
 
-// QR placeholder geometry (see canvas.go's drawQR): an 8x8 grid of 16px
-// cells inside a 128px box, matching the mockup's fake-but-legible QR
-// pattern exactly (it isn't a real scannable code there either).
+// Space the footer keeps free where the mockup had a decorative QR code. The
+// code itself is not drawn (see drawFooter in layout.go).
 const (
-	qrBoxSize  = 128
-	qrPad      = 14
-	qrGrid     = 8
-	qrCellSize = 16
-	qrCellFill = 13
-	qrFinder   = 48
+	qrBoxSize = 128
+	qrPad     = 14
 )
 
 // sponsorPlaceholder is the mockup's literal placeholder copy for the

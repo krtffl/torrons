@@ -44,5 +44,5 @@ func (r *postgresClassRepo) List(ctx context.Context) ([]*domain.Class, error) {
 		classes = append(classes, class)
 	}
 
-	return classes, nil
+	return classes, handleErrors(rows.Err())
 }

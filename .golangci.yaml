@@ -1,0 +1,34 @@
+# Correctness linters only: each one here catches a bug class, not a style.
+# Run it with `golangci-lint run ./...`; CI does the same (ci.yaml).
+version: "2"
+run:
+  # The Postgres-backed suites are behind this tag and need linting too.
+  build-tags: [integration]
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - durationcheck
+    - errorlint
+    - misspell
+    - nilerr
+    - rowserrcheck
+    - sqlclosecheck
+    - unconvert
+  settings:
+    misspell:
+      # "adn", "comit"… are Catalan here, not typos: only comments are checked.
+      mode: restricted
+    errcheck:
+      # A failed write to a client that hung up has no one left to tell, and a
+      # rollback after a commit always returns ErrTxDone.
+      exclude-functions:
+        - (net/http.ResponseWriter).Write
+        - (*bytes.Buffer).WriteTo
+        - (*database/sql.Tx).Rollback
+        - github.com/go-chi/render.Render
+  exclusions:
+    presets: [std-error-handling]
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

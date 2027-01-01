@@ -197,6 +197,12 @@ func (h *Handler) handleGlobalLeaderboard(w http.ResponseWriter, r *http.Request
 		}
 		entries = append(entries, entry)
 	}
+	if err := rows.Err(); err != nil {
+		logger.Error("[Global Leaderboard] Rows error: %v", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, map[string]string{"error": "Internal server error"})
+		return
+	}
 
 	response := map[string]interface{}{
 		"entries":       entries,
@@ -279,6 +285,12 @@ func (h *Handler) handleClassLeaderboard(w http.ResponseWriter, r *http.Request)
 		}
 		entry.ClassName = className
 		entries = append(entries, entry)
+	}
+	if err := rows.Err(); err != nil {
+		logger.Error("[Class Leaderboard] Rows error: %v", err)
+		render.Status(r, http.StatusInternalServerError)
+		render.JSON(w, r, map[string]string{"error": "Internal server error"})
+		return
 	}
 
 	response := map[string]interface{}{

@@ -230,7 +230,7 @@ All documents in `/docs` folder:
 ## 🏗️ Technical Architecture
 
 ### **Technology Stack:**
-- **Backend:** Go 1.24.7
+- **Backend:** Go 1.27
 - **Web Framework:** Chi v5
 - **Database:** PostgreSQL
 - **Frontend:** HTMX + HTML templates

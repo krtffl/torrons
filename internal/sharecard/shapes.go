@@ -110,68 +110,9 @@ func fillCircle(img *image.RGBA, cx, cy, radius int, col color.NRGBA) {
 	}
 }
 
-// fillDiamond fills a 45-degree-rotated square (a diamond) centered at
-// (cx, cy), matching the mockup's `transform:rotate(45deg)` confetti square.
-func fillDiamond(img *image.RGBA, cx, cy, halfDiagonal int, col color.NRGBA) {
-	for y := cy - halfDiagonal; y <= cy+halfDiagonal; y++ {
-		for x := cx - halfDiagonal; x <= cx+halfDiagonal; x++ {
-			dx, dy := x-cx, y-cy
-			if dx < 0 {
-				dx = -dx
-			}
-			if dy < 0 {
-				dy = -dy
-			}
-			if dx+dy <= halfDiagonal {
-				blendOver(img, x, y, col)
-			}
-		}
-	}
-}
-
-// fillGlow paints a soft radial falloff (maxAlpha at the center, 0 at
-// radius) - a cheap stand-in for the mockup's
-// `radial-gradient(circle, rgba(gold,.24) 0%, rgba(gold,0) 70%)` ambient
-// glow.
-func fillGlow(img *image.RGBA, cx, cy, radius int, maxAlpha uint8, col color.NRGBA) {
-	for y := cy - radius; y <= cy+radius; y++ {
-		for x := cx - radius; x <= cx+radius; x++ {
-			dx, dy := float64(x-cx), float64(y-cy)
-			dist := math.Sqrt(dx*dx + dy*dy)
-			if dist > float64(radius) {
-				continue
-			}
-			t := 1 - dist/float64(radius)
-			a := uint8(float64(maxAlpha) * t)
-			if a == 0 {
-				continue
-			}
-			blendOver(img, x, y, color.NRGBA{R: col.R, G: col.G, B: col.B, A: a})
-		}
-	}
-}
-
-// dashedRing stamps small dots evenly around a circle's circumference,
-// approximating the mockup's `border: 1.5px dashed` ring - a true dashed
-// circular *stroke* would need arc-length-accurate path math for little
-// visual benefit at this dot size, so this "dotted" ring is a deliberate,
-// much simpler stand-in.
-func dashedRing(img *image.RGBA, cx, cy, radius, dotRadius int, col color.NRGBA) {
-	circumference := 2 * math.Pi * float64(radius)
-	step := float64(dotRadius*3) / circumference * 2 * math.Pi
-	if step <= 0 {
-		return
-	}
-	for a := 0.0; a < 2*math.Pi; a += step * 2 { // *2 so half the steps are gaps
-		x := cx + int(float64(radius)*math.Cos(a))
-		y := cy + int(float64(radius)*math.Sin(a))
-		fillCircle(img, x, y, dotRadius, col)
-	}
-}
-
 // dashedPill stamps small dots around a stadium (pill/fully-rounded
-// rectangle) outline - the same "dotted" simplification as dashedRing,
-// used for the kicker badge and sponsor-placeholder borders.
+// rectangle) outline - a "dotted" stand-in for a dashed
+// stroke, used for the kicker badge and sponsor-placeholder borders.
 func dashedPill(img *image.RGBA, r image.Rectangle, dotRadius int, col color.NRGBA) {
 	rad := r.Dy() / 2
 	cx1, cx2 := r.Min.X+rad, r.Max.X-rad

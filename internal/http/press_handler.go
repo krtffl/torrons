@@ -351,7 +351,7 @@ func votePercentage(value float64, total int) int {
 func (h *Handler) pressGlobalChampion(ctx context.Context) (*domain.Torro, error) {
 	bracket, err := h.bracketRepo.GetLatestByClass(ctx, embedDefaultClassId)
 	if err != nil || bracket == nil || bracket.Status != domain.BracketStatusCompleted || bracket.ChampionId == nil {
-		return nil, nil
+		return nil, nil //nolint:nilerr // "no bracket" is an empty state, see above
 	}
 
 	champion, err := h.torroRepo.Get(ctx, *bracket.ChampionId)

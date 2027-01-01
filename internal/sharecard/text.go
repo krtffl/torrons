@@ -234,11 +234,6 @@ func (c *canvas) drawCenteredBlock(text string, y int, style fontStyle, size, tr
 	return c.drawBlock(text, areaX, maxWidthPx, y, style, size, tracking, col, maxLines, lineGap, true)
 }
 
-// drawLeftBlock is drawBlock left-aligned at x.
-func (c *canvas) drawLeftBlock(text string, x, y int, style fontStyle, size, tracking float64, col color.Color, maxWidthPx, maxLines, lineGap int) int {
-	return c.drawBlock(text, x, maxWidthPx, y, style, size, tracking, col, maxLines, lineGap, false)
-}
-
 // wrapText greedily wraps text into lines that fit within maxWidthPx at the
 // given style/size/tracking, breaking on word boundaries. It never splits a
 // single word, so a word wider than maxWidthPx will still overflow on its

@@ -34,10 +34,10 @@ func (h *Handler) gameRoutes(r chi.Router) {
 	// Per voter, like the duels' limit, but higher: a round can take several
 	// taps (swaps, undo) and is quicker to answer. Votes can't be stuffed by
 	// tapping fast, since each voter's weight in the tables is capped.
-	limit := httprate.Limit(60, time.Minute,
-		httprate.WithKeyFuncs(func(r *http.Request) (string, error) {
+	limit := httprate.LimitBy(60, time.Minute,
+		func(r *http.Request) (string, error) {
 			return GetUserIDFromContext(r.Context()), nil
-		}),
+		},
 		httprate.WithLimitHandler(func(w http.ResponseWriter, r *http.Request) {
 			logger.Warn("[Handler - Game] Rate limit exceeded for user %s", GetUserIDFromContext(r.Context()))
 			http.Error(w, "You're voting too quickly. Please slow down.", http.StatusTooManyRequests)

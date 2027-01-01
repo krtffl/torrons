@@ -162,7 +162,7 @@ func (r *postgresUserEloSnapshotRepo) GetUserLeaderboard(ctx context.Context, us
 		entries = append(entries, entry)
 	}
 
-	return entries, nil
+	return entries, handleErrors(rows.Err())
 }
 
 func (r *postgresUserEloSnapshotRepo) GetUserGlobalLeaderboard(ctx context.Context, userId string, filter domain.TorroFilter) ([]*domain.UserLeaderboardEntry, error) {
@@ -204,7 +204,7 @@ func (r *postgresUserEloSnapshotRepo) GetUserGlobalLeaderboard(ctx context.Conte
 		entries = append(entries, entry)
 	}
 
-	return entries, nil
+	return entries, handleErrors(rows.Err())
 }
 
 func (r *postgresUserEloSnapshotRepo) ListByUser(ctx context.Context, userId string) ([]*domain.UserEloSnapshot, error) {
@@ -237,7 +237,7 @@ func (r *postgresUserEloSnapshotRepo) ListByUser(ctx context.Context, userId str
 		snapshots = append(snapshots, snapshot)
 	}
 
-	return snapshots, nil
+	return snapshots, handleErrors(rows.Err())
 }
 
 // Transaction methods

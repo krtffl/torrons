@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/lib/pq"
 
 	"github.com/krtffl/torro/internal/domain"
 )
@@ -247,18 +246,4 @@ func (r *postgresUserRepo) UpdateStreakTx(tx *sql.Tx, ctx context.Context, userI
 	)
 
 	return handleErrors(err)
-}
-
-// handleArrays is a helper to convert PostgreSQL arrays to Go slices
-func handleArrays(src interface{}) []string {
-	if src == nil {
-		return []string{}
-	}
-
-	arr, ok := src.(pq.StringArray)
-	if !ok {
-		return []string{}
-	}
-
-	return []string(arr)
 }
