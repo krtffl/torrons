@@ -26,10 +26,14 @@ const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]
   );
+// Spaces between two values stay: without them `0.19 340` and `0.19 34` both
+// read `0.1934` once the zeros at the end of a decimal are dropped.
 const squeeze = (value) =>
   value
     .toLowerCase()
-    .replace(/\s+/g, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/ ?([,()/]) ?/g, '$1')
     .replace(/(^|[^\d])\./g, '$10.')
     .replace(/(\.\d*?)0+(?=\D|$)/g, '$1')
     .replace(/\.(?=\D|$)/g, '');
