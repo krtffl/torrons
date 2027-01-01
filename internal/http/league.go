@@ -62,14 +62,11 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		rows = append(rows, row)
 	}
 
+	best := bestByBrand(products)
 	sums := map[string]float64{}
 	vars := map[string]float64{}
 	for _, p := range products {
 		row, ok := byId[p.Brand]
-		// The first of the brand's own page, which lists every type.
-		if ok && (row.Best == nil || p.WinsInTen() > row.Best.WinsInTen()) {
-			row.Best = p
-		}
 		// Like-for-like only: a type counts toward a brand's score only if
 		// it has a cross-brand arena, so every counted product has met rivals.
 		if !ok || !isArenaType(p.Type) {
@@ -89,6 +86,7 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		if r.Compared == 0 {
 			continue
 		}
+		r.Best = best[r.Brand.Id]
 		r.Score = sums[r.Brand.Id] / float64(r.Compared)
 		// Standard error of a mean of independent estimates.
 		r.Margin = 1.96 * math.Sqrt(vars[r.Brand.Id]) / float64(r.Compared)
@@ -104,6 +102,18 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		out[i].Rank = i + 1
 	}
 	return out
+}
+
+// bestByBrand finds each brand's best product: the first of the brand's own
+// page, which lists every type.
+func bestByBrand(products []*domain.ProductStanding) map[string]*domain.ProductStanding {
+	best := map[string]*domain.ProductStanding{}
+	for _, p := range products {
+		if b := best[p.Brand]; b == nil || p.WinsInTen() > b.WinsInTen() {
+			best[p.Brand] = p
+		}
+	}
+	return best
 }
 
 // filterProducts returns the products matching keep, ranked in their

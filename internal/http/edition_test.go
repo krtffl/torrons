@@ -172,6 +172,12 @@ func TestEditionLiveThenFrozen(t *testing.T) {
 	for _, p := range old.Products {
 		p.TypeMean = 0
 	}
+	for _, rows := range [][]BrandRow{old.Tables.Brands, old.Tables.Supers} {
+		for i := range rows {
+			rows[i].Best = nil
+		}
+	}
+	old.Tables.BrandTie, old.Tables.SuperTie = !old.Tables.BrandTie, !old.Tables.SuperTie
 	savedNow := repo.saved
 	if repo.saved, err = json.Marshal(old); err != nil {
 		t.Fatal(err)
@@ -181,8 +187,8 @@ func TestEditionLiveThenFrozen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(buildEdition(ed, "ca", false, older).Types, want.Types) {
-		t.Fatalf("standings saved without type means show different figures")
+	if !reflect.DeepEqual(buildEdition(ed, "ca", false, older), want) {
+		t.Fatalf("standings saved by an older release read differently")
 	}
 	repo.saved = savedNow
 

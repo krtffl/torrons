@@ -207,10 +207,28 @@ func (h *Handler) closedStandings(ctx context.Context, ed edition, now time.Time
 	if err := json.Unmarshal(saved, s); err != nil {
 		return nil, false, fmt.Errorf("edition %d: reading saved standings: %w", ed.Year, err)
 	}
-	// Derived from the saved ratings, and missing from standings saved by
-	// releases that didn't show duels won out of ten.
-	setTypeMeans(s.Products)
+	s.completeOlder()
 	return s, true, nil
+}
+
+// completeOlder fills in what standings saved by a release without "duels won
+// out of ten" lack: the type means, and each brand's best product and the
+// technical ties as today's rules read them. Scores and order stay as saved.
+func (s *leagueSnapshot) completeOlder() {
+	if len(s.Products) == 0 || s.Products[0].TypeMean != 0 {
+		return
+	}
+	setTypeMeans(s.Products)
+	if s.Tables == nil {
+		return
+	}
+	best := bestByBrand(s.Products)
+	for _, rows := range [][]BrandRow{s.Tables.Brands, s.Tables.Supers} {
+		for i := range rows {
+			rows[i].Best = best[rows[i].Brand.Id]
+		}
+	}
+	s.Tables.BrandTie, s.Tables.SuperTie = topTie(s.Tables.Brands), topTie(s.Tables.Supers)
 }
 
 // editionSaved reports whether the final standings are saved and loaded.
@@ -287,11 +305,13 @@ func buildEditionTables(s *leagueSnapshot) *editionTables {
 		Supers: buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand),
 		Types:  slices.Clone(arenaTypes),
 	}
-	tie := func(rows []BrandRow) bool {
-		return len(rows) > 1 && !rows[0].LowData() && !rows[1].LowData() && brandsTooClose(rows[0], rows[1])
-	}
-	t.BrandTie, t.SuperTie = tie(t.Brands), tie(t.Supers)
+	t.BrandTie, t.SuperTie = topTie(t.Brands), topTie(t.Supers)
 	return t
+}
+
+// topTie reports whether the top two brands are too close to call.
+func topTie(rows []BrandRow) bool {
+	return len(rows) > 1 && !rows[0].LowData() && !rows[1].LowData() && brandsTooClose(rows[0], rows[1])
 }
 
 func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) EditionContent {
