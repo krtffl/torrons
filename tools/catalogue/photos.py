@@ -247,7 +247,16 @@ def migration(number):
     if not re.fullmatch(r'\d{6}', number):
         sys.exit('the migration number has six digits')
     q = lambda s: "'" + s.replace("'", "''") + "'"
-    ok = [r for r in read(RESULTS) if r['status'] == 'ok']
+    # Photos an earlier migration already set stay out, so that undoing this
+    # one leaves them in place.
+    earlier = ''
+    for name in sorted(os.listdir(os.path.join(ROOT, 'migrations'))):
+        if name.endswith('.up.sql') and not name.startswith(number):
+            with open(os.path.join(ROOT, 'migrations', name), encoding='utf-8') as f:
+                earlier += f.read()
+    ok = [r for r in read(RESULTS) if r['status'] == 'ok' and q(r['file']) not in earlier]
+    if not ok:
+        sys.exit('no photo is new since the earlier migrations')
     values = ',\n'.join(f"    ({q(r['brand_id'])}, {q(r['product_name'])}, {q(r['file'])})" for r in ok)
     base = os.path.join(ROOT, 'migrations', f'{number}_product_photos')
     with open(base + '.up.sql', 'w', encoding='utf-8') as f:
@@ -260,8 +269,13 @@ FROM (VALUES
 ) AS p (brand, name, image)
 WHERE t."Brand" = p.brand AND t."Name" = p.name AND t."Image" = 'generic.svg';
 ''')
+    files = ',\n'.join(f"    {q(r['file'])}" for r in ok)
     with open(base + '.down.sql', 'w', encoding='utf-8') as f:
-        f.write(f'''UPDATE "Torrons" SET "Image" = 'generic.svg' WHERE "Image" LIKE '{SUBDIR}/%';\n''')
+        f.write(f'''-- Only the photos this migration set; earlier ones stay.
+UPDATE "Torrons" SET "Image" = 'generic.svg' WHERE "Image" IN (
+{files}
+);
+''')
     print(base + '.up.sql', len(ok))
 
 
