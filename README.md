@@ -49,7 +49,7 @@ Four traditional categories plus cross-category comparison:
 - Discontinued products excluded
 
 ### 7. **Modern Responsive UI**
-- External CSS with design tokens and variables
+- External CSS with design tokens and variables ([docs/DESIGN.md](docs/DESIGN.md))
 - Mobile-first responsive design
 - Smooth animations and transitions
 - Accessibility features (ARIA labels, keyboard navigation)

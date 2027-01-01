@@ -4,8 +4,6 @@ brand_id|product_name|status|file|image_url|page_url|sha
 antiu-xixona|Turrón blando de Jijona|ok|cataleg/turron-blando-de-8f1ff7.jpg|https://prod-mercadona.imgix.net/images/0f3c00580d021ecd6ecb267b8ecb9880.jpeg?fit=crop&h=600&w=600|https://quefalta.es/supermercados/mercadona/p/turron-blando-de-jijona-antiu-xixona-tableta/|ccb7699f2e790a95
 carrefour-sensation|Turrón crujiente de chocolate sin gluten|rejected: wrong product||https://static.carrefour.es/hd_1500x_/img_pim_food/334768_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-crujiente-de-chocolate-carrefour-sensation-sin-gluten-250-g/|d4209af3e67bd81b
 carrefour-sensation|Turrón de yema tostada sin gluten|ok|cataleg/turron-de-yema-to-8fea86.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/626434_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-de-yema-tostada-carrefour-sensation-sin-gluten-250-g/|7f1d6030727c6f7e
-delaviuda|Turrón blando|page: HTTP Error 520: <none>|||https://delaviuda.com/en/product/tender-turron/|
-delaviuda|Turrón duro|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-duro/|
 dulce-noel|Turrón crujiente clásico|page: robots|||https://www.dia.es/chocolates-y-golosinas/turrones-y-dulces-de-navidad/p/296017|
 dulce-noel|Turrón de Alicante|no image on page|||https://quefalta.es/producto/?p=dia/265840|
 dulce-noel|Turrón de Jijona|no image on page|||https://quefalta.es/producto/?p=dia/265841|
@@ -132,17 +130,7 @@ bonpreu|Torró artesà de massapà amb fruites|ok|cataleg/torro-artesa-de-m-eefa
 bonpreu|Torró artesà de trufa|rejected: wrong product||https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/3ac4ae6f-45f4-4c11-a37d-6b6d7da3446d/500x500.jpg|https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-artesà-de-trufa/62859|af9e1465edfa8dad
 bonpreu|Torró artesà de xocolata i ametlles|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-artesà-de-xocolata-i-ametlles/36554|
 bonpreu|Torró artesà de xocolata i avellana|page: HTTP Error 404: |||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-artesà-de-xocolata-i-avellana/27683|
-bonpreu|Torró artesà dur|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-artesà-dur/07660|
-bonpreu|Torró artesà tou|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-artesà-tou/46762|
-bonpreu|Torró cruixent de xocolata amb llet|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-cruixent-de-xocolata-amb-llet/04259|
-bonpreu|Torró cruixent de xocolata blanca|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-cruixent-de-xocolata-blanca/29387|
-bonpreu|Torró cruixent de xocolata negra|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-cruixent-de-xocolata-negra/01015|
-bonpreu|Torró d'Alacant|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-d-alacant/46875|
-bonpreu|Torró de Xixona|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-de-xixona/40569|
-bonpreu|Torró de coco|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-de-coco/46815|
 bonpreu|Torró de crema|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-de-crema/40583|
-bonpreu|Torró de fruita|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-de-fruita/35113|
-bonpreu|Torró de nata i nous|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/bonpreu-torró-de-nata-i-nous/46921|
 caprabo|Turrón blando elaborado por Vicens|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/24985509-turron-blando-elaborado-por-vicens-caprabo-tableta-300-g/|
 caprabo|Turrón choco.almendras elaborado Vicens|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/25497066-turron-chocoalmendras-caprabo-elaborado-vicens-tableta-300-g/|
 caprabo|Turrón choco.avellanas elaborado Vicens|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/25497082-turron-chocoavellanas-caprabo-elaborado-vicens-tableta-300-g/|
@@ -160,12 +148,6 @@ carrefour-sensation|Turrón praliné de chocolate con avellanas|ok|cataleg/turro
 carrefour-sensation|Turrón praliné de crema de almendras|ok|cataleg/turron-praline-de-88c232.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/480068_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-praline-de-crema-de-almendras-carrefour-sensation-150-g/|baa57be6b942277c
 carrefour-sensation|Turrón praliné de pistacho sin gluten|ok|cataleg/turron-praline-de-7797d6.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/551273_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-praline-de-pistacho-carrefour-sensation-sin-gluten-200-g/|bcd19442a8611555
 carrefour-sensation|Turrón trufado de chocolate al whisky sin gluten|ok|cataleg/turron-trufado-de-f9d5c8.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/292354_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-trufado-de-chocolate-al-whisky-carrefour-sensation-sin-gluten-200-g/|b214f5eabc5f5f36
-delaviuda|Torta Imperial|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/torta-imperial/|
-delaviuda|Turrón Chocolate con Almendras|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-chocolate-con-almendras/|
-delaviuda|Turrón Cremoso de Avellanas|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-cremoso-de-avellanas/|
-delaviuda|Turrón de yema tostada|page: HTTP Error 520: <none>|||https://delaviuda.com/en/product/toasted-yolk-turron/|
-delaviuda|Turrón frutas|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-frutas/|
-delaviuda|Turrón nata nuez|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-nata-nuez/|
 delaviuda|Turrón praliné avellanas con chocolate|page: bot challenge|||https://www.compraonline.alcampo.es/products/delaviuda-turrón-praliné-avellanas-con-chocolate-200-g/315612|
 dona-jimena|Torta Turrón Duro|ok|cataleg/torta-turron-duro-19bf49.jpg|https://www.turronychocolates.com/media/catalog/product/cache/9cfbf8d3c0998887947b1f707c80a6e2/j/1/j11386_1.jpg|https://www.turronychocolates.com/ES/torta-turron-duro-do-a-jimena-150-g.html|d1878950878e910b
 dona-jimena|Torta Turrón Duro Sin Azúcares Añadidos|ok|cataleg/torta-turron-duro-d41be5.jpg|https://www.turronychocolates.com/media/catalog/product/cache/9cfbf8d3c0998887947b1f707c80a6e2/j/1/j11319.jpg|https://www.turronychocolates.com/ES/torta-turron-duro-sin-azucares-a-adidos-do-a-jimena-200-g.html|9d903c3c2e88bc53
@@ -244,11 +226,8 @@ eroski|Turrón a la piedra (Eroski Seleqtia)|ok|cataleg/turron-a-la-piedr-e21e0f
 eroski|Turrón alicante|ok|cataleg/turron-alicante-672480.jpg|https://www.familiaonline.es//images/17930009_x.jpg|https://www.familiaonline.es/es/productdetail/17930009-turron-alicante-eroski-caja-250-g/|12ac6b023b2aa54c
 eroski|Turrón blando sin azúcar|ok|cataleg/turron-blando-sin-787acb.jpg|https://www.familiaonline.es//images/697524_x.jpg|https://www.familiaonline.es/es/productdetail/697524-turron-blando-sin-azucar-eroski-caja-200-g/|67d5ad18bc12d69c
 eroski|Turrón con cacahute caramelizado a la sal|ok|cataleg/turron-con-cacahu-f9fe9c.jpg|https://supermercado.eroski.es//images/25494444_x.jpg|https://supermercado.eroski.es/es/productdetail/25494444-turron-con-cacahute-caramelizado-a-la-sal-eroski-caja-200-g/|c7ef28b0994eafce
-eroski|Turrón cremoso de almendras|page: HTTP Error 404: Not Found|||https://www.familiaonline.es/es/productdetail/26091561-turron-cremoso-de-almendras-eroski-caja-150-g/|
 eroski|Turrón de choco c/ leche crujiente s/ azúcar|ok|cataleg/turron-de-choco-c-e2760f.jpg|https://www.familiaonline.es//images/27248988_x.jpg|https://www.familiaonline.es/es/productdetail/27248988-turron-de-choco-c-leche-crujiente-s-azucar-eroski-caja-200-g/|296bc17a6c652a20
 eroski|Turrón de chocolate blanco|ok|cataleg/turron-de-chocola-1af047.jpg|https://www.familiaonline.es//images/1289958_x.jpg|https://www.familiaonline.es/es/productdetail/1289958-turron-de-chocolate-blanco-eroski-tableta-250-g/|48a7d19ca91de0b5
-eroski|Turrón de chocolate con cacahuete frito|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/25494436-turron-de-chocolate-con-cacahuete-frito-eroski-tableta-250-g/|
-eroski|Turrón de chocolate con leche y pistacho|page: HTTP Error 404: Not Found|||https://www.familiaonline.es/es/productdetail/27248947-turron-de-chocolate-con-leche-y-pistacho-eroski-tableta-150-g/|
 eroski|Turrón de chocolate crujiente|ok|cataleg/turron-de-chocola-033833.jpg|https://supermercado.eroski.es//images/17930017_x.jpg|https://supermercado.eroski.es/en/productdetail/17930017-turron-de-chocolate-crujiente-eroski-tableta-250-g/|3a105412f96c3f14
 eroski|Turrón de chocolate negro 70% con almendra|ok|cataleg/turron-de-chocola-78c016.jpg|https://supermercado.eroski.es//images/24054702_x.jpg|https://supermercado.eroski.es/es/productdetail/24054702-turron-de-chocolate-negro-70-con-almendra-eroski-tableta-250-g/|ff662100bda88356
 eroski|Turrón de chocolate negro crujiente|ok|cataleg/turron-de-chocola-b6b3eb.jpg|https://www.familiaonline.es//images/24054694_x.jpg|https://www.familiaonline.es/es/productdetail/24054694-turron-de-chocolate-negro-crujiente-eroski-tableta-250-g/|b045a0a8769ac21d
@@ -258,7 +237,6 @@ eroski|Turrón de praliné chocolate con naranja|ok|cataleg/turron-de-praline-b7
 eroski|Turrón de yema (Eroski Seleqtia)|page: HTTP Error 404: Not Found|||https://supermercado.eroski.es/es/productdetail/14325468-turron-de-yema-eroski-seleqtia-tableta-300-g/|
 eroski|Turrón de yema tostada|ok|cataleg/turron-de-yema-to-75ebdd.jpg|https://www.familiaonline.es//images/391342_x.jpg|https://www.familiaonline.es/es/productdetail/391342-turron-de-yema-tostada-eroski-caja-250-g/|7f8778846a03c632
 eroski|Turrón de yema tostada sin azúcar|ok|cataleg/turron-de-yema-to-99b5a0.jpg|https://www.familiaonline.es//images/692541_x.jpg|https://www.familiaonline.es/es/productdetail/692541-turron-de-yema-tostada-sin-azucar-eroski-caja-200-g/|5caa41bf149b8172
-eroski|Turrón imperial sin azúcar|page: HTTP Error 404: Not Found|||https://www.familiaonline.es/es/productdetail/696997-turron-imperial-sin-azucar-eroski-caja-200-g/|
 eroski|Turrón jijona|ok|cataleg/turron-jijona-4a0864.jpg|https://www.familiaonline.es//images/17929787_x.jpg|https://www.familiaonline.es/es/productdetail/17929787-turron-jijona-eroski-caja-250-g/|a300a13eb18c1372
 eroski|Turrón praliné cremoso de avellana|ok|cataleg/turron-praline-cr-753c43.jpg|https://supermercado.eroski.es//images/25494402_x.jpg|https://supermercado.eroski.es/en/productdetail/25494402-turron-praline-cremoso-de-avellana-eroski-caja-150-g/|884297120d33f387
 eroski|Turrón praliné de chocolate blanco y coco|ok|cataleg/turron-praline-de-c80322.jpg|https://www.familiaonline.es//images/26693549_x.jpg|https://www.familiaonline.es/es/productdetail/26693549-turron-praline-de-chocolate-blanco-y-coco-eroski-caja-145-g/|fa3a8ab3c2fd3da6
@@ -272,7 +250,6 @@ favorina|Turrón praliné de cacahuete|ok|cataleg/turron-praline-de-aa7d38.jpg|h
 flor-de-navidad|Turrón de coco y almendra|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/6013024_pack_3_1_es_es_turron_coco_almendras_2026_cw30.png|https://www.aldi.es/producto/turron-de-coco-y-almendra-601302403.html|
 flor-de-navidad|Turrón de crema de almendras sin azúcar|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/8638_pack_1_0_es_es_turron_crema_almendras_sin_azucar_2024_cw40.png|https://www.aldi.es/producto/turron-de-crema-de-almendras-sin-azucar-863801.html|
 flor-de-navidad|Turrón de crema de avellana|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/6014063_pack_1_0_es_es_turron_crema_avellana_2026_cw31.png|https://www.aldi.es/producto/turron-de-crema-de-avellana-601406301.html|
-flor-de-navidad|Turrón de pistacho|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/6014061_pack_0_0_es_es_turron_pistacho_2026_cw38.png|https://www.aldi.es/producto/turron-de-pistacho-601406100.html|
 flor-de-navidad|Turrón imperial sin azúcar|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/8638_pack_2_0_es_es_turron_imperial_sin_azucar_2024_cw40.png|https://www.aldi.es/producto/turron-imperial-sin-azucar-863802.html|
 hacendado|Torta imperial|ok|cataleg/torta-imperial-8a3ee6.jpg|https://prod-mercadona.imgix.net/images/dbd7f6f90539662f6223b05df6cbea53.jpg?fit=crop&h=600&w=600|https://quefalta.es/supermercados/mercadona/p/torta-imperial-hacendado-caja/|d7e1eb9d38012d12
 hacendado|Turrón blando de almendras 0% azúcares añadidos|ok|cataleg/turron-blando-de-816b10.jpg|https://prod-mercadona.imgix.net/images/c3e0bf34b72223d02de3e9cfd4ce2d4c.jpg?fit=crop&h=600&w=600|https://quefalta.es/supermercados/mercadona/p/turron-blando-de-almendras-hacendado-0-azucares-anadidos-tableta/|51dc7777979b0fe0
@@ -284,63 +261,17 @@ hacendado|Turrón de fruta|ok|cataleg/turron-de-fruta-7528f8.jpg|https://prod-me
 hacendado|Turrón de pistacho|ok|cataleg/turron-de-pistach-574bcb.jpg|https://prod-mercadona.imgix.net/images/d9f78d12d908e8c66cd8facd9b6174b2.jpg?fit=crop&h=600&w=600|https://quefalta.es/supermercados/mercadona/p/turron-de-pistacho-hacendado-tableta/|33fce78c4b9dfabd
 hacendado|Turrón duro de almendras 0% azúcares añadidos|ok|cataleg/turron-duro-de-al-e23ec1.jpg|https://prod-mercadona.imgix.net/images/dd837f7b598b51a24ef8e6f15883ef86.jpg?fit=crop&h=600&w=600|https://quefalta.es/supermercados/mercadona/p/turron-duro-de-almendras-hacendado-0-azucares-anadidos-tableta/|84ed8d9ca932ba4e
 hacendado|Turrón tres chocolates con trozos de galleta|ok|cataleg/turron-tres-choco-214563.jpg|https://prod-mercadona.imgix.net/images/294fa400d7b05b7e6ffce48ddc23db19.jpg?fit=crop&h=600&w=600|https://quefalta.es/supermercados/mercadona/p/turron-tres-chocolates-con-trozos-de-galleta-hacendado-tableta/|bf34f9faa4df4639
-lacasa|Guirlache de Aragón Almendra tostada al punto de caramelo con anises|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/guirlache-de-aragon-almendra-tostada-al-punto-de-caramelo-con-anises|
-lacasa|Lacasitos Torró cruixent de xocolata amb dragees|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/lacasitos-torró-cruixent-de-xocolata-amb-dragees/24093|
 lacasa|Torró de guirlache|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/lacasa-torró-de-guirlache/10084|
-lacasa|Torró de xocolata i festuc Dubai|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/lacasa-torró-de-xocolata-i-festuc-dubai/10075|
-lacasa|Torta turrón Crujiente|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/lacasa-torta-turron-crujiente|
-lacasa|Turrón Blando Lacasa|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-blando-lacasa|
-lacasa|Turrón Crujiente de Chocolate con Leche con Lacasitos Frozen|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/lacasitos-turron-chocolate-blanco-con-aroma-de-besito-fini-copia|
-lacasa|Turrón Duro Lacasa|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-duro-lacasa|
-lacasa|Turrón crujiente de Chocolate con Lacasitos|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-crujiente-de-chocolate-con-lacasitos|
 lacasa|Turrón crujiente de chocolate con leche|page: bot challenge|||https://www.compraonline.alcampo.es/products/lacasa-turrón-crujiente-de-chocolate-con-leche-150-g/824489|
 lacasa|Turrón de Chocolate con Avellanas|ok|cataleg/turron-de-chocola-8a4069.jpg|https://www.tienda.lacasa.es/cdn/shop/files/6629.jpg?v=1771417083&width=1920|https://www.tienda.lacasa.es/products/turron-de-chocolate-con-avellanas|77bcf692572c4ba9
-lacasa|Turrón de Chocolate con Cacahuete Eagle|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-con-cacahuete-eagle|
-lacasa|Turrón de Chocolate y Almendras|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-almendras|
-lacasa|Turrón de Chocolate y Coco|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-coco|
-lacasa|Turrón de Chocolate y Trufa|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-trufa|
-lacasa|Turrón de Crema Catalana|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-crema-catalana|
-lacasa|Turrón de Mazapán de Nata con Nueces|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-mazapan-de-nata-con-nueces|
 nestle|Torró de xocolata amb llet i galeta|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/nestlé-torró-de-xocolata-amb-llet-i-galeta/81395|
 nestle|Torró farcit de festucs|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/nestlé-torró-farcit-de-festucs/13284|
 nestle|Turrón almendrado extrafino|ok|cataleg/turron-almendrado-083811.jpg|https://www.capraboacasa.com//images/25648056_x.jpg|https://www.capraboacasa.com/es/productdetail/25648056-turron-almendrado-extrafino-nestle-tableta-230-g/|64d2ef0c471e0d4d
 nestle|Turrón de frutos secos extrafino|ok|cataleg/turron-de-frutos-28746e.jpg|https://www.capraboacasa.com//images/25648064_x.jpg|https://www.capraboacasa.com/es/productdetail/25648064-turron-de-frutos-secos-extrafino-nestle-tableta-230-g/|e55f49425886a750
-pico|Crema de Almendras Sin Azúcar|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/crema-de-almendras-sin-azucar|
 pico|Torró Alacant sense sucres afegits|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/picó-torró-alacant-sense-sucres-afegits/34968|
-pico|Torró de crema cremada sense sucre afegit|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/picó-torró-de-crema-cremada-sense-sucre-afegit/35104|
 pico|Torró de crema d'ametlles sense sucres afegits|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/picó-torró-de-crema-d-ametlles-sense-sucres-afegits/34872|
 pico|Torró de xocolata al whisky|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/picó-torró-de-xocolata-al-whisky/52005|
 pico|Torró de xocolata trufada|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/picó-torró-de-xocolata-trufada/51990|
-pico|Torta Guirlache con Ajonjolí Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/torta-guirlache-con-ajonjoli-calidad-suprema|
-pico|Torta Turrón de Alicante Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/torta-turron-de-alicante-calidad-suprema|
-pico|Torta de Chocolate Crujiente con Picolatinas|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/torta-de-chocolate-crujiente-con-picolatinas|
-pico|Torta de Turrón Imperial Sin Azúcar|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/torta-de-turron-imperial-sin-azucar|
-pico|Torta de Turrón de Chocolate con Almendras|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/torta-de-turron-de-chocolate-con-almendras|
-pico|Turrón Guirlache con Ajonjolí Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-guirlache-con-ajonjoli-calidad-suprema|
-pico|Turrón Imperial Sin Azúcar|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-imperial-sin-azucar|
-pico|Turrón a la Piedra Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-a-la-piedra-calidad-suprema|
-pico|Turrón de Alicante Alta Selección|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-alicante-alta-seleccion|
-pico|Turrón de Alicante Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-alicante-calidad-suprema|
-pico|Turrón de Chocolate Crujiente|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-crujiente|
-pico|Turrón de Chocolate Crujiente Sin Azúcar|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-crujiente-sin-azucar|
-pico|Turrón de Chocolate Negro Crujiente|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-negro-crujiente|
-pico|Turrón de Chocolate Negro con Almendras Calidad Suprema Hecho a Mano|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-negro-con-almendras-calidad-suprema-hecho-a-mano|
-pico|Turrón de Chocolate Trufado|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-trufado|
-pico|Turrón de Chocolate con Almendras Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-con-almendras-calidad-suprema|
-pico|Turrón de Chocolate con Almendras Sin Azúcar|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-con-almendras-sin-azucar|
-pico|Turrón de Chocolate con Leche y Cacahuete Frito con Miel y Sal|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-con-leche-y-cacahuete-frito-con-miel-y-sal|
-pico|Turrón de Coco Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-coco-calidad-suprema|
-pico|Turrón de Coco bañado al Chocolate|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-coco-banado-al-chocolate|
-pico|Turrón de Crema Catalana Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-crema-catalana-calidad-suprema|
-pico|Turrón de Fruta Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-fruta-calidad-suprema|
-pico|Turrón de Jijona Alta Selección|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-jijona-alta-seleccion|
-pico|Turrón de Jijona Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-jijona-calidad-suprema|
-pico|Turrón de Jijona Calidad Suprema en Crema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-jijona-calidad-suprema-en-crema|
-pico|Turrón de Mazapán al Brownie|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-mazapan-al-brownie|
-pico|Turrón de Nata Nueces Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-nata-nueces-calidad-suprema|
-pico|Turrón de Yema Tostada Alta Selección|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-yema-tostada-alta-seleccion|
-pico|Turrón de Yema Tostada Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-yema-tostada-calidad-suprema|
-pico|Turrón de Yema Tostada con Naranja|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-yema-tostada-con-naranja|
 producto-alcampo|Torta de turrón de almendra duro sin azúcares añadidos|page: bot challenge|||https://www.compraonline.alcampo.es/products/producto-alcampo-torta-de-turr%C3%B3n-de-almendra-duro-sin-az%C3%BAcares-a%C3%B1adidos-200-g/20298|
 producto-alcampo|Torta de turrón duro|page: bot challenge|||https://www.compraonline.alcampo.es/products/producto-alcampo-torta-de-turr%C3%B3n-duro-200-g/19926|
 producto-alcampo|Torta de turrón duro D.O. Alicante (Producto Alcampo Collection)|page: bot challenge|||https://www.compraonline.alcampo.es/products/producto-alcampo-collection-torta-de-turr%C3%B3n-duro-d-o-alicante-200-g/20769|
@@ -376,11 +307,6 @@ producto-alcampo|Turrón tres chocolates (blanco, negro y con leche)|page: bot c
 suchard|Turrón de chocolate negro con arroz inflado|page: bot challenge|||https://www.compraonline.alcampo.es/products/suchard-turrón-de-chocolate-negro-con-arroz-inflado-230-g/13795|
 suchard|turrón de chocolate crujiente con almendras enteras Calidad Suprema|page: robots|||https://www.elcorteingles.es/supermercado/B001020618600025-suchard-turron-de-chocolate-crujiente-con-almendras-enteras-calidad-suprema-tableta-230-g/|
 suchard|turrón de chocolate crujiente negro con almendras enteras Calidad Suprema|page: robots|||https://www.elcorteingles.es/supermercado/B001020617900293-suchard-turron-de-chocolate-crujiente-negro-con-almendras-enteras-calidad-suprema-tableta-230-g/|
-virginias|Torró de coco banyat en xocolata sense sucre|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/virginias-torró-de-coco-banyat-en-xocolata-sense-sucre/44303|
-virginias|Torró de crema catalana sense sucres afegits|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/virginias-torró-de-crema-catalana-sense-sucres-afegits/95129|
-virginias|Torró trufat de cireres al licor sense sucres afegits|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/virginias-torró-trufat-de-cireres-al-licor-sense-sucres-afegits/95319|
-virginias|Turrón blando 0% sin azúcares añadidos|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/26915991-turron-blando-0-sin-azucares-anadidos-virginias-caja-150-g/|
-virginias|Turrón de yema tostada 0% sin azúcar|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/26916007-turron-de-yema-tostada-0-sin-azucar-virginias-caja-150-g/|
 vicens|Coca Xocolata Llet amb Fruits Secs|ok|cataleg/coca-xocolata-lle-788aef.jpg|https://www.vicens.com/cdnassets/0138105.png|https://www.vicens.com/ca/coca-xocolata-llet-amb-fruits-secs-250g|779275be497a44cd
 vicens|Coca Xocolata Negra amb Fruits Secs|ok|cataleg/coca-xocolata-neg-657cc4.jpg|https://www.vicens.com/cdnassets/0138107OK.png|https://www.vicens.com/ca/coca-xocolata-bitter-amb-fruits-secs-250g|07e8e93ca6e0f832
 vicens|Torró Aire de Festuc Albert Adrià|ok|cataleg/torro-aire-de-fes-964e6f.jpg|https://www.vicens.com/cdnassets/0137907A-turron-airte-pistacho-albert-adria_l.png|https://www.vicens.com/ca/torro-aire-de-festuc-albert-adria-200g|c5fe3e2ef77188d9
@@ -448,11 +374,6 @@ vicens|Turrón de Yema Quemada con Edulcorantes|ok|cataleg/turron-de-yema-qu-829
 vicens|Turrón de Yema a la Naranja con Edulcorantes|ok|cataleg/turron-de-yema-a-dd2bda.jpg|https://www.vicens.com/cdnassets/imageProduct/0129207_l.jpg|https://www.vicens.com/es/turron-de-yema-a-la-naranja-con-edulcorantes-250g|85216f2957e93307
 vicens|Turrón de trufa al brandy con guindas con Edulcorantes|ok|cataleg/turron-de-trufa-a-0aa3c3.jpg|https://www.vicens.com/cdnassets/imageProduct/0100157_l.jpg|https://www.vicens.com/es/turron-de-trufa-al-brandy-con-guindas-con-edulcorantes-250g|0b47e83f4e54124f
 vicens|Turrón de trufa al whisky con Edulcorantes|ok|cataleg/turron-de-trufa-a-c8229c.jpg|https://www.vicens.com/cdnassets/imageProduct/0100158_l.jpg|https://www.vicens.com/es/turron-de-trufa-al-whisky-con-edulcorantes-250g|32a0417def3c3d18
-alemany|Torró bombó amb ametlla Km0|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/alemany-torró-bombó-amb-ametlla-km0/77564|
-alemany|Torró crocant Km0|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/alemany-torró-crocant-km0/19247|
-alemany|Torró de crema torrada Km0|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/alemany-torró-de-crema-torrada-km0/29500|
-alemany|Torró dur Km0|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/alemany-torró-dur-km0/29456|
-alemany|Torró tou Km0|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/alemany-torró-tou-km0/29454|
 alemany|Turrón bombón crujiente|ok|cataleg/turron-bombon-cru-9652e8.jpg|https://www.capraboacasa.com//images/25961418_x.jpg|https://www.capraboacasa.com/es/productdetail/25961418-turron-bombon-crujiente-alemany-caja-200-g/|be049646edf8c1e8
 artesania|Torró d'Alacant|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/artesania-torró-d-alacant/07975|
 artesania|Torró de crema cremada|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/artesania-torró-de-crema-cremada/97698|
@@ -474,7 +395,6 @@ coloma-garcia|Turrón de Alicante Artesanal|ok|cataleg/turron-de-alicant-205d9f.
 coloma-garcia|Turrón de Chocolate Artesanal con Leche y Almendras|ok|cataleg/turron-de-chocola-b99eb8.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/turron-de-chocolate-con-leche-y-almendras-1.jpg|https://tienda.colomagarcia.com/tienda/classic-selection/estuches-classic-selection/estuche-de-turron-de-chocolate-artesanal-con-leche-y-almendras/|92966eab4395d09d
 coloma-garcia|Turrón de Chocolate Artesanal con Leche y Macadamias|rejected: wrong product||https://tienda.colomagarcia.com/wp-content/uploads/2020/09/turron-de-chocolate-con-leche-y-macadamias.jpg|https://tienda.colomagarcia.com/tienda/gourmet-selection/rilsan/turron-de-chocolate-artesanal-con-leche-y-macadamias/|51e1a5399b6f16ef
 coloma-garcia|Turrón de Chocolate Artesanal sin azúcares añadidos|ok|cataleg/turron-de-chocola-47ed6b.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/turron-de-chocolate-sin-azucares-aadidos.jpg|https://tienda.colomagarcia.com/tienda/classic-selection/estuches-sin-azucares/turron-de-chocolate-artesanal-sin-azucares-anadidos/|372d3c756616f8e8
-coloma-garcia|Turrón de Chocolate al Fondant Artesanal con Almendras|rejected: wrong product||https://tienda.colomagarcia.com/wp-content/uploads/2020/09/turron-de-chocolate-al-fondant-con-almendras.jpg|https://tienda.colomagarcia.com/tienda/gourmet-selection/rilsan/turron-de-chocolate-al-fondant-artesanal-con-almendras/|6f964136ddf84d16
 coloma-garcia|Turrón de Frutas Artesanal|ok|cataleg/turron-de-frutas-e1565c.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/turron-de-fruta.jpg|https://tienda.colomagarcia.com/tienda/classic-selection/estuches-classic-selection/estuche-de-turron-de-frutas-artesanal/|c10710b1c4b6cff0
 coloma-garcia|Turrón de Guirlache Artesanal|ok|cataleg/turron-de-guirlac-5dab3f.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/turron-de-guirlache.jpg|https://tienda.colomagarcia.com/tienda/classic-selection/estuches-classic-selection/estuche-de-turron-de-guirlache-artesanal/|becc1e8a43b5688d
 coloma-garcia|Turrón de Guirlache con Ajonjolí Gourmet|ok|cataleg/turron-de-guirlac-26a51e.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/turron-de-guirlache-con-ajonjoli.jpg|https://tienda.colomagarcia.com/tienda/gourmet-selection/estuches/turron-de-guirlache-con-ajonjoli-gourmet/|2abef002a7b509a7
@@ -519,14 +439,7 @@ marcona|Turrón de coco|page: HTTP Error 404: Not Found|||https://www.capraboaca
 marcona|Turrón de mazapán con frutas|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/3763935-turron-de-mazapan-con-frutas-marcona-caja-250-g/|
 simon-coll|Torró de praliné amb ametlles|ok|cataleg/torro-de-praline-1fa541.jpg|https://www.ametllerorigen.com/dw/image/v2/BLZV_PRD/on/demandware.static/-/Sites-mastercatalog_AMETLLER/default/dwe309da3a/images/products/3911/3911_1.jpg?sw=800&fmt=jpeg&q=85|https://www.ametllerorigen.com/ca/torro-de-praline-amb-ametlles-simon-coll-250g/3911.html|614b27f6ef7d5916
 simon-coll|Torró de praliné amb festuc|ok|cataleg/torro-de-praline-0fac54.jpg|https://www.ametllerorigen.com/dw/image/v2/BLZV_PRD/on/demandware.static/-/Sites-mastercatalog_AMETLLER/default/dwf4c7bd65/images/products/3912/3912_1.jpg?sw=800&fmt=jpeg&q=85|https://www.ametllerorigen.com/ca/torro-de-praline-amb-festuc-simon-coll-250g/3912.html|cb86953ff4fe4db6
-simon-coll|Torró de xocolata 70% al marc de cava|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/simon-coll-torró-de-xocolata-70-al-marc-de-cava/00414|
-simon-coll|Torró de xocolata 70% amb avellana|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/simón-coll-torró-de-xocolata-70-amb-avellana/34615|
 simon-coll|Torró de xocolata 70% cacau amb nous|ok|cataleg/torro-de-xocolata-0324c9.jpg|https://www.ametllerorigen.com/dw/image/v2/BLZV_PRD/on/demandware.static/-/Sites-mastercatalog_AMETLLER/default/dwc99e87b6/images/products/41208/41208_1.jpg?sw=800&fmt=jpeg&q=85|https://www.ametllerorigen.com/ca/torro-de-xocolata-70-cacau-amb-nous-simon-coll-250g/41208.html|7e41bd7730a19597
-simon-coll|Torró de xocolata amb llet i ametlles|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/simón-coll-torró-de-xocolata-amb-llet-i-ametlles/06844|
-simon-coll|Torró de xocolata amb llet i avellanes|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/simón-coll-torró-de-xocolata-amb-llet-i-avellanes/06851|
-simon-coll|Torró de xocolata amb llet i nous|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/simón-coll-torró-de-xocolata-amb-llet-i-nous/51909|
-simon-coll|Torró de xocolata negra 70% amb ametlles|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/simon-coll-torró-de-xocolata-negra-70-amb-ametlles/69646|
-simon-coll|Torró xocolata amb llet i galeta cruixent|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/simón-coll-torró-xocolata-amb-llet-i-galeta-cruixent/00940|
 simon-coll|Turrón 70% cacao-praliné-almendra y sal|ok|cataleg/turron-70-cacao-p-e3fcdc.jpg|https://www.capraboacasa.com//images/27528108_x.jpg|https://www.capraboacasa.com/es/productdetail/27528108-turron-70-cacao-praline-almendra-y-sal-simon-coll-caja-250-g/|c31778e896949247
 simon-coll|Turrón choco leche y praliné de avellana|ok|cataleg/turron-choco-lech-41041f.jpg|https://www.capraboacasa.com//images/27527886_x.jpg|https://www.capraboacasa.com/es/productdetail/27527886-turron-choco-leche-y-praline-de-avellana-simon-coll-caja-250-g/|80544f17ae850e49
 simon-coll|Turrón de trufa al cointreau|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/14854517-turron-de-trufa-al-cointreau-simon-coll-tableta-200-g/|
@@ -579,14 +492,6 @@ carrefour-sensation|Turrón de crema de cacahuete sin gluten|ok|cataleg/turron-d
 carrefour-sensation|Turrón imperial de cacahuete sin gluten|ok|cataleg/turron-imperial-d-20028d.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/077371_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-imperial-de-cacahuete-sensation-carrefour-sin-gluten-200-g/|46e8c54d2eb4c052
 carrefour-sensation|Turrón praliné de chocolate con leche y crema de galletas de espéculoos|no image on page|||https://quefalta.es/supermercados/carrefour/p/turron-praline-de-chocolate-con-leche-y-crema-de-galletas-de-especuloos/|
 carrefour-sensation|Turrón praliné dulce de leche|ok|cataleg/turron-praline-du-b25ed7.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/480065_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-praline-dulce-de-leche-carrefour-sensation-150-g/|b23905c6ef369d8c
-delaviuda|Turrón Galleta caramelizada|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-galleta-caramelizada/|
-delaviuda|Turrón Mousse de Chocolate|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-mousse-de-chocolate/|
-delaviuda|Turrón Ron con Pasas|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-ron-con-pasas/|
-delaviuda|Turrón Tres Chocolates|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-tres-chocolates/|
-delaviuda|Turrón Yogu-Fresa|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-yogu-fresa/|
-delaviuda|Turrón chocolate blanco sabor Chocobom|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-chocolate-blanco-sabor-chocobom/|
-delaviuda|Turrón de Cacaolat|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-de-cacaolat/|
-delaviuda|Turrón estilo chocolate de Dubai|page: HTTP Error 520: <none>|||https://delaviuda.com/producto/turron-estilo-chocolate-de-dubai/|
 delaviuda|torta de chocolate blanco sabor a Inés Rosales Original Calidad Suprema|page: robots|||https://www.elcorteingles.es/supermercado/B001020620400398-delaviuda-torta-de-chocolate-blanco-sabor-a-ines-rosales-original-calidad-suprema-estuche-130-g/|
 dona-jimena|Sticks Chocolate con Cacahuete, Miel y Almendra|page: HTTP Error 404: Not Found|||https://www.turronychocolates.com/ES/sticks/sticks-t-choc-cacahuete-miel-y-almendra-do-a-jimena-200-g.html|
 dona-jimena|Sticks Crocanti de Cacahuete y Almendra con Chocolate|page: HTTP Error 404: Not Found|||https://www.turronychocolates.com/ES/sticks/sticks-de-turron-crocanti-de-cacahuete-y-almendra-con-chocolate-do-a-jimena-200-g.html|
@@ -605,8 +510,6 @@ dulce-noel|Turrón de praliné de arroz con leche|no image on page|||https://que
 dulce-noel|Turrón imperial de cacahuete|image: robots||https://www.dia.es/product_images/264741/264741_ISO_0_ES.jpg|https://quefalta.es/supermercados/dia/p/turron-imperial-de-cacahuete-dia-dulce-noel-150-g/|
 el-almendro|Sticks de turron de caramelo y chocolate|page: bot challenge|||https://www.compraonline.alcampo.es/products/el-almendro-sticks-de-turron-de-caramelo-y-chocolate-45-g/746618|
 el-almendro|Sticks de turrón tradicionales|page: bot challenge|||https://www.compraonline.alcampo.es/products/el-almendro-sticks-de-turrón-tradicionales-50-g/745776|
-el-almendro|Turrón con sabor a palomitas|page: bot challenge|||https://www.compraonline.alcampo.es/products/el-almendro-turrón-con-sabor-a-palomitas-140-g/247977|
-el-almendro|Turrón con sabor a tigretón|page: bot challenge|||https://www.compraonline.alcampo.es/products/el-almendro-turrón-con-sabor-a-tigretón-147-g/247979|
 el-almendro|Turrón de chocolate Donettes|page: bot challenge|||https://www.compraonline.alcampo.es/products/el-almendro-turrón-de-chocolate-donettes-150-g/790079|
 el-almendro|Turrón de chocolate donettes rayados|page: bot challenge|||https://www.compraonline.alcampo.es/products/el-almendro-turrón-de-chocolate-donettes-rayados-150-g/727137|
 el-almendro|Turrón de la pantera rosa|page: bot challenge|||https://www.compraonline.alcampo.es/products/el-almendro-turrón-de-la-pantera-rosa-143-g/727184|
@@ -631,7 +534,6 @@ eroski|Turrón praliné de ron con pasas|ok|cataleg/turron-praline-de-0f21eb.jpg
 eroski|Turrón praliné dulce de leche|ok|cataleg/turron-praline-du-438fbc.jpg|https://supermercado.eroski.es//images/25494410_x.jpg|https://supermercado.eroski.es/es/productdetail/25494410-turron-praline-dulce-de-leche-eroski-caja-150-g/|e399497df8eb838c
 eroski|Turrón praliné y yogu-fresa|page: HTTP Error 404: Not Found|||https://www.familiaonline.es/es/productdetail/25615469-turron-praline-y-yogu-fresa-eroski-caja-150-g/|
 flor-de-navidad|Turrón carrot cake|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/6013663_pack_2_1_es_es_turron_carrot_cake_2025_cw37.png|https://www.aldi.es/producto/turron-carrot-cake-601366302.html|
-flor-de-navidad|Turrón cheesecake|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/6013024_pack_1_1_es_es_turron_specul_cheese_cake_145g_2025_cw36.png|https://www.aldi.es/producto/turron-cheesecake-601302401.html|
 flor-de-navidad|Turrón crema cacahuete|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/8359_pack_5_0_es_es_crema_cacahuete_2026_cw39.png|https://www.aldi.es/producto/turron-crema-cacahuete-835905.html|
 flor-de-navidad|Turrón de cacahuete blando|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/8839_pack_2_1_es_es_turron_cacahuetes_blando_2024_cw39.png|https://www.aldi.es/producto/turron-de-cacahuete-blando-883902.html|
 flor-de-navidad|Turrón de cacahuete duro|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/8839_pack_1_1_es_es_turron_cacahuetes_duro_2024_cw39.png|https://www.aldi.es/producto/turron-de-cacahuete-duro-883901.html|
@@ -645,30 +547,11 @@ hacendado|Turrón de chocolate con leche y cacahuete con miel y caramelo trocead
 hacendado|Turrón de chocolate negro con crema de yogur y frutos silvestres|ok|cataleg/turron-de-chocola-b3aa74.jpg|https://prod-mercadona.imgix.net/images/3f41de201bd419ef12dd35cf9edec685.jpg?fit=crop&h=600&w=600|https://quefalta.es/supermercados/mercadona/p/turron-de-chocolate-negro-con-crema-de-yogur-y-frutos-silvestres-hacendado/|3a1890af88b923da
 hacendado|Turrón imperial de cacahuete|ok|cataleg/turron-imperial-d-7e4205.jpg|https://prod-mercadona.imgix.net/images/c6974c0c837382d848dc7fd8466facb4.jpg?fit=crop&h=600&w=600|https://quefalta.es/supermercados/mercadona/p/turron-imperial-de-cacahuete-hacendado-tableta/|108d94604e5222ed
 lacasa|Conguitos Torró de xocolata amb crema de cacauet|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/conguitos-torró-de-xocolata-amb-crema-de-cacauet/96699|
-lacasa|Lacasitos Torró de xocolata Frozen|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/lacasitos-torró-de-xocolata-frozen/61436|
 lacasa|Lacasitos Torró de xocolata blanca Fini|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/lacasitos-torró-de-xocolata-blanca-fini/77053|
-lacasa|Lacasitos turrón chocolate blanco con aroma de besito FINI|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/lacasitos-turron-chocolate-blanco-con-aroma-de-besito-fini|
-lacasa|Turrón Chocolate Negro con Limoncello Villa Masa|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-chocolate-negro-con-limoncello-villa-masa|
-lacasa|Turrón Chocolate Negro y Yemas de Santa Teresa|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-chocolate-negro-y-yemas-de-santa-teresa|
-lacasa|Turrón De Chocolate Estilo Dubái De Pistacho Y Kataifi|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-estilo-dubai-de-pistacho-y-kataifi|
-lacasa|Turrón de Arroz con leche|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-arroz-con-leche|
-lacasa|Turrón de Chocolate y Arándanos|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-arandanos|
-lacasa|Turrón de Chocolate y Café|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-cafe|
-lacasa|Turrón de Chocolate y Naranja|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-naranja|
-lacasa|Turrón de Chocolate y Piña|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-pina|
-lacasa|Turrón de Milhojas de Nata|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-milhojas-de-nata|
-lacasa|Turrón de Nata y Café|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-nata-y-cafe|
-lacasa|Turrón de Nata y Fresa|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-nata-y-fresa|
-lacasa|Turrón de Tres Chocolates|page: HTTP Error 429: Too Many Requests|||https://www.tienda.lacasa.es/products/turron-de-tres-chocolates|
 nestle|DINOSAURUS Torró de xocolata amb llet farcit de galeta i ametlles|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/nestlé-dinosaurus-torró-de-xocolata-amb-llet-farcit-de-galeta-i-ametlles/97786|
 nestle|EXTRAFINO Torró de Filipinos|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/nestlé-extrafino-torró-de-filipinos/35125|
 nestle|Turrón Jungly|ok|cataleg/turron-jungly-9b1252.jpg|https://www.capraboacasa.com//images/24283194_x.jpg|https://www.capraboacasa.com/es/productdetail/24283194-turron-nestle-jungly-tableta-232-g/|f8c2a6022cdc6ac5
 pico|Torró de xocolata amb guindes al licor|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/picó-torró-de-xocolata-amb-guindes-al-licor/52013|
-pico|Turrón Cristal con Frutos Secos Calidad Suprema|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-cristal-con-frutos-secos-calidad-suprema|
-pico|Turrón de Chocolate Crujiente con Galleta María|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-crujiente-con-galleta-maria|
-pico|Turrón de Chocolate al Whisky|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-al-whisky|
-pico|Turrón de Chocolate con Guindas al Licor|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-chocolate-con-guindas-al-licor|
-pico|Turrón de Cristal Calidad Suprema Hecho a Mano|page: HTTP Error 429: Too Many Requests|||https://turronpico.com/products/turron-de-cristal-calidad-suprema-hecho-a-mano|
 producto-alcampo|Turrón blando de cacahuete 60 %|page: bot challenge|||https://www.compraonline.alcampo.es/products/producto-alcampo-turr%C3%B3n-blando-de-cacahuete-60-150-g/532876|
 producto-alcampo|Turrón de café|page: bot challenge|||https://www.compraonline.alcampo.es/products/producto-alcampo-turr%C3%B3n-de-caf%C3%A9-200-g/18448|
 producto-alcampo|Turrón de chocolate con galleta, calidad suprema|page: bot challenge|||https://www.compraonline.alcampo.es/products/producto-alcampo-turr%C3%B3n-de-chocolate-con-galleta-calidad-suprema-250-g/18517|
@@ -687,12 +570,8 @@ producto-alcampo|Turrón praliné chocolate blanco con limón|page: bot challeng
 producto-alcampo|Turrón praliné con pasas y licor|page: bot challenge|||https://www.compraonline.alcampo.es/products/producto-alcampo-turr%C3%B3n-pralin%C3%A9-con-pasas-y-licor-150-g/247991|
 producto-alcampo|Turrón praliné de yogurt de fresa|page: bot challenge|||https://www.compraonline.alcampo.es/products/producto-alcampo-turr%C3%B3n-pralin%C3%A9-de-yogurt-de-fresa-200-g/17713|
 producto-alcampo|Turrón yogur con pistacho (Auchan Collection)|page: bot challenge|||https://www.compraonline.alcampo.es/products/auchan-collection-turr%C3%B3n-yogur-con-pistacho-300-g/908115|
-suchard|turrón de chocolate blanco con Lotus Biscoff|page: robots|||https://www.elcorteingles.es/supermercado/B001020617900574-suchard-turron-de-chocolate-blanco-con-lotus-biscoff-tableta-230-g/|
 suchard|turrón de chocolate blanco crujiente con galleta Oreo Calidad Suprema|page: robots|||https://www.elcorteingles.es/supermercado/B001020617900152-suchard-turron-de-chocolate-blanco-crujiente-con-galleta-oreo-calidad-suprema-tableta-230-g/|
-suchard|turrón de chocolate crujiente con galleta Oreo Calidad Suprema|page: robots|||https://www.elcorteingles.es/supermercado/B001020618800112-suchard-turron-de-chocolate-crujiente-con-galleta-oreo-calidad-suprema-tableta-230-g/|
 suchard|turrón de chocolate crujiente con galleta Príncipe|page: robots|||https://www.elcorteingles.es/supermercado/B001020617900376-suchard-turron-de-chocolate-crujiente-con-galleta-principe-tableta-230-g/|
-virginias|Torró de Chesse Cake|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/virginias-torró-de-chesse-cake/77011|
-virginias|Torró de Tiramisú|page: bot challenge|||https://www.compraonline.bonpreuesclat.cat/products/virginias-torró-de-tiramisú/77014|
 vicens|Torró "Almendrita frita" by Ángel León|ok|cataleg/torro-almendrita-e6421e.jpg|https://www.vicens.com/cdnassets/turron-almendra-frita-angel-leon-sinergia_l.png|https://www.vicens.com/ca/torro-dametlla-frita-by-angel-leon-300g-a-estoig|17c39e980dcca0c9
 vicens|Torró Aire d'Ametlla Amarga Albert Adria|ok|cataleg/torro-aire-d-amet-28a544.jpg|https://www.vicens.com/cdnassets/0137908A-turron-aire-almendra-amarga-albert-adria_l.png|https://www.vicens.com/ca/torro-aire-dametlla-amarga-albert-adria-200g|1fa57ea20042c92a
 vicens|Torró Aire de Cacau i Avellana Albert Adrià|ok|cataleg/torro-aire-de-cac-239cc9.jpg|https://www.vicens.com/cdnassets/0137909A-turron-aire-cacao-albert-adria_l.png|https://www.vicens.com/ca/torro-aire-de-cacau-i-avellana-albert-adria-200g|fcfb0cb8c40b5ec1
@@ -701,3 +580,234 @@ vicens|Torró DREAMS|ok|cataleg/torro-dreams-0df95b.jpg|https://www.vicens.com/c
 vicens|Torró Lactic by Jordi Roca|ok|cataleg/torro-lactic-by-j-405fe4.jpg|https://www.vicens.com/cdnassets/0137850E-turron-lactic-jordi-roca-sinergia_l.png|https://www.vicens.com/ca/torro-lactic-300g-by-jordi-roca-en-estoig|25c55731ea47dd4e
 vicens|Torró de Coca d'Anís by Ángel León|ok|cataleg/torro-de-coca-d-a-2f5e9d.jpg|https://www.vicens.com/cdnassets/0137872E-turron-torta-de-anis-angel-leon-sinergia-v03_l.png|https://www.vicens.com/ca/torro-de-coques-danis-300g-by-angel-leon-en-estoig|c411b8234e191d38
 vicens|Torró de Galeta amb Gingebre by Jordi Roca|ok|cataleg/torro-de-galeta-a-39a8d5.jpg|https://www.vicens.com/cdnassets/0137852E-turron-galleta-jordi-roca-sinergia_l.png|https://www.vicens.com/ca/torro-de-galleta-amb-gingebre-300g-by-jordi-roca-en-estoig|2707e5ec68e81527
+torrons-felix|Crocant de músic|ok|cataleg/crocant-de-music-17c218.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-guirlatxe-music-torrons-felix-agramunt.jpg|https://torronsfelix.com/producte/guirlatxe-de-music/|7c780a44c2eb6faf
+torrons-felix|Crocant de pinyons|ok|cataleg/crocant-de-pinyon-49b12a.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-guirlatxe-pinyons-torrons-felix-agramunt.jpg|https://torronsfelix.com/producte/guirlatxe-de-pinyons/|4e27d12432a6ebd6
+torrons-felix|Dur|ok|cataleg/dur-ba6972.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-dur-torrons-felix-agramunt-2.jpg|https://torronsfelix.com/producte/dur/|68ae9f8e2c4d49a1
+torrons-felix|El torró d'Agramunt|ok|cataleg/el-torro-d-agramu-462ef7.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-tipic-agramunt-torrons-felix.jpg|https://torronsfelix.com/producte/el-torro-dagramunt/|ad35badff4d05fbb
+torrons-felix|Gema cremada|ok|cataleg/gema-cremada-7750d6.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-gemma-cremada-torrons-felix-agramunt-2.jpg|https://torronsfelix.com/producte/gema-cremada/|7e7a8f8b7806c995
+torrons-felix|Lingot cruixent d'arròs inflat|ok|cataleg/lingot-cruixent-d-435206.jpg|https://torronsfelix.com/wp-content/uploads/2026/11/lingot-cruixent-arros-inflat-torrons-felix.jpg|https://torronsfelix.com/producte/lingot-cruixent-darros-inflat/|06453cd1e67681dc
+torrons-felix|Lingot de festuc|ok|cataleg/lingot-de-festuc-77fbe1.jpg|https://torronsfelix.com/wp-content/uploads/2026/11/lingot-de-festuc-torrons-felix.jpg|https://torronsfelix.com/producte/lingot-de-festuc/|ce9c222e5bc28f75
+torrons-felix|Lingot de praliné de torró|ok|cataleg/lingot-de-praline-85712a.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/novetat-torrons-felix-agramunt-scaled.jpg|https://torronsfelix.com/producte/lingot-praline-torro/|4892e2103fff79ce
+torrons-felix|Massapà amb fruites|ok|cataleg/massapa-amb-fruit-e70e94.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-massapa-fruites-torrons-felix-agramunt-1.jpg|https://torronsfelix.com/producte/massapa-amb-fruites/|1a841b8ca32821cd
+torrons-felix|Massapà amb nata i nous|ok|cataleg/massapa-amb-nata-34a650.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-massapa-nata-nous-torrons-felix-agramunt-1.jpg|https://torronsfelix.com/producte/massapa-amb-nata-i-nous/|a5f51a9497117f76
+torrons-felix|Massapà de taronja|ok|cataleg/massapa-de-taronj-825547.jpg|https://torronsfelix.com/wp-content/uploads/2022/09/1-2642-scaled.jpg|https://torronsfelix.com/producte/massapa-taronja/|5b1ed2844d8795f8
+torrons-felix|Mousse d'avellana|ok|cataleg/mousse-d-avellana-0b8a57.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/mousse-avellana-scaled.jpg|https://torronsfelix.com/producte/mousse-davellana/|7a5b071c5334f174
+torrons-felix|Nata i nous amb xocolata|ok|cataleg/nata-i-nous-amb-x-ce55b0.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-autor-nata-nous-macadamia-torrons-felix-agramunt.jpg|https://torronsfelix.com/producte/nata-i-nous-amb-xocolata/|b92b902b24467f03
+torrons-felix|Praliné de xocolata|ok|cataleg/praline-de-xocola-744361.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-xocolata-praline-torrons-felix-agramunt-1.jpg|https://torronsfelix.com/producte/praline-de-xocolata/|f7c13689211fb145
+torrons-felix|Torta Imperial|ok|cataleg/torta-imperial-ed1b25.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torta-imperial-torrons-felix-scaled.jpg|https://torronsfelix.com/producte/torta-imperial/|af41587c5db07ea1
+torrons-felix|Tou|ok|cataleg/tou-cfb9aa.jpg|https://torronsfelix.com/wp-content/uploads/2021/04/tou2.jpg|https://torronsfelix.com/producte/tou/|2fc3c0d22230424f
+torrons-felix|Trufat al marc de cava|ok|cataleg/trufat-al-marc-de-95a005.jpg|https://torronsfelix.com/wp-content/uploads/2021/02/IMG_0077-copia-scaled.jpg|https://torronsfelix.com/producte/trufat-al-marc-de-cava/|b5cd3fd884b1290e
+torrons-felix|Trufat al whisky|ok|cataleg/trufat-al-whisky-d80e6b.jpg|https://torronsfelix.com/wp-content/uploads/2021/02/IMG_0070-copia-scaled.jpg|https://torronsfelix.com/producte/trufat-al-whisky/|71d94178b8604ba0
+torrons-felix|Trufat de Ratafia|ok|cataleg/trufat-de-ratafia-ad0dab.jpg|https://torronsfelix.com/wp-content/uploads/2026/11/torro-de-ratafia-torrons-felix.jpg|https://torronsfelix.com/producte/trufat-de-ratafia-400-gr/|d369b76c405eee2b
+torrons-felix|Xocolata amb llet amb ametlles|ok|cataleg/xocolata-amb-llet-3704d2.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-xocolata-ametlles-torrons-felix-agramunt-2.jpg|https://torronsfelix.com/producte/xocolatallet-amb-ametlles/|9028b4249850d2c5
+torrons-felix|Xocolata negra amb ametlles|ok|cataleg/xocolata-negra-am-cd8f1e.jpg|https://torronsfelix.com/wp-content/uploads/2022/09/torro-xocolata-ametlles-torrons-felix-agramunt-1.jpg|https://torronsfelix.com/producte/xocolatanegra-amb-ametlles-copia/|6bfa52c8682905af
+vicens|Torró de Garrofa by Quique Dacosta|ok|cataleg/torro-de-garrofa-551e6f.jpg|https://www.vicens.com/cdnassets/0137874E-turron-algarroba-quique-dacosta-sinergia_l.png|https://www.vicens.com/ca/torro-de-garrofa-300g-by-quique-dacosta-en-estoig|b305cdb3be503c8b
+vicens|Torró de Licor de Crema Catalana Melody|ok|cataleg/torro-de-licor-de-1401dd.jpg|https://www.vicens.com/cdnassets/turron-licor-crema-catalana-melody-300g_l.jpg|https://www.vicens.com/ca/torro-de-licor-de-crema-catalana-melody-300g|1100861d4c62cac7
+vicens|Torró de Llet Merengada by Quique Dacosta|ok|cataleg/torro-de-llet-mer-45b235.jpg|https://www.vicens.com/cdnassets/0137890E-turron-leche-merengada-quique-dacosta-sinergia_l.png|https://www.vicens.com/ca/torro-de-llet-merengada-by-quique-dacosta-300g-en-estoig|b623c6dc13d98062
+vicens|Torró de Llimona Marroquina by Ángel León|ok|cataleg/torro-de-llimona-efef59.jpg|https://www.vicens.com/cdnassets/0137848E-turron-limon-marroqui-angel-leon-sinergia_l.png|https://www.vicens.com/ca/torro-de-llimona-marroquina-300g-by-angel-leon-en-estoig|087c47fe74c3bcf9
+vicens|Torró de Panettone by Quique Dacosta|ok|cataleg/torro-de-panetton-20fd83.jpg|https://www.vicens.com/cdnassets/0137889E-turron-panettone-quique-dacosta-sinergia-02_l.png|https://www.vicens.com/ca/torro-de-panettone-by-quique-dacosta-300g-a-estoig|299752533512ae69
+vicens|Torró de Pastís de Formatge Basca by José Andrés|ok|cataleg/torro-de-pastis-d-1134c3.jpg|https://www.vicens.com/cdnassets/0139647J-tarta-queso-vasca-jose-andres-sinergia_l.png|https://www.vicens.com/ca/torro-de-pastis-de-formatge-basca-by-jose-andres-200g|f138ce3596df3ad4
+vicens|Torró de Pi by Quique Dacosta|ok|cataleg/torro-de-pi-by-qu-959e50.jpg|https://www.vicens.com/cdnassets/0137847E-turron-de-pino-quique-dacosta-sinergia_l.png|https://www.vicens.com/ca/torro-de-pi-300g-by-quique-dacosta-en-estoig|3fd68dde683076eb
+vicens|Torró de Poma de Fira by Jordi Roca|ok|cataleg/torro-de-poma-de-2094b9.jpg|https://www.vicens.com/cdnassets/0137851E-turron-manzana-de-feria-jordi-roca-sinergia_l.png|https://www.vicens.com/ca/torro-de-poma-de-fira-300g-by-jordi-roca-en-estoig|d753d6574dedcba5
+vicens|Torró de Rosca de Vi by Ángel León|ok|cataleg/torro-de-rosca-de-a626f9.jpg|https://www.vicens.com/cdnassets/turron-rosco-vino-angel-leon-sinergia_l.png|https://www.vicens.com/ca/torro-de-rosca-de-vi-by-angel-leon-300g-a-estoig|51b0cf4216dee640
+vicens|Torró de S'More by José Andrés|ok|cataleg/torro-de-s-more-b-b89c9a.jpg|https://www.vicens.com/cdnassets/0139646J-turron-smore-jose-andres-sinergia_l.png|https://www.vicens.com/ca/torro-de-smore-by-jose-andres-200g|d0ccbb65e7423fc2
+vicens|Torró de Tòfona Negra Jubany|ok|cataleg/torro-de-tofona-n-ad5d5f.jpg|https://www.vicens.com/cdnassets/mockups-Nandu-tofona-negra_l.jpg|https://www.vicens.com/ca/torro-de-tofona-fresca-nandu-jubany-280g|e07f189d1bacc03c
+vicens|Torró d´Avellana|ok|cataleg/torro-d-avellana-3f38d9.jpg|https://www.vicens.com/cdnassets/131010-turron-avellana-miel-300g-alargado_l.jpg|https://www.vicens.com/ca/torro-avellana-300g|abf79e212874005a
+vicens|Turrón Anarkia de Chocolate by Jordi Roca|ok|cataleg/turron-anarkia-de-e375eb.jpg|https://www.vicens.com/cdnassets/0139659E-turron-anarkia-de-chocolate-Sinergia_l.png|https://www.vicens.com/es/turron-anarkia-de-chocolate-by-jordi-roca-300g-en-estuche|f4405c4062b022a3
+vicens|Turrón Brandy Smoke Premio Maestro Turronero Àngel Velasco 2025|ok|cataleg/turron-brandy-smo-f876df.jpg|https://www.vicens.com/cdnassets/turron-brandy-smoke-premio-maestro-turronero-angel-velasc0-2025_l.jpg|https://www.vicens.com/es/turron-brande-smoke-premio-maestro-turronero-angel-velasco-2025|7d886ade9f97855b
+vicens|Turrón Candy Cane by Jordi Roca|ok|cataleg/turron-candy-cane-2f8578.jpg|https://www.vicens.com/cdnassets/0139658E-turron-candy-cane-jordi-roca-Sinergia_l.png|https://www.vicens.com/es/turron-candy-cane-by-jordi-roca-300g-en-estuche|cbe62cbb2081365f
+vicens|Turrón de Almendra "À l'Ancienne" by Quique Dacosta|ok|cataleg/turron-de-almendr-b19370.jpg|https://www.vicens.com/cdnassets/0139661E-turron-de-almendra-a-lancienne-Sinergia_l.png|https://www.vicens.com/es/turron-de-almendra-a-lancienne-by-quique-dacost-300g-en-estuche|91ba706ce4a63216
+vicens|Turrón de Almendra y Coco Tostado|ok|cataleg/turron-de-almendr-8c3d5f.jpg|https://www.vicens.com/cdnassets/0139664-turron-almendra-coco-tostado-300g-especial-alargado_l.jpg|https://www.vicens.com/es/products/1552|79b10dc458e9d741
+vicens|Turrón de Especias del Mundo by Ángel León|ok|cataleg/turron-de-especia-2d8e53.jpg|https://www.vicens.com/cdnassets/0139662E-turron-especias-del-mundo-angel-leon-sinergia_l.png|https://www.vicens.com/es/turron-de-especias-del-mundo-by-angel-leon-300g-en-estuche|3caab5f9c03d6a5e
+vicens|Turrón de Nocilla Cookies & Cream|ok|cataleg/turron-de-nocilla-d07be6.jpg|https://www.vicens.com/cdnassets/0139667-turron-nocilla-cookies-and-cream-estuche-150g_l.jpg|https://www.vicens.com/es/turron-de-nocilla-cookies-cream-150g-en-estuche|023d876e12978fa7
+vicens|Turrón de Wasabi con Anacardo|ok|cataleg/turron-de-wasabi-2b51b4.jpg|https://www.vicens.com/cdnassets/0139665-turron-wasabi-300g-especial-alargado_l.jpg|https://www.vicens.com/es/products/1553|be5dbb6fc29df798
+alemany|Torró de crema de cafè Km0|page: HTTP Error 404: |||https://www.compraonline.bonpreuesclat.cat/products/alemany-torró-de-crema-de-cafè-km0/10083|
+artesania|Torró de cacauet imperial|ok|cataleg/torro-de-cacauet-a37043.jpg|https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/c6796f2c-cd3d-428f-9e75-df2a1a46b876/500x500.jpg|https://www.compraonline.bonpreuesclat.cat/products/artesania-torró-de-cacauet-imperial/62763|7f47f0ca12ff9812
+artesania|Torró de crema de cacauet|ok|cataleg/torro-de-crema-de-29d4c8.jpg|https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/f084e20e-066f-4f03-a7a1-9cd462bc81f7/500x500.jpg|https://www.compraonline.bonpreuesclat.cat/products/artesania-torró-de-crema-de-cacauet/61832|29736e0912a47ebd
+artesania|Torró vegà al caramel|ok|cataleg/torro-vega-al-car-6b3cab.jpg|https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/717bb798-90ca-4eb0-8bf8-51a6d83b5b03/500x500.jpg|https://www.compraonline.bonpreuesclat.cat/products/artesania-torró-vegà-al-caramel/97785|d7c662e4e80bf05e
+artesania|Torró vegà d'ametlla a la canyella|ok|cataleg/torro-vega-d-amet-6c9b36.jpg|https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/0eb5d8d5-de5d-4df9-aa09-781c4a5bc9b3/500x500.jpg|https://www.compraonline.bonpreuesclat.cat/products/artesania-torró-vegà-d-ametlla-a-la-canyella/97772|dec147726ec4edcc
+berclau|Turrón de chocolate y menta|ok|cataleg/turron-de-chocola-6516ed.jpg|https://www.capraboacasa.com//images/27529528_x.jpg|https://www.capraboacasa.com/es/productdetail/27529528-turron-de-chocolate-y-menta-berclau-tableta-200-g/|ae9611b2f50dfd3d
+berclau|Turrón de chocolate y naranja|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/27529510-turron-de-chocolate-y-naranja-berclau-tableta-200-g/|
+coloma-garcia|Bandeja de Turrón de Nieve Artesanal|ok|cataleg/bandeja-de-turron-31287e.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/turron-de-nieve.jpg|https://tienda.colomagarcia.com/tienda/gourmet-selection/bandejas/bandeja-de-turron-de-nieve-artesanal/|213a2c49a510a284
+coloma-garcia|Minitortas de Chocolate Artesanales con 3 Chocolates|ok|cataleg/minitortas-de-cho-ea8e0a.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/minitortitas-de-chocolate-3-chocolates.jpg|https://tienda.colomagarcia.com/tienda/classic-selection/porciones-minitortas-rocas/minitortas-de-chocolate-artesanales-con-3-chocolates/|27edc143e6a5f21d
+coloma-garcia|Tortitas de Turrón duro de Cacahuete Artesanales|ok|cataleg/tortitas-de-turro-88c583.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/tortitas-turron-duro-de-cacahuete.jpg|https://tienda.colomagarcia.com/tienda/classic-selection/porciones-minitortas-rocas/tortitas-de-turron-duro-de-cacahuete-artesanales/|3d23f4b82509228c
+coloma-garcia|Turrón de Crocanti Artesanal 80g|ok|cataleg/turron-de-crocant-0066a5.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/08/turron-de-crocanti.jpg|https://tienda.colomagarcia.com/tienda/classic-selection/rilsan-80g/turron-de-crocanti-artesanal-80g/|017c8fb79ea5ecdd
+coloma-garcia|Turrón del Terronico Artesanal|ok|cataleg/turron-del-terron-b1c968.jpg|https://tienda.colomagarcia.com/wp-content/uploads/2020/09/terronico-2.jpg|https://tienda.colomagarcia.com/tienda/gourmet-selection/rilsan/turron-del-terronico-artesanal/|9a5abbb0b0906955
+cudie|Turrón de catanias dark chocolat|ok|cataleg/turron-de-catania-972af3.jpg|https://www.capraboacasa.com//images/26946780_x.jpg|https://www.capraboacasa.com/es/productdetail/26946780-turron-de-catanias-dark-chocolat-cudie-caja-200-g/|5d51f54169e56c12
+cudie|Turrón de catanias originales|ok|cataleg/turron-de-catania-4ba420.jpg|https://www.capraboacasa.com//images/26946715_x.jpg|https://www.capraboacasa.com/es/productdetail/26946715-turron-de-catanias-originales-cudie-caja-200-g/|77f302c49858a569
+eukarya|Torró de kikos|page: HTTP Error 410: Gone|||https://www.ametllerorigen.com/ca/torro-de-kikos-eukarya-by-lluc-crusellas-200g/59859.html|
+la-fama|Turrón 3 Chocolates|image: site closed after three refusals||https://www.antiuxixona.com/images/productos/la_fama/linea_roja.png|https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/3-chocolates|
+la-fama|Turrón Café|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-cafe-3|
+la-fama|Turrón Chocolate al Cointreau|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-chocolate-al-cointreau|
+la-fama|Turrón Mousse Capuccino|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-mousse-capuccino|
+la-fama|Turrón Mousse de Chocolate|ok|cataleg/turron-mousse-de-528f60.jpg|https://russafasingluten.com/341-large_default/turron-mousse-de-chocolate-sin-gluten-la-fama-150-grs.jpg|https://russafasingluten.com/es/inicio/479-turron-mousse-de-chocolate-sin-gluten-la-fama-150-grs-8410152051461.html|03c5a8f5086458f6
+la-fama|Turrón Mousse de Chocolate con Avellanas|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-mousse-de-chocolate-con-avellanas|
+la-fama|Turrón Natillas con Galletas|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-natillas-galletas|
+la-fama|Turrón Praliné Arroz con Leche|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-praline-arroz-con-leche|
+la-fama|Turrón Praliné Ron con Pasas|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-praline-ron-con-pasas|
+la-fama|Turrón Tarta de Limón|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-tarta-de-limon|
+la-fama|Turrón Tarta de Naranja|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-tarta-de-naranja|
+la-fama|Turrón Tarta de Yema|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-tarta-de-yema|
+la-fama|Turrón Yogur con Fresas y Arándanos|page: site closed after three refusals|||https://www.antiuxixona.com/index.php/productos/la-fama/maestro-turronero/turron-yogur-fresas-arandanos|
+marcona|Torró de crema amb cireres al licor|ok|cataleg/torro-de-crema-am-e65658.jpg|https://www.compraonline.bonpreuesclat.cat/images-v3/dcbcfd72-cf23-44a2-8e14-8a38edd645a3/962396ba-234f-45e6-965d-fba81798cb23/500x500.jpg|https://www.compraonline.bonpreuesclat.cat/products/marcona-torró-de-crema-amb-cireres-al-licor/68386|184b4ae43658ac6c
+marcona|Turrón blando cacahuete miel sal|page: HTTP Error 404: Not Found|||https://www.capraboacasa.com/es/productdetail/26905349-turron-blando-cacahuete-miel-sal-marcona-caja-200-g/|
+sant-tomas|Turrón de neules y choco negro|ok|cataleg/turron-de-neules-5467d9.jpg|https://www.capraboacasa.com//images/27529627_x.jpg|https://www.capraboacasa.com/es/productdetail/27529627-turron-de-neules-y-choco-negro-sant-tomas-tableta-150-g/|3455d62610771969
+torrons-felix|Capritx d'Agramunt|ok|cataleg/capritx-d-agramun-a25c6c.jpg|https://torronsfelix.com/wp-content/uploads/2021/01/torro-autor-capritx-agramunt-torrons-felix-4-copia.jpg|https://torronsfelix.com/producte/capritx-dagramunt/|c0fcdfb4e7730983
+torrons-felix|Lingot de cacau|ok|cataleg/lingot-de-cacau-653ecc.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/lingot-cacau-torrons-felix-torrons-autor-1.jpg|https://torronsfelix.com/producte/lingot-de-cacau/|c201b6bdadc4c02f
+torrons-felix|Lingot de cafè|ok|cataleg/lingot-de-cafe-b6243c.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-autor-lingot-cafe-torrons-felix-agramunt-1.jpg|https://torronsfelix.com/producte/lingot-de-cafe/|0c44116b0247d29b
+torrons-felix|Lingot de macadàmia|ok|cataleg/lingot-de-macadam-19fbd8.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/torro-autor-lingot-macadamia-torrons-felix-agramunt-1.jpg|https://torronsfelix.com/producte/lingot-de-macadamia/|3ee2ee38c87fd4b4
+torrons-felix|Mil fulls d'ametlla|ok|cataleg/mil-fulls-d-ametl-f57742.jpg|https://torronsfelix.com/wp-content/uploads/2020/11/milfulles-1.jpg|https://torronsfelix.com/producte/mil-fulls-dametlla/|70aa188797f9c8e4
+torrons-felix|Torró de pedra seca|ok|cataleg/torro-de-pedra-se-5c04b0.jpg|https://torronsfelix.com/wp-content/uploads/2025/03/torro-pedra-seca-torrons-felix-1.jpg|https://torronsfelix.com/producte/torro-de-pedra-seca/|7045d67eced5c331
+torrons-felix|Zoè|ok|cataleg/zoe-290e34.jpg|https://torronsfelix.com/wp-content/uploads/2015/03/torro-autor-zoe-torrons-felix-agramunt-5.jpg|https://torronsfelix.com/producte/zoe/|a9a75b5e8d6b879b
+pico|Crema de Almendras Sin Azúcar|page: HTTP Error 403: Forbidden|||https://turronpico.com/products/crema-de-almendras-sin-azucar|
+pico|Torta Guirlache con Ajonjolí Calidad Suprema|page: HTTP Error 403: Forbidden|||https://turronpico.com/products/torta-guirlache-con-ajonjoli-calidad-suprema|
+pico|Torta Turrón de Alicante Calidad Suprema|page: HTTP Error 403: Forbidden|||https://turronpico.com/products/torta-turron-de-alicante-calidad-suprema|
+pico|Torta de Chocolate Crujiente con Picolatinas|page: site closed after three refusals|||https://turronpico.com/products/torta-de-chocolate-crujiente-con-picolatinas|
+pico|Torta de Turrón Imperial Sin Azúcar|page: site closed after three refusals|||https://turronpico.com/products/torta-de-turron-imperial-sin-azucar|
+pico|Torta de Turrón de Chocolate con Almendras|page: site closed after three refusals|||https://turronpico.com/products/torta-de-turron-de-chocolate-con-almendras|
+pico|Turrón Guirlache con Ajonjolí Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-guirlache-con-ajonjoli-calidad-suprema|
+pico|Turrón Imperial Sin Azúcar|page: site closed after three refusals|||https://turronpico.com/products/turron-imperial-sin-azucar|
+pico|Turrón a la Piedra Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-a-la-piedra-calidad-suprema|
+pico|Turrón de Alicante Alta Selección|page: site closed after three refusals|||https://turronpico.com/products/turron-de-alicante-alta-seleccion|
+pico|Turrón de Alicante Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-alicante-calidad-suprema|
+pico|Turrón de Chocolate Crujiente|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-crujiente|
+pico|Turrón de Chocolate Crujiente Sin Azúcar|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-crujiente-sin-azucar|
+pico|Turrón de Chocolate Negro Crujiente|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-negro-crujiente|
+pico|Turrón de Chocolate Negro con Almendras Calidad Suprema Hecho a Mano|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-negro-con-almendras-calidad-suprema-hecho-a-mano|
+pico|Turrón de Chocolate Trufado|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-trufado|
+pico|Turrón de Chocolate con Almendras Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-con-almendras-calidad-suprema|
+pico|Turrón de Chocolate con Almendras Sin Azúcar|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-con-almendras-sin-azucar|
+pico|Turrón de Chocolate con Leche y Cacahuete Frito con Miel y Sal|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-con-leche-y-cacahuete-frito-con-miel-y-sal|
+pico|Turrón de Coco Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-coco-calidad-suprema|
+pico|Turrón de Coco bañado al Chocolate|page: site closed after three refusals|||https://turronpico.com/products/turron-de-coco-banado-al-chocolate|
+pico|Turrón de Crema Catalana Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-crema-catalana-calidad-suprema|
+pico|Turrón de Fruta Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-fruta-calidad-suprema|
+pico|Turrón de Jijona Alta Selección|page: site closed after three refusals|||https://turronpico.com/products/turron-de-jijona-alta-seleccion|
+pico|Turrón de Jijona Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-jijona-calidad-suprema|
+pico|Turrón de Jijona Calidad Suprema en Crema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-jijona-calidad-suprema-en-crema|
+pico|Turrón de Mazapán al Brownie|page: site closed after three refusals|||https://turronpico.com/products/turron-de-mazapan-al-brownie|
+pico|Turrón de Nata Nueces Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-nata-nueces-calidad-suprema|
+pico|Turrón de Yema Tostada Alta Selección|page: site closed after three refusals|||https://turronpico.com/products/turron-de-yema-tostada-alta-seleccion|
+pico|Turrón de Yema Tostada Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-de-yema-tostada-calidad-suprema|
+pico|Turrón de Yema Tostada con Naranja|page: site closed after three refusals|||https://turronpico.com/products/turron-de-yema-tostada-con-naranja|
+pico|Turrón Cristal con Frutos Secos Calidad Suprema|page: site closed after three refusals|||https://turronpico.com/products/turron-cristal-con-frutos-secos-calidad-suprema|
+pico|Turrón de Chocolate Crujiente con Galleta María|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-crujiente-con-galleta-maria|
+pico|Turrón de Chocolate al Whisky|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-al-whisky|
+pico|Turrón de Chocolate con Guindas al Licor|page: site closed after three refusals|||https://turronpico.com/products/turron-de-chocolate-con-guindas-al-licor|
+pico|Turrón de Cristal Calidad Suprema Hecho a Mano|page: site closed after three refusals|||https://turronpico.com/products/turron-de-cristal-calidad-suprema-hecho-a-mano|
+lacasa|Guirlache de Aragón Almendra tostada al punto de caramelo con anises|page: HTTP Error 403: Forbidden|||https://www.tienda.lacasa.es/products/guirlache-de-aragon-almendra-tostada-al-punto-de-caramelo-con-anises|
+lacasa|Torta turrón Crujiente|page: HTTP Error 403: Forbidden|||https://www.tienda.lacasa.es/products/lacasa-torta-turron-crujiente|
+lacasa|Turrón Blando Lacasa|page: HTTP Error 403: Forbidden|||https://www.tienda.lacasa.es/products/turron-blando-lacasa|
+lacasa|Turrón Crujiente de Chocolate con Leche con Lacasitos Frozen|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/lacasitos-turron-chocolate-blanco-con-aroma-de-besito-fini-copia|
+lacasa|Turrón Duro Lacasa|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-duro-lacasa|
+lacasa|Turrón crujiente de Chocolate con Lacasitos|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-crujiente-de-chocolate-con-lacasitos|
+lacasa|Turrón de Chocolate con Cacahuete Eagle|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-con-cacahuete-eagle|
+lacasa|Turrón de Chocolate y Almendras|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-almendras|
+lacasa|Turrón de Chocolate y Coco|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-coco|
+lacasa|Turrón de Chocolate y Trufa|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-trufa|
+lacasa|Turrón de Crema Catalana|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-crema-catalana|
+lacasa|Turrón de Mazapán de Nata con Nueces|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-mazapan-de-nata-con-nueces|
+lacasa|Lacasitos turrón chocolate blanco con aroma de besito FINI|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/lacasitos-turron-chocolate-blanco-con-aroma-de-besito-fini|
+lacasa|Turrón Chocolate Negro con Limoncello Villa Masa|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-chocolate-negro-con-limoncello-villa-masa|
+lacasa|Turrón Chocolate Negro y Yemas de Santa Teresa|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-chocolate-negro-y-yemas-de-santa-teresa|
+lacasa|Turrón De Chocolate Estilo Dubái De Pistacho Y Kataifi|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-estilo-dubai-de-pistacho-y-kataifi|
+lacasa|Turrón de Arroz con leche|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-arroz-con-leche|
+lacasa|Turrón de Chocolate y Arándanos|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-arandanos|
+lacasa|Turrón de Chocolate y Café|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-cafe|
+lacasa|Turrón de Chocolate y Naranja|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-naranja|
+lacasa|Turrón de Chocolate y Piña|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-chocolate-y-pina|
+lacasa|Turrón de Milhojas de Nata|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-milhojas-de-nata|
+lacasa|Turrón de Nata y Café|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-nata-y-cafe|
+lacasa|Turrón de Nata y Fresa|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-nata-y-fresa|
+lacasa|Turrón de Tres Chocolates|page: site closed after three refusals|||https://www.tienda.lacasa.es/products/turron-de-tres-chocolates|
+delaviuda|Turrón blando|page: robots|||https://delaviuda.com/en/product/tender-turron/|
+delaviuda|Turrón duro|page: robots|||https://delaviuda.com/producto/turron-duro/|
+delaviuda|Torta Imperial|page: robots|||https://delaviuda.com/producto/torta-imperial/|
+delaviuda|Turrón Chocolate con Almendras|page: site closed after three refusals|||https://delaviuda.com/producto/turron-chocolate-con-almendras/|
+delaviuda|Turrón Cremoso de Avellanas|page: site closed after three refusals|||https://delaviuda.com/producto/turron-cremoso-de-avellanas/|
+delaviuda|Turrón de yema tostada|page: site closed after three refusals|||https://delaviuda.com/en/product/toasted-yolk-turron/|
+delaviuda|Turrón frutas|page: site closed after three refusals|||https://delaviuda.com/producto/turron-frutas/|
+delaviuda|Turrón nata nuez|page: site closed after three refusals|||https://delaviuda.com/producto/turron-nata-nuez/|
+delaviuda|Turrón Galleta caramelizada|page: site closed after three refusals|||https://delaviuda.com/producto/turron-galleta-caramelizada/|
+delaviuda|Turrón Mousse de Chocolate|page: site closed after three refusals|||https://delaviuda.com/producto/turron-mousse-de-chocolate/|
+delaviuda|Turrón Ron con Pasas|page: site closed after three refusals|||https://delaviuda.com/producto/turron-ron-con-pasas/|
+delaviuda|Turrón Tres Chocolates|page: site closed after three refusals|||https://delaviuda.com/producto/turron-tres-chocolates/|
+delaviuda|Turrón Yogu-Fresa|page: site closed after three refusals|||https://delaviuda.com/producto/turron-yogu-fresa/|
+delaviuda|Turrón chocolate blanco sabor Chocobom|page: site closed after three refusals|||https://delaviuda.com/producto/turron-chocolate-blanco-sabor-chocobom/|
+delaviuda|Turrón de Cacaolat|page: site closed after three refusals|||https://delaviuda.com/producto/turron-de-cacaolat/|
+delaviuda|Turrón estilo chocolate de Dubai|page: site closed after three refusals|||https://delaviuda.com/producto/turron-estilo-chocolate-de-dubai/|
+carrefour|Turrón crema de cacahuete sin gluten (Carrefour Extra)|image: robots||https://dx7csy7aghu7b.cloudfront.net/prods/7539443.webp?v=2|https://finditapp.es/product/7539443/turron-crema-de-cacahuete-extra-carrefour-sin-gluten-200-g|
+carrefour|Turrón trufado de chocolate con guindas al licor sin gluten (Carrefour Extra)|image: robots||https://dx7csy7aghu7b.cloudfront.net/prods/7538845.webp?v=2|https://finditapp.es/product/7538845/turron-trufado-de-chocolate-con-guindas-al-licor-carrefour-sin-gluten-200-g|
+carrefour|Turrón trufado de crema catalana sin gluten|image: robots||https://dx7csy7aghu7b.cloudfront.net/prods/7538834.webp?v=2|https://finditapp.es/product/7538834/turron-trufado-de-crema-catalana-carrefour-sin-gluten-200-g|
+carrefour|Turrón trufado de fresas del bosque sin gluten|image: site closed after three refusals||https://dx7csy7aghu7b.cloudfront.net/prods/7539198.webp?v=2|https://finditapp.es/product/7539198/turron-trufado-de-fresas-del-bosque-carrefour-sin-gluten-200-g|
+carrefour-sensation|Turrón Tokyo stile matcha|image: site closed after three refusals||https://dx7csy7aghu7b.cloudfront.net/prods/383062.webp?v=2|https://finditapp.es/product/383062/turron-tokyo-stile-matcha-carrefour-sensation-150-g|
+carrefour-sensation|Turrón blando sin gluten|image: site closed after three refusals||https://dx7csy7aghu7b.cloudfront.net/prods/362165.webp?v=2|https://finditapp.es/product/362165/turron-blando-carrefour-sensation-sin-gluten-250-g|
+carrefour-sensation|Turrón carrot cake|image: site closed after three refusals||https://dx7csy7aghu7b.cloudfront.net/prods/374219.webp?v=2|https://finditapp.es/product/374219/turron-carrot-cake-carrefour-sensation-150-g|
+eroski|Turrón cremoso de almendras|ok|cataleg/turron-cremoso-de-8c3fc2.jpg|https://supermercado.eroski.es/images/26091561_x.jpg|https://quefalta.es/supermercados/eroski/p/turron-cremoso-de-almendras-eroski-caja-150-g/|cad56443cb3f21c5
+eroski|Turrón de chocolate con cacahuete frito|ok|cataleg/turron-de-chocola-e372c1.jpg|https://supermercado.eroski.es/images/25494436_x.jpg|https://quefalta.es/supermercados/eroski/p/turron-de-chocolate-con-cacahuete-frito-eroski-tableta-250-g/|96b77c464de64846
+eroski|Turrón de chocolate con leche y pistacho|ok|cataleg/turron-de-chocola-b9a588.jpg|https://supermercado.eroski.es/images/27248947_x.jpg|https://quefalta.es/supermercados/eroski/p/turron-de-chocolate-con-leche-y-pistacho-eroski-tableta-150-g/|980cdb2c29b8bd34
+eroski|Turrón imperial sin azúcar|ok|cataleg/turron-imperial-s-97129a.jpg|https://supermercado.eroski.es/images/696997_x.jpg|https://quefalta.es/supermercados/eroski/p/turron-imperial-sin-azucar-eroski-caja-200-g/|e293de6bebe97721
+lacasa|Lacasitos Torró cruixent de xocolata amb dragees|ok|cataleg/lacasitos-torro-c-7c27d2.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/291742_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-de-chocolate-crujiente-lacasitos-lacasa-200-g/|9e14929ceca43b7e
+lacasa|Torró de xocolata i festuc Dubai|ok|cataleg/torro-de-xocolata-5c0944.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/607929_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-de-chocolate-estilo-dubai-con-pistacho-y-kataifi-lacasa-premier-225-g/|559dff1cbd47d4fd
+pico|Torró de crema cremada sense sucre afegit|ok|cataleg/torro-de-crema-cr-95a729.jpg|https://turronesydulces.com/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/s/i/sin-azucar-crema-catalana.png|https://turronesydulces.com/turron-crema-catalana-pico-sin-azucares-200grs.html|9f2cc2a7ee86ad23
+virginias|Torró de coco banyat en xocolata sense sucre|ok|cataleg/torro-de-coco-ban-2b5076.jpg|https://virginias.es/wp-content/uploads/2025/11/F_coco-bombon-0azucar.png|https://virginias.es/producto/turron-coco-bombon-0-azucares-anadidos-virginias/|fc7c45540c885bc4
+virginias|Torró de crema catalana sense sucres afegits|ok|cataleg/torro-de-crema-ca-b71e1b.jpg|https://virginias.es/wp-content/uploads/2025/11/3D_F_CREMA_CATALANA_0SUCRE_BG_VG_200G_ESPENGFRACAT_912039.png|https://virginias.es/producto/turron-de-crema-catalana-0-azucares-anadidos-virginias/|c08421964f7cdaf1
+virginias|Torró trufat de cireres al licor sense sucres afegits|ok|cataleg/torro-trufat-de-c-019a3b.jpg|https://virginias.es/wp-content/uploads/2025/11/3D_F_GUINDAS_CHOCO_LICOR_0SUCRE_BG_VG_200G_ESPENGFRACAT_912038.png|https://virginias.es/producto/turron-trufado-con-guindas-al-licor-0-azucares-anadidos-virginias/|c265528921b64c80
+virginias|Turrón blando 0% sin azúcares añadidos|ok|cataleg/turron-blando-0-s-100ee5.jpg|https://virginias.es/wp-content/uploads/2025/11/F_blando-almendra-0azucar.png|https://virginias.es/producto/turron-blando-0-azucares-anadidos-virginias/|06bec433c45ada94
+virginias|Turrón de yema tostada 0% sin azúcar|ok|cataleg/turron-de-yema-to-f15374.jpg|https://virginias.es/wp-content/uploads/2025/11/F_yema-tostada-0azucar.png|https://virginias.es/producto/turron-de-yema-0-azucares-anadidos-virginias/|d433c321fec93376
+alemany|Torró bombó amb ametlla Km0|rejected: wrong product||https://alemany.com/wp-content/uploads/alemany-torrons-bombo-ametlla-dest.jpg|https://alemany.com/producte/torro-bombo-ametlla/|f79d9d71b6d3ea01
+alemany|Torró crocant Km0|rejected: wrong product||https://alemany.com/wp-content/uploads/alemany-torrons-crocant-dest.jpg|https://alemany.com/producte/torro-crocant/|7615430ca8f00b09
+alemany|Torró de crema torrada Km0|rejected: wrong product||https://alemany.com/wp-content/uploads/alemany-torrons-crema-torrada-dest.jpg|https://alemany.com/producte/torro-crema-torrada/|b9aad7e8cd62bf81
+alemany|Torró dur Km0|rejected: wrong product||https://alemany.com/wp-content/uploads/alemany-torrons-dur-dest.jpg|https://alemany.com/producte/torro-dur/|54cfccacc5f8b9e2
+alemany|Torró tou Km0|rejected: wrong product||https://alemany.com/wp-content/uploads/alemany-torrons-tou-dest.jpg|https://alemany.com/producte/torro-tou/|b70e2a2352d1aa43
+coloma-garcia|Turrón de Chocolate al Fondant Artesanal con Almendras|rejected: wrong product||https://turronesydulces.com/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/t/u/turron-de-chocolate-fondant-con-almendras-delicatessen-300g.jpg|https://turronesydulces.com/turron-de-chocolate-fondant-con-almendras-delicatessen-300g.html|c68442a7732ce44d
+simon-coll|Torró de xocolata 70% al marc de cava|no image on page|||https://www.simoncoll.com/cat/torro-xocolata-70-cacau-al-marc-de-cava-250g/p|
+simon-coll|Torró de xocolata 70% amb avellana|no image on page|||https://www.simoncoll.com/cat/torro-xocolata-70-amb-avellanes-senceres-250g/p|
+simon-coll|Torró de xocolata amb llet i ametlles|no image on page|||https://www.simoncoll.com/cat/torro-xocolata-amb-llet-ametlles-senceres-250g/p|
+simon-coll|Torró de xocolata amb llet i avellanes|no image on page|||https://www.simoncoll.com/cat/torro-xocolata-amb-llet-avellanes-senceres-250g/p|
+simon-coll|Torró de xocolata amb llet i nous|no image on page|||https://www.simoncoll.com/cat/torro-de-xocolata-amb-llet-i-nous-250g/p|
+simon-coll|Torró de xocolata negra 70% amb ametlles|no image on page|||https://www.simoncoll.com/cat/torro-xocolata-70-amb-ametlles-senceres-250g/p|
+simon-coll|Torró xocolata amb llet i galeta cruixent|no image on page|||https://www.simoncoll.com/cat/torro-xocolata-amb-llet-i-galeta-cruixent-250g/p|
+el-almendro|Turrón con sabor a palomitas|ok|cataleg/turron-con-sabor-a4e448.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/755245_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-de-chocolate-con-palomitas-risi-el-almendro-140-g/|e593789b6f2c6ef8
+el-almendro|Turrón con sabor a tigretón|ok|cataleg/turron-con-sabor-8c2ee5.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/755237_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-de-chocolate-sabor-a-pastel-tigreton-el-almendro-147-g/|3f3b5dec1fd295dd
+lacasa|Lacasitos Torró de xocolata Frozen|ok|cataleg/lacasitos-torro-d-965e32.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/753756_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-crujiente-de-chocolate-con-leche-relleno-de-lacasitos-disney-frozen-sin/|379beb256b3c14e1
+suchard|turrón de chocolate blanco con Lotus Biscoff|ok|cataleg/turron-de-chocola-9fa56e.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/755622_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-de-chocolate-blanco-con-galleta-biscoff-suchard-230-g/|06a629d6fa90fbae
+suchard|turrón de chocolate crujiente con galleta Oreo Calidad Suprema|ok|cataleg/turron-de-chocola-76169d.jpg|https://static.carrefour.es/hd_1500x_/img_pim_food/479572_00_1.jpg|https://quefalta.es/supermercados/carrefour/p/turron-de-chocolate-con-trocitos-de-galleta-suchard-oreo-230-g/|29f1458d267e6ab4
+virginias|Torró de Chesse Cake|ok|cataleg/torro-de-chesse-c-bd539e.jpg|https://virginias.es/wp-content/uploads/2025/11/F_cheescake-0azucar.png|https://virginias.es/producto/turron-cheesecake-0-azucares-anadidos-virginias/|c9f13c196dcbd77e
+virginias|Torró de Tiramisú|ok|cataleg/torro-de-tiramisu-1c69e3.jpg|https://virginias.es/wp-content/uploads/2025/11/F_tiramisu-turron-0azucar.png|https://virginias.es/producto/turron-de-tiramisu-0-azucares-anadidos-virginias/|e935fb10cab2d797
+simon-coll|Torró de xocolata amb llet i Cointreau|no image on page|||https://www.simoncoll.com/cat/torro-xocolata-amb-llet-i-cointreau-250g/p|
+consum|Turrón Alicante Suprema|ok|cataleg/turron-alicante-s-d6e7ea.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7273134_001.jpg?t=20261024130005|https://quefalta.es/supermercados/consum/p/turron-alicante-suprema-250-gr/|15237faa5318edaa
+consum|Turrón Choco Blanco Crujiente|ok|cataleg/turron-choco-blan-08bf98.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7417467_001.jpg?t=20261024130006|https://quefalta.es/supermercados/consum/p/turron-choco-blanco-crujiente-250-gr/|9e0034c62ba93eba
+consum|Turrón Chocolate Crujiente|ok|cataleg/turron-chocolate-62895d.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7414105_001.jpg?t=20261024130006|https://quefalta.es/supermercados/consum/p/turron-chocolate-crujiente-250-gr/|06640539f14a47f6
+consum|Turrón Coco|ok|cataleg/turron-coco-8719c8.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7292878_001.jpg?t=20261024130006|https://quefalta.es/supermercados/consum/p/turron-coco-250-gr/|83661bbd54d18729
+consum|Turrón Crema Almendra sin Azúcar|ok|cataleg/turron-crema-alme-745d93.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7035921_001.jpg?t=20261024130005|https://quefalta.es/supermercados/consum/p/turron-crema-almendra-sin-azucar-200-gr/|d8a7ed9a53cf2761
+consum|Turrón de Café Praliné|ok|cataleg/turron-de-cafe-pr-79cd5f.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7462257_001.jpg?t=20261024130007|https://quefalta.es/supermercados/consum/p/turron-de-cafe-praline-150-gr/|58eb46b732f764c3
+consum|Turrón de Chocolate con Almendras|ok|cataleg/turron-de-chocola-36ac94.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7036044_001.jpg?t=20261024130005|https://quefalta.es/supermercados/consum/p/turron-de-chocolate-con-almendras-200-gr/|cc717cb943ee7a28
+consum|Turrón Fruta|ok|cataleg/turron-fruta-dd745e.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7292873_001.jpg?t=20261024130006|https://quefalta.es/supermercados/consum/p/turron-fruta-250-gr/|f27cd1e456dc21f7
+consum|Turrón Imperial sin Azúcar|ok|cataleg/turron-imperial-s-cb37da.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7035918_001.jpg?t=20261024130005|https://quefalta.es/supermercados/consum/p/turron-imperial-sin-azucar-200-gr/|4a5422e77122080a
+consum|Turrón Jijona Suprema|ok|cataleg/turron-jijona-sup-5ab500.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7273139_001.jpg?t=20261024130005|https://quefalta.es/supermercados/consum/p/turron-jijona-suprema-250-gr/|b3c1e2e85cf7b394
+consum|Turrón Nata-Nueces|ok|cataleg/turron-nata-nuece-b24084.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7292865_001.jpg?t=20261024130006|https://quefalta.es/supermercados/consum/p/turron-nata-nueces-250-gr/|8eb1383aa664a296
+consum|Turrón Praliné Tres Chocolates y Galleta|ok|cataleg/turron-praline-tr-babb31.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7481914_001.jpg?t=20261024130007|https://quefalta.es/supermercados/consum/p/turron-praline-tres-chocolates-y-galleta-150-gr/|cc47dd47ab21de02
+consum|Turrón Trufa Praliné|ok|cataleg/turron-trufa-pral-bac64b.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7462265_001.jpg?t=20261024130007|https://quefalta.es/supermercados/consum/p/turron-trufa-praline-150-gr/|35cf3cb1fb32278a
+consum|Turrón Yema Tostada|ok|cataleg/turron-yema-tosta-f34f18.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7292860_001.jpg?t=20261024130006|https://quefalta.es/supermercados/consum/p/turron-yema-tostada-250-gr/|9f9134fc05c4d414
+consum|Turrón Yema Tostada Premium|ok|cataleg/turron-yema-tosta-e98d21.jpg|https://cdn-consum.aktiosdigitalservices.com/tol/consum/media/product/img/300x300/7379233_001.jpg?t=20261024130006|https://quefalta.es/supermercados/consum/p/turron-yema-tostada-premium-250-gr/|9e12c95ed957bf77
+consum|Turrón Nata Nueces sin Azúcar|no image on page|||https://tienda.consum.es/es/p/turron-nata-nueces-sin-azucar/7056351|
+bonpreu|Torró artesà dur|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-artesano-duro-0-3kg/|
+bonpreu|Torró artesà tou|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-artesano-blando-0-3kg/|
+bonpreu|Torró cruixent de xocolata amb llet|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-crujiente-de-chocolate-con-leche-0-2kg/|
+bonpreu|Torró cruixent de xocolata blanca|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-crujiente-de-chocolate-blanco-0-25kg/|
+bonpreu|Torró cruixent de xocolata negra|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-crujiente-de-chocolate-negro-0-25kg/|
+bonpreu|Torró d'Alacant|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-de-alicante-0-25kg/|
+bonpreu|Torró de Xixona|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-de-jijona-0-25kg/|
+bonpreu|Torró de coco|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-de-coco-0-25kg/|
+bonpreu|Torró de fruita|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-de-fruta-0-25kg/|
+bonpreu|Torró de nata i nous|no image on page|||https://quefalta.es/supermercados/esclat/p/bonpreu-turron-de-nata-y-nueces-0-25kg/|
+flor-de-navidad|Turrón de pistacho|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/6014061_pack_0_0_es_es_turron_pistacho_2026_cw38.png?wid=400&fmt=webp|https://quefalta.es/supermercados/aldi/p/turron-de-pistacho-150-g-unidad/|
+flor-de-navidad|Turrón cheesecake|image: robots||https://prd.an-pcm.com/dam/asset-migration/IMA/products/11/11_43/6013024_pack_1_1_es_es_turron_specul_cheese_cake_145g_2025_cw36.png?wid=400&fmt=webp|https://quefalta.es/supermercados/aldi/p/turron-cheesecake-145-g-unidad/|
+favorina|Turrón blando artesanal|rejected: too small to tell from Turrón calidad suprema||https://www.lidl.es/assets/gcpa9659a8a084546638561b3355d3ef779.jpg|https://www.lidl.es/p/favorina-turron-blando-artesanal/p11138923|ee921de1cb529f37
+favorina|Turrón de chocolate trufa|page: HTTP Error 404: Not Found|||https://www.lidl.es/p/favorina-turron-de-chocolate-trufa/p11139264|
+favorina|Turrón crujiente de chocolate con leche|page: HTTP Error 404: Not Found|||https://www.lidl.es/p/favorina-turron-crujiente-de-chocolate-con-leche-clasico/p11035779|
+favorina|Turrón crujiente de chocolate negro con aceite de oliva virgen extra y sal|ok|cataleg/turron-crujiente-d14798.jpg|https://www.lidl.es/assets/gcp1688ba32ad2d488ea7c5093590d2a4b1.png|https://www.lidl.es/p/favorina-turron-crujiente-con-aceite-y-sal/p11323981|5393ec693aa32d73
+favorina|Turrón de almendra y pistacho|ok|cataleg/turron-de-almendr-c0e9d3.jpg|https://www.lidl.es/assets/gcp7216c5e1272147a29294d255358eea00.png|https://www.lidl.es/p/favorina-turron-duro-de-almendra-y-pistacho/p11113491|1fc8a45f911392ae
+favorina|Turrón de yema tostada|ok|cataleg/turron-de-yema-to-b47133.jpg|https://www.lidl.es/assets/gcp5a17f2fe2a2b49a8ae251846c3a90d1b.png|https://www.lidl.es/p/favorina-turron-de-yema-tostada/p11031895|7106c78fcca63f9d
+favorina|Turrón de yema artesanal con un toque de naranja|page: HTTP Error 404: Not Found|||https://www.lidl.es/es/turron-de-yema-tostada-con-naranja/p74658|

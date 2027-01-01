@@ -11,32 +11,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, follow">
     <title>alguna cosa ha fallat - torrorèndum</title>
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
+    {{ template "head-assets" }}
   </head>
   <body>
       {{ template "header" . }}
-      <div id="main-content">
-          <div id="content-page-container">
-              <div class="content-masthead">
-                  <span class="content-eyebrow">Error</span>
-                  <h1 class="content-title">Alguna cosa ha fallat</h1>
-                  <p class="content-subtitle">
+      <main id="main-content" tabindex="-1">
+          <div class="wrap page">
+              <div class="page__head"><div>
+                  <h1 class="display display--l">Alguna cosa ha fallat</h1>
+                  <p class="lead">
                       No hem pogut carregar aquesta pàgina. Torna-ho a provar d'aquí a un
-                      moment, o torna a l'inici.
-                  </p>
-              </div>
-              <div class="content-body">
-                  <p>
-                      <a href="/">Torna a l'inici</a> ·
-                      <a href="/ranquing-de-torrons">Rànquing de torrons</a> ·
-                      <a href="/classes">Vota</a>
-                  </p>
-              </div>
+                      moment, o torna a l'inici.</p>
+              </div></div>
+              <a class="button" href="/">Torna a l'inici</a>
+              <nav aria-label="Més pàgines"><a class="link" href="/tipus/tou">Rànquings</a></nav>
           </div>
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -49,34 +39,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, follow">
     <title>pàgina no trobada - torrorèndum</title>
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
+    {{ template "head-assets" }}
   </head>
   <body>
       {{ template "header" . }}
-      <div id="main-content">
-          <div id="content-page-container">
-              <div class="content-masthead">
-                  <span class="content-eyebrow">404</span>
-                  <h1 class="content-title">Pàgina no trobada</h1>
-                  <p class="content-subtitle">
+      <main id="main-content" tabindex="-1">
+          <div class="wrap page">
+              <div class="page__head"><div>
+                  <h1 class="display display--l">Pàgina no trobada</h1>
+                  <p class="lead">
                       Aquesta pàgina no existeix (o el torró s'ha acabat). Prova amb
-                      alguna d'aquestes:
-                  </p>
-              </div>
-              <div class="content-body">
-                  <p>
-                      <a href="/">Inici</a> ·
-                      <a href="/ranquing-de-torrons">Rànquing de torrons</a> ·
-                      <a href="/classes">Vota duels</a> ·
-                      <a href="/tipus-de-torrons">Tipus de torrons</a> ·
-                      <a href="/sobre">Sobre el projecte</a>
-                  </p>
-              </div>
+                      alguna d'aquestes:</p>
+              </div></div>
+              <a class="button" href="/">Torna a l'inici</a>
+              <nav aria-label="Més pàgines"><a class="link" href="/tipus/tou">Rànquings</a></nav>
           </div>
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>

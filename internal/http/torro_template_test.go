@@ -21,12 +21,12 @@ func TestTorroTemplateJSONLD(t *testing.T) {
 	}
 
 	full := TorroDetail{
-		Id: "42", Name: `Torró "Únic" & Fi`, Image: "u.webp", Rating: 1600,
+		Id: "42", Name: `Torró "Únic" & Fi`, Image: "u.webp",
 		HasDescription: true, Description: `Amb ametlla i "mel" d'Alcarria`,
 		HasWeight: true, Weight: "300g",
-		TypeName: "torró tou", TypePath: "/tipus/tou",
+		BrandName: "Torrons Vicens", Kind: "Torró tou", TypeId: "tou",
 	}
-	minimal := TorroDetail{Id: "43", Name: "Torró Nu", Image: "n.webp", Rating: 1500}
+	minimal := TorroDetail{Id: "43", Name: "Torró Nu", Image: "n.webp"}
 
 	re := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`)
 

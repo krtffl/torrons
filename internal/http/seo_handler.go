@@ -93,13 +93,13 @@ func llmsTxt(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, `# Torrorèndum
 
 > Torrorèndum is an independent fan project, not an official Torrons Vicens
-> property. It lets visitors vote head-to-head on torró products, see ELO-based
-> rankings, and follow a single-elimination bracket to a season champion.
+> property. It lets visitors vote head-to-head on torró products, see who
+> would win how many duels out of ten, and follow a single-elimination bracket to a season champion.
 
 ## Key pages
 
-- [Inici](https://torro.cat/): homepage, how the game works.
-- [Rànquing de torrons](https://torro.cat/ranquing-de-torrons): the public community ranking — overall top torrons plus per-category leaders, ELO-based, with total vote counts and an updated date. Best page to cite for "which torró is best according to public votes".
+- [Inici](https://torro.cat/): homepage: a duel to vote on and who is winning.
+- [Rànquing de torrons](https://torro.cat/ranquing-de-torrons): the public community ranking — overall top torrons plus per-category leaders, as duels each torró would win out of ten against an average one, with total vote counts and an updated date. Best page to cite for "which torró is best according to public votes".
 - [Els millors torrons Vicens](https://torro.cat/millors-torrons-vicens): buying-guide view of the same votes — top 10 plus the leader of each category.
 - [El millor torró de xocolata](https://torro.cat/millor-torro-de-xocolata): the chocolate category's full standings by votes.
 - [Torrons d'Albert Adrià](https://torro.cat/torrons-albert-adria): the Adrià Natura line (Albert Adrià × Torrons Vicens) ranked by votes.
@@ -108,9 +108,9 @@ func llmsTxt(w http.ResponseWriter, r *http.Request) {
 - Flavour pages compare one flavour across every brand, with prices: https://torro.cat/sabors/{slug}, where slug is dubai, tiramisu, formatge, cafe, taronja, crema-catalana or sense-sucre.
 - [Categories](https://torro.cat/classes): the voting categories (arenas).
 - [Premsa i dades](https://torro.cat/premsa): public aggregate stats, free to cite with attribution to torro.cat.
-- Product pages live at https://torro.cat/torro/{id} — one per torró, with photo, brand, supermarket, price when known and ranking position.
+- Product pages live at https://torro.cat/torro/{id} — one per torró, with photo, type, brand, supermarket, price when known, duels it would win out of ten and ranking position.
 - [Advent](https://torro.cat/advent): daily advent-calendar duel.
-- [Sobre Torrorèndum](https://torro.cat/sobre): About/FAQ - what the project is, how voting and ELO ranking work, why it isn't official.
+- [Sobre Torrorèndum](https://torro.cat/sobre): About/FAQ - what the project is, how voting and the ranking work, why it isn't official.
 - [IGP del Torró d'Agramunt](https://torro.cat/torro-agramunt-igp): explainer of the EU Protected Geographical Indication.
 - [Torró d'Agramunt vs Torró de Xixona](https://torro.cat/torro-agramunt-vs-xixona): neutral comparison of the two regional traditions.
 - [Tipus de torrons](https://torro.cat/tipus-de-torrons): glossary of common torró variety names.

@@ -47,18 +47,6 @@ var editions = []edition{
 	},
 }
 
-// closedEditionAt returns the last played season's edition once its vote has
-// closed, nil before that and from November, when the next season starts. Voting itself never
-// closes; pages use this to say so.
-func closedEditionAt(now time.Time) *edition {
-	for i := range editions {
-		if ed := &editions[i]; ed.Year == lastSeasonYearAt(now) && !now.Before(ed.Cutoff) {
-			return ed
-		}
-	}
-	return nil
-}
-
 // editionTopBrands caps the brand table: the edition is a summary, the full
 // league lives at /marques.
 const editionTopBrands = 10
@@ -73,6 +61,8 @@ type EditionType struct {
 	Rows []ProductRow
 	// Tie is true when the top two are within the margin of error.
 	Tie bool
+	// Podium is Rows as drawn.
+	Podium TopCard
 }
 
 // EditionContent is the payload for edition.html.
@@ -97,6 +87,9 @@ type EditionContent struct {
 	Brands []BrandRow
 	Supers []BrandRow
 	Types  []EditionType
+	// BrandTable and SuperTable are the same leagues as drawn.
+	BrandTable RankTable
+	SuperTable RankTable
 	// BrandTie / SuperTie flag a technical tie at the top of each league.
 	BrandTie bool
 	SuperTie bool
@@ -214,7 +207,28 @@ func (h *Handler) closedStandings(ctx context.Context, ed edition, now time.Time
 	if err := json.Unmarshal(saved, s); err != nil {
 		return nil, false, fmt.Errorf("edition %d: reading saved standings: %w", ed.Year, err)
 	}
+	s.completeOlder()
 	return s, true, nil
+}
+
+// completeOlder fills in what standings saved by a release without "duels won
+// out of ten" lack: the type means, and each brand's best product and the
+// technical ties as today's rules read them. Scores and order stay as saved.
+func (s *leagueSnapshot) completeOlder() {
+	if len(s.Products) == 0 || s.Products[0].TypeMean != 0 {
+		return
+	}
+	setTypeMeans(s.Products)
+	if s.Tables == nil {
+		return
+	}
+	best := bestByBrand(s.Products)
+	for _, rows := range [][]BrandRow{s.Tables.Brands, s.Tables.Supers} {
+		for i := range rows {
+			rows[i].Best = best[rows[i].Brand.Id]
+		}
+	}
+	s.Tables.BrandTie, s.Tables.SuperTie = topTie(s.Tables.Brands), topTie(s.Tables.Supers)
 }
 
 // editionSaved reports whether the final standings are saved and loaded.
@@ -291,11 +305,13 @@ func buildEditionTables(s *leagueSnapshot) *editionTables {
 		Supers: buildBrandLeague(s.Products, s.Brands, domain.BrandKindOwnBrand),
 		Types:  slices.Clone(arenaTypes),
 	}
-	tie := func(rows []BrandRow) bool {
-		return len(rows) > 1 && !rows[1].LowData() && brandsTooClose(rows[0], rows[1])
-	}
-	t.BrandTie, t.SuperTie = tie(t.Brands), tie(t.Supers)
+	t.BrandTie, t.SuperTie = topTie(t.Brands), topTie(t.Supers)
 	return t
+}
+
+// topTie reports whether the top two brands are too close to call.
+func topTie(rows []BrandRow) bool {
+	return len(rows) > 1 && !rows[0].LowData() && !rows[1].LowData() && brandsTooClose(rows[0], rows[1])
 }
 
 func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) EditionContent {
@@ -328,25 +344,28 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 		c.Brands = c.Brands[:editionTopBrands]
 	}
 	c.Supers, c.SuperTie = tables.Supers, tables.SuperTie
+	c.BrandTable = brandTable(c.Brands, lang)
+	c.SuperTable = brandTable(c.Supers, lang)
 
 	for _, id := range tables.Types {
 		t := s.productType(id)
 		if t == nil {
 			continue
 		}
-		rows := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Type == id })
+		rows := s.ofType(id)
 		if len(rows) == 0 {
 			continue
 		}
-		et := EditionType{Id: id, Name: shortName(t.NameCa)}
+		et := EditionType{Id: id, Name: typeOf(id, t.NameCa).Singular}
 		if es {
 			et.Name = shortName(t.NameEs)
 		}
-		et.Tie = len(rows) > 1 && !rows[1].LowData() && tooClose(rows[0].ProductStanding, rows[1].ProductStanding)
+		et.Tie = len(rows) > 1 && !rows[0].LowData() && !rows[1].LowData() && tooClose(rows[0].ProductStanding, rows[1].ProductStanding)
 		if len(rows) > editionTopPerType {
 			rows = rows[:editionTopPerType]
 		}
 		et.Rows = rows
+		et.Podium = editionPodium(et, es)
 		c.Types = append(c.Types, et)
 	}
 
@@ -361,7 +380,7 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 	}
 	c.Lead = editionLead(c, es)
 	c.Share = ShareBar{URL: siteBaseURL + c.Path, Lang: lang}
-	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=2", ed.Year, lang)
+	c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s.png?v=3", ed.Year, lang)
 	if !live {
 		// The live card says when voting closes.
 		c.OGImage = fmt.Sprintf("/public/assets/og/nadal-%d-%s-tancada.png", ed.Year, lang)
@@ -377,6 +396,26 @@ func buildEdition(ed edition, lang string, live bool, s *leagueSnapshot) Edition
 		c.Share.Text = fmt.Sprintf("Els millors torrons de Nadal %d, segons %s duels", ed.Year, thousands(s.Duels))
 	}
 	return c
+}
+
+func editionPodium(t EditionType, es bool) TopCard {
+	card := TopCard{Title: "Millor " + lowerFirst(t.Name), TypeId: t.Id, Path: "/tipus/" + t.Id, More: "Rànquing complet"}
+	if es {
+		card.Title, card.More = "Mejor "+lowerFirst(t.Name), "Ranking completo"
+	}
+	switch {
+	case t.Tie && es:
+		card.Tie = "Empate técnico"
+	case t.Tie:
+		card.Tie = "Empat tècnic"
+	}
+	for _, p := range t.Rows {
+		card.Rows = append(card.Rows, TopRow{
+			Title: p.BrandName, Sub: p.Name, Path: "/torro/" + p.Id,
+			Wins: p.WinsInTen(), Provisional: p.LowData(),
+		})
+	}
+	return card
 }
 
 // editionLead is the direct answer the page opens with: the best brand and

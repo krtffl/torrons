@@ -8,15 +8,13 @@
     <!-- Primary Meta Tags -->
     <title>torrorèndum {{ seasonYear }} - vota el millor torró</title>
     <meta name="title" content="Torrorèndum {{ seasonYear }} - Vota el millor torró">
-    <meta name="description" content="participa al torrorèndum {{ seasonYear }}! vota i escull els teus torrons favorits. compara, vota i descobreix els millors torrons amb el teu ranking personalitzat.">
+    <meta name="description" content="dos torrons, tries el que t'agrada més. amb els vots de tothom ordenem tots els torrons, de supermercat i d'obrador, i saps quin és el millor de nadal {{ seasonYear }}.">
     <meta name="keywords" content="torrons, torró, votació, Nadal, torrons artesans, torrorèndum, millor torró, torrons {{ seasonYear }}">
     <meta name="author" content="Torrorèndum">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://torro.cat/">
 
-    <!-- Structured data: this is an independent fan project, not an official
-         Torrons Vicens property - Vicens is referenced via "mentions", never
-         declared as the site's own creator/publisher/Organization. -->
+    <!-- Structured data: this is an independent fan project, not the property of any brand it compares. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -25,7 +23,7 @@
       "name": "Torrorèndum",
       "url": "https://torro.cat",
       "logo": "https://torro.cat/public/assets/logo.png",
-      "description": "Projecte de fans independent i no oficial, sense cap relació amb Torrons Vicens: una comunitat que vota duels de torrons i en publica el rànquing i les dades obertament."
+      "description": "Projecte de fans independent i no oficial, sense relació amb cap marca: una comunitat que vota duels de torrons i en publica el rànquing i les dades obertament."
     }
     </script>
     <script type="application/ld+json">
@@ -36,11 +34,7 @@
       "url": "https://torro.cat",
       "description": "Projecte de fans independent on es vota, es compara i es classifiquen torrons cada temporada de Nadal.",
       "inLanguage": "ca",
-      "publisher": { "@id": "https://torro.cat/#organization" },
-      "mentions": {
-        "@type": "Brand",
-        "name": "Torrons Vicens"
-      }
+      "publisher": { "@id": "https://torro.cat/#organization" }
     }
     </script>
     <script type="application/ld+json">
@@ -52,7 +46,7 @@
       "applicationCategory": "Game",
       "genre": "Voting and ranking game",
       "operatingSystem": "Any (web browser)",
-      "description": "Vota en duels cara a cara entre torrons, segueix la teva classificació personal i arriba fins al quadre eliminatori de la Gran Final.",
+      "description": "Vota en duels cara a cara entre torrons del mateix tipus, mira com va el rànquing i fes-te el teu.",
       "isAccessibleForFree": true,
       "inLanguage": "ca"
     }
@@ -62,8 +56,8 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://torro.cat/">
     <meta property="og:title" content="torrorèndum {{ seasonYear }} - vota el millor torró">
-    <meta property="og:description" content="participa al torrorèndum {{ seasonYear }}! vota i escull els teus torrons favorits amb el teu ranking personalitzat.">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:description" content="dos torrons, tries el que t'agrada més. amb els vots de tothom ordenem totes les marques.">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -73,450 +67,109 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://torro.cat/">
     <meta name="twitter:title" content="torrorèndum {{ seasonYear }} - vota el millor torró">
-    <meta name="twitter:description" content="participa al torrorèndum {{ seasonYear }}! vota els teus torrons favorits.">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:description" content="dos torrons, tries el que t'agrada més. amb els vots de tothom ordenem totes les marques.">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
     <!-- Theme Color -->
     <meta name="theme-color" content="#8A2638">
     <meta name="msapplication-TileColor" content="#8A2638">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
-      <!-- Toast notification container -->
-      <div id="toast-container"></div>
-
-      <!-- Onboarding modal: 4-step "com funciona" walkthrough, first-visit only.
-           Copy verbatim from docs/design-deliverables/Torrorendum Onboarding.dc.html -->
-      <div id="onboarding-modal" class="modal">
-          <div class="modal-overlay" onclick="closeOnboarding()"></div>
-          <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-              <button class="modal-close" onclick="closeOnboarding()" aria-label="Tanca">&times;</button>
-
-              <div class="onboarding-eyebrow">Com funciona: <span id="onboarding-step-label">introducció</span></div>
-
-              <div id="onboarding-step-0" class="onboarding-step-panel">
-                  <div class="onboarding-icon onboarding-icon-intro">VS</div>
-                  <h2 id="onboarding-title" class="modal-title">Dues fases, un guanyador</h2>
-                  <p class="modal-subtitle">El Torrorèndum es juga en dues rondes: primer vots oberts per a tothom, després un quadre eliminatori. Quatre passos ràpids i ho tindràs clar.</p>
-              </div>
-
-              <div id="onboarding-step-1" class="onboarding-step-panel" hidden>
-                  <div class="onboarding-icon"><div class="onboarding-icon-dot"><span></span></div></div>
-                  <h2 class="modal-title">Fase 1 — Temporada oberta</h2>
-                  <p class="modal-subtitle">Tres setmanes de duels lliures entre tots els torrons. Vota tants cops com vulguis i defensa el teu preferit.</p>
-              </div>
-
-              <div id="onboarding-step-2" class="onboarding-step-panel" hidden>
-                  <div class="onboarding-icon"><div class="onboarding-icon-ring"></div></div>
-                  <h2 class="modal-title">Fase 2 — Quadre eliminatori</h2>
-                  <p class="modal-subtitle">Els torrons més votats passen a un quadre d'eliminatòria directa. Cada ronda n'elimina la meitat, fins que en queden dos.</p>
-              </div>
-
-              <div id="onboarding-step-3" class="onboarding-step-panel" hidden>
-                  <div class="onboarding-icon"><div class="onboarding-icon-ring onboarding-icon-final"><span></span></div></div>
-                  <h2 class="modal-title">La Gran Final</h2>
-                  <p class="modal-subtitle">El dia de Reis, els dos finalistes s'enfronten en directe. Un sol torró s'endú la corona.</p>
-              </div>
-
-              <div class="onboarding-dots" aria-hidden="true">
-                  <div id="onboarding-dot-0" class="onboarding-dot onboarding-dot--active"></div>
-                  <div id="onboarding-dot-1" class="onboarding-dot"></div>
-                  <div id="onboarding-dot-2" class="onboarding-dot"></div>
-                  <div id="onboarding-dot-3" class="onboarding-dot"></div>
-              </div>
-
-              <div class="onboarding-footer">
-                  <button id="onboarding-back" class="onboarding-back" onclick="onboardingBack()" hidden>Enrere</button>
-                  <button id="onboarding-next" class="onboarding-next" onclick="onboardingNext()">Següent</button>
-              </div>
-          </div>
-      </div>
-
-      {{ template "header" . }}
-      {{ template "topbar" . }}
-
-      <div id="main-content">
-          {{ template "description" . }}
-      </div>
-
-      {{ template "footer" . }}
-
-      <script>
-      // Onboarding modal logic — 4-step "com funciona" walkthrough, opened on demand.
-      const ONBOARDING_STORAGE_KEY = 'torronendum_onboarding_seen';
-      const ONBOARDING_STEP_LABELS = ['introducció', 'fase 1 de 2', 'fase 2 de 2', 'gran final'];
-      let onboardingStep = 0;
-
-      function renderOnboardingStep() {
-          for (let i = 0; i < 4; i++) {
-              document.getElementById('onboarding-step-' + i).hidden = i !== onboardingStep;
-              document.getElementById('onboarding-dot-' + i).classList.toggle('onboarding-dot--active', i === onboardingStep);
-          }
-          document.getElementById('onboarding-step-label').textContent = ONBOARDING_STEP_LABELS[onboardingStep];
-          document.getElementById('onboarding-back').hidden = onboardingStep === 0;
-          document.getElementById('onboarding-next').textContent = onboardingStep === 3 ? 'Comença a votar' : 'Següent';
-      }
-
-      function onboardingNext() {
-          if (onboardingStep < 3) {
-              onboardingStep += 1;
-              renderOnboardingStep();
-          } else {
-              closeOnboarding();
-              // Last step's button reads "Comença a votar": do exactly that.
-              htmx.ajax('GET', '/vota', { target: '#main-content' });
-          }
-      }
-
-      function onboardingBack() {
-          if (onboardingStep > 0) {
-              onboardingStep -= 1;
-              renderOnboardingStep();
-          }
-      }
-
-      function closeOnboarding() {
-          const modal = document.getElementById('onboarding-modal');
-          modal.classList.remove('modal-show');
-
-          try {
-              localStorage.setItem(ONBOARDING_STORAGE_KEY, '1');
-          } catch (e) {}
-      }
-
-      // The walkthrough used to open by itself on a first visit, putting
-      // four screens between a new visitor and their first duel. It now
-      // opens only from the "Com funciona?" link; the duel explains itself.
-      function openOnboarding() {
-          onboardingStep = 0;
-          renderOnboardingStep();
-          document.getElementById('onboarding-modal').classList.add('modal-show');
-      }
-
-      // Toast notification system
-      function showToast(message, type = 'success', icon = '🎉') {
-          const container = document.getElementById('toast-container');
-          const toast = document.createElement('div');
-          toast.className = `toast toast-${type}`;
-          toast.innerHTML = `
-              <span class="toast-icon">${icon}</span>
-              <span class="toast-message">${message}</span>
-          `;
-
-          container.appendChild(toast);
-
-          // Trigger animation
-          setTimeout(() => toast.classList.add('toast-show'), 10);
-
-          // Auto-remove after 4 seconds
-          setTimeout(() => {
-              toast.classList.remove('toast-show');
-              setTimeout(() => toast.remove(), 300);
-          }, 4000);
-      }
-
-      // Achievement milestones to track
-      const achievementMilestones = {
-          1: { message: "Primer vot! Continua així!", icon: "🎯" },
-          5: { message: "5 vots! Has desbloqueejat els resultats d'aquesta categoria!", icon: "🔓" },
-          10: { message: "10 vots! Torronaire entusiasta!", icon: "⭐" },
-          25: { message: "25 vots! Ets un expert en torrons!", icon: "🏆" },
-          50: { message: "50 vots! Mestre torronaire!", icon: "👑" },
-          100: { message: "100 vots! Llegenda del torró!", icon: "🌟" }
-      };
-
-      // Check for achievements after voting
-      document.body.addEventListener('htmx:afterSwap', function(evt) {
-          // Check if this was a vote submission
-          if (evt.detail.pathInfo.requestPath.includes('/api/vote/submit')) {
-              // Get current vote count from localStorage or estimate
-              let voteCount = parseInt(localStorage.getItem('vote_count') || '0') + 1;
-              localStorage.setItem('vote_count', voteCount);
-
-              // Check for milestone achievement
-              if (achievementMilestones[voteCount]) {
-                  const achievement = achievementMilestones[voteCount];
-                  setTimeout(() => {
-                      showToast(achievement.message, 'achievement', achievement.icon);
-                  }, 500);
-              }
-          }
-      });
-
-      // "Com funciona?" clicked from an htmx-loaded homepage (no modal in the
-      // page) lands here with ?com-funciona: open the walkthrough.
-      if (new URLSearchParams(location.search).has('com-funciona')) {
-          window.addEventListener('DOMContentLoaded', openOnboarding);
-      }
-
-      </script>
-
+  <body>
+    {{ template "header" . }}
+    <main id="main-content" tabindex="-1">
+        {{ template "home" . }}
+    </main>
+    {{ template "footer" . }}
   </body>
 </html>
 {{ else }}
-      {{ template "description" . }}
+    {{ template "home" . }}
 {{ end }}
 
-{{ define "header" }}
-<header id="site-header">
-    <div class="site-header-inner">
-        <a class="site-wordmark" href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/" aria-label="Torrorèndum, inici">torrorèndum</a>
-        <nav class="site-nav" aria-label="Seccions">
-            <a href="/ranquing-de-torrons" class="site-nav-link" data-nav-path="/ranquing-de-torrons" hx-get="/ranquing-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-de-torrons">Rànquing</a>
-            <a href="/marques" class="site-nav-link" data-nav-path="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">Marques</a>
-            <a href="/supermercats" class="site-nav-link" data-nav-path="/supermercats" hx-get="/supermercats" hx-boost="true" hx-target="#main-content" hx-push-url="/supermercats">Supermercats</a>
-            <a href="/tipus-de-torrons" class="site-nav-link" data-nav-path="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">Tipus</a>
-            <a href="/advent" class="site-nav-link" data-nav-path="/advent" hx-get="/advent" hx-boost="true" hx-target="#main-content" hx-push-url="/advent">Advent</a>
-            <a href="/bracket/5" class="site-nav-link" data-nav-path="/bracket/5" hx-get="/bracket/5" hx-boost="true" hx-target="#main-content" hx-push-url="/bracket/5">Quadre</a>
-            <a href="/stats" class="site-nav-link" data-nav-path="/stats" hx-get="/stats" hx-boost="true" hx-target="#main-content" hx-push-url="/stats">Les meves dades</a>
-        </nav>
-        <a class="site-vote-cta" href="/vota" hx-get="/vota" hx-target="#main-content">Vota</a>
+{{ define "home" }}
+{{ if .Results }}{{ template "home-results" .Results }}{{ else }}
+<section class="wrap home-open">
+    <div class="home-open__head">
+        <h1 class="display display--xl">Quin és el millor torró?</h1>
+        <div class="home-open__intro">
+            <p class="lead">Toca el que t'agrada més.{{ if .Torrons }}<span class="only-wide"> Amb els vots de tothom ordenem {{ thousands .Torrons }} torrons de {{ .Brands }} marques.</span>{{ end }}</p>
+            {{ with .Duel }}{{ template "duel-type" . }}{{ end }}
+        </div>
     </div>
-</header>
-<script>
-(function () {
-    function updateActiveNav() {
-        var path = window.location.pathname;
-        document.querySelectorAll('.site-nav-link[data-nav-path]').forEach(function (link) {
-            var on = link.getAttribute('data-nav-path') === path;
-            link.classList.toggle('is-active', on);
-            if (on) {
-                link.setAttribute('aria-current', 'page');
-                // On phones the nav scrolls sideways: keep the current section visible.
-                var nav = link.parentElement;
-                if (nav && nav.scrollWidth > nav.clientWidth) {
-                    nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
-                }
-            } else {
-                link.removeAttribute('aria-current');
-            }
-        });
-    }
-    updateActiveNav();
-    document.body.addEventListener('htmx:afterSwap', updateActiveNav);
-    document.body.addEventListener('htmx:pushedIntoHistory', updateActiveNav);
-    window.addEventListener('popstate', updateActiveNav);
-})();
-</script>
+    {{ if .Duel }}
+    {{ template "duel-area" .Duel }}
+    {{ else }}
+    <a class="button" href="/vota">Vota</a>
+    {{ end }}
+</section>
+
+<div class="wrap">
+    <aside class="season">
+        <p class="season__title">{{ .Season.Title }}</p>
+        <p class="season__text">{{ .Season.Text }}{{ with .Season.Path }} <a href="{{ . }}">Mira'l</a>{{ end }}</p>
+    </aside>
+</div>
+
+{{ if .Tops }}
+<section class="wrap section">
+    <h2 class="display">Qui va guanyant</h2>
+    <div class="grid grid--3">
+        {{ range .Tops }}{{ template "top-card" . }}{{ end }}
+    </div>
+</section>
 {{ end }}
 
+{{ if .Types }}
+<section class="wrap section">
+    <h2 class="display">Tria el teu tipus</h2>
+    {{ template "type-tiles" .Types }}
+</section>
+{{ end }}
 
-{{/* The 2026 two-tier header + icon topbar merged into "header" above
-     (style guide v2). "topbar" stays as an empty template so the page
-     templates that still call it need no change. */}}
-{{ define "topbar" }}{{ end }}
+<section class="wrap section method">
+    <h2 class="display display--s">Com es fa el rànquing</h2>
+    <div class="prose">
+        <p>Compares dos torrons del mateix tipus i tries el que t'agrada més. Si no n'has provat algun, el saltes i no compta.</p>
+        <p>El rànquing diu quants duels guanyaria cada torró, de cada deu, contra un torró mitjà del seu tipus. La nota d'una marca surt de la mitjana dels seus torrons.</p>
+        <p>Amb menys de 20 duels, la posició surt marcada com a provisional.</p>
+    </div>
+</section>
+{{ end }}
+{{ end }}
 
-
-{{ define "description" }}
-<div id="description">
-
-    <!-- Hero -->
-    <div class="hero-badge-row">
-        <div class="hero-badge">
-            <span class="hero-badge-dot" aria-hidden="true"></span>
-            {{ if closedEdition }}Votació oberta{{ else }}Temporada oberta{{ end }}
+{{/* The home page from the day after Reis until the end of January. */}}
+{{ define "home-results" }}
+<section class="wrap results">
+    <div class="results__head">
+        <h1 class="display display--xl">Els millors torrons de Nadal {{ .Year }}</h1>
+        <p class="lead">Rànquing tancat el 6 de gener, amb {{ thousands .Duels }} duels.</p>
+    </div>
+    <div class="results__first">
+        <div class="result-winner">
+            {{ slab .First.TypeId }}
+            <p class="result-winner__title">{{ .First.Title }}</p>
+            {{ $tie := gt (len .First.Names) 1 }}{{ range .First.Names }}<p class="result-winner__name{{ if $tie }} result-winner__name--tie{{ end }}"><a href="{{ .Path }}">{{ .Title }}</a></p>{{ end }}
+            <a class="button button--light" href="{{ .Path }}" data-share-native-link data-share-text="{{ .Share.LowerText }}" data-share-url="{{ .Share.NativeURL }}">Comparteix el resultat</a>
         </div>
+        <a class="button button--line" href="{{ .AllPath }}">{{ .AllText }}</a>
     </div>
-
-    <div class="hero-copy">
-        <h1 class="hero-headline">Quin és el millor torró?</h1>
-        {{ with closedEdition }}<p class="hero-tagline">Has tastat algun torró per Nadal? Vota'l en un duel: el rànquing es mou amb cada vot. I mira com va quedar el <a href="{{ .PathCa }}" hx-get="{{ .PathCa }}" hx-target="#main-content" hx-push-url="{{ .PathCa }}">Nadal {{ .Year }}</a>.</p>
-        {{ else }}<p class="hero-tagline">Tres setmanes de votació oberta. Després, quadre eliminatori. Un sol guanyador el dia de Reis.</p>{{ end }}
-    </div>
-
-    <div class="hero-preview" aria-hidden="true">
-        <div class="hero-torro hero-torro--a">
-            <div class="hero-torro-photo">
-                <img class="hero-torro-image" src="/public/images/cremos_ametlla.jpg" alt="Cremós ametlla amb festuc a la sal">
-            </div>
-            <div class="hero-torro-name">Cremós ametlla amb festuc a la sal</div>
-        </div>
-
-        <div class="hero-vs-badge">VS</div>
-
-        <div class="hero-torro hero-torro--b">
-            <div class="hero-torro-photo">
-                <img class="hero-torro-image" src="/public/images/festuc.jpg" alt="Torró de festuc">
-            </div>
-            <div class="hero-torro-name">Festuc</div>
-        </div>
-    </div>
-
-    <div class="hero-actions">
-        <a href="/vota" class="btn btn-large hero-cta" hx-get="/vota" hx-target="#main-content">
-            Comença a votar
-        </a>
-        <a href="/classes" class="hero-secondary-link" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">
-            Veure el quadre
-        </a>
-        {{ if not closedEdition }}<button type="button" class="hero-secondary-link hero-howto" onclick="if (window.openOnboarding) { openOnboarding(); } else { location.assign('/?com-funciona'); }">Com funciona?</button>{{ end }}
-    </div>
-
-    {{ if not closedEdition }}
-    <!-- Countdown Widget -->
-    <div class="landing-countdown">
-        <div id="countdown-widget"
-             hx-get="/api/campaign/countdown/widget"
-             hx-trigger="load, every 60s"
-             hx-swap="innerHTML">
-            <div class="loading"></div>
-        </div>
-    </div>
-
-    <!-- How it works -->
-    <div class="how-it-works-section">
-        <h2 class="how-it-works-title">Com funciona</h2>
-        <ol class="how-it-works">
-            <li class="how-it-works-step">
-                <div class="how-it-works-marker" aria-hidden="true">
-                    <span class="step-number step-number--1">1</span>
-                    <span class="how-it-works-connector"></span>
-                </div>
-                <div class="how-it-works-copy">
-                    <div class="step-title">Temporada oberta</div>
-                    <p class="step-text">Tres setmanes de duels lliures. Vota tants cops com vulguis i defensa el teu torró.</p>
-                </div>
-            </li>
-            <li class="how-it-works-step">
-                <div class="how-it-works-marker" aria-hidden="true">
-                    <span class="step-number step-number--2">2</span>
-                    <span class="how-it-works-connector"></span>
-                </div>
-                <div class="how-it-works-copy">
-                    <div class="step-title">Quadre eliminatori</div>
-                    <p class="step-text">Els torrons més votats entren al quadre. Cada ronda n'elimina la meitat.</p>
-                </div>
-            </li>
-            <li class="how-it-works-step how-it-works-step--last">
-                <div class="how-it-works-marker" aria-hidden="true">
-                    <span class="step-number step-number--3">3</span>
-                </div>
-                <div class="how-it-works-copy">
-                    <div class="step-title">Gran Final</div>
-                    <p class="step-text">El dia de Reis, un sol torró s'endú la corona. En directe.</p>
-                </div>
-            </li>
-        </ol>
-    </div>
-
-    <!-- Bracket teaser -->
-    <div class="bracket-teaser">
-        <p class="bracket-teaser-title">Així es redueix el camp</p>
-        <div class="bracket-teaser-funnel" aria-hidden="true">
-            <div class="bracket-teaser-row bracket-teaser-row--entries">
-                <span></span><span></span><span></span><span></span>
-            </div>
-            <span class="bracket-teaser-connector"></span>
-            <div class="bracket-teaser-row bracket-teaser-row--semis">
-                <span></span><span></span>
-            </div>
-            <span class="bracket-teaser-connector"></span>
-            <div class="bracket-teaser-champion"></div>
-        </div>
-        <div class="bracket-teaser-champion-label">Campió</div>
-        <p class="bracket-teaser-note">De desenes de torrons a un sol campió, ronda a ronda.</p>
-    </div>
-
-    <!-- Final CTA -->
-    <div class="hero-actions hero-actions--final">
-        <a href="/vota" class="btn btn-large hero-cta" hx-get="/vota" hx-target="#main-content">
-            Comença a votar
-        </a>
+    {{ if .Others }}
+    <div class="results__others">
+        <h2 class="display display--s">Els altres guanyadors</h2>
+        <ul class="winners">
+            {{ range .Others }}
+            <li><a href="{{ .Path }}">{{ if .TypeId }}{{ slab .TypeId }}{{ else }}{{ template "bag" }}{{ end }}<span><strong>{{ .Title }}</strong>{{ range .Names }}<span class="muted">{{ .Title }}</span>{{ end }}</span></a></li>
+            {{ end }}
+        </ul>
+        <p><a class="link" href="{{ .Path }}">Tot el rànquing de Nadal {{ .Year }}</a></p>
     </div>
     {{ end }}
-
-    <!-- Footer -->
-    <div class="landing-footer">
-        
-    </div>
-</div>
-{{ end }}
-
-
-{{ define "footer" }}
-<footer id="site-footer">
-  <div class="site-footer-inner">
-    <div class="site-footer-brand">
-        <a class="site-footer-wordmark" href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/">torrorèndum</a>
-        <p class="site-footer-tagline">El referèndum del torró. Vota a cegues, cara a cara.</p>
-        <p class="site-footer-disclosure">
-            Torrorèndum és un projecte de fans independent, sense cap relació oficial amb cap marca de torrons.
-            Els noms i productes esmentats són marques dels seus respectius propietaris.
-        </p>
-    </div>
-    <nav class="site-footer-nav" aria-label="Peu de pàgina">
-        <div class="site-footer-col">
-            <h2 class="site-footer-heading">vota</h2>
-            <a href="/vota" hx-get="/vota" hx-target="#main-content">Vota</a>
-            <a href="/classes" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">Categories</a>
-            <a href="/bracket/5" hx-get="/bracket/5" hx-boost="true" hx-target="#main-content" hx-push-url="/bracket/5">Quadre</a>
-            <a href="/advent" hx-get="/advent" hx-boost="true" hx-target="#main-content" hx-push-url="/advent">Advent</a>
-        </div>
-        <div class="site-footer-col">
-            <h2 class="site-footer-heading">rànquings</h2>
-            <a href="/ranquing-de-torrons" hx-get="/ranquing-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-de-torrons">Rànquing de torrons</a>
-            <a href="/ranquing-torrons-nadal-2026" hx-get="/ranquing-torrons-nadal-2026" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-torrons-nadal-2026">Rànquing Nadal 2026</a>
-            <a href="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">Marques</a>
-            <a href="/supermercats" hx-get="/supermercats" hx-boost="true" hx-target="#main-content" hx-push-url="/supermercats">Torró de supermercat</a>
-            <a href="/millors-torrons-vicens" hx-get="/millors-torrons-vicens" hx-boost="true" hx-target="#main-content" hx-push-url="/millors-torrons-vicens">Millors torrons Vicens</a>
-        </div>
-        <div class="site-footer-col">
-            <h2 class="site-footer-heading">guies</h2>
-            <a href="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">Tipus de torrons</a>
-            <a href="/torro-agramunt-igp" hx-get="/torro-agramunt-igp" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-igp">Què és la IGP?</a>
-            <a href="/torro-agramunt-vs-xixona" hx-get="/torro-agramunt-vs-xixona" hx-boost="true" hx-target="#main-content" hx-push-url="/torro-agramunt-vs-xixona">Agramunt vs Xixona</a>
-        </div>
-        <div class="site-footer-col">
-            <h2 class="site-footer-heading">les teves dades</h2>
-            <a href="/stats" hx-get="/stats" hx-boost="true" hx-target="#main-content" hx-push-url="/stats">Estadístiques</a>
-            <a href="/leaderboard" hx-get="/leaderboard" hx-boost="true" hx-target="#main-content" hx-push-url="/leaderboard">Classificació</a>
-            <a href="/history" hx-get="/history" hx-boost="true" hx-target="#main-content" hx-push-url="/history">Historial</a>
-            <a href="/friends" hx-get="/friends" hx-boost="true" hx-target="#main-content" hx-push-url="/friends">Amics</a>
-        </div>
-        <div class="site-footer-col">
-            <h2 class="site-footer-heading">projecte</h2>
-            <a href="/sobre" hx-get="/sobre" hx-boost="true" hx-target="#main-content" hx-push-url="/sobre">Sobre / FAQ</a>
-            <a href="/premsa" hx-get="/premsa" hx-boost="true" hx-target="#main-content" hx-push-url="/premsa">Premsa</a>
-            <a href="/" hx-get="/" hx-boost="true" hx-target="#main-content" hx-push-url="/">Inici</a>
-        </div>
-    </nav>
-  </div>
-</footer>
-{{ end }}
-
-{{/* Side rail for long-read pages (#content-page-container): a vote call to
-     action and the main rankings, so wide screens use the space beside the
-     reading column. Hidden below 1100px, where the header's Vota button and
-     the footer cover the same links. Argument: "ca" or "es". */}}
-{{ define "content-rail" }}
-<aside class="content-rail" aria-label="{{ if eq . "es" }}Vota y explora{{ else }}Vota i explora{{ end }}">
-    <div class="content-rail-card">
-        <p class="content-rail-title">{{ if eq . "es" }}¿Cuál te gusta más?{{ else }}Quin t'agrada més?{{ end }}</p>
-        <p class="content-rail-text">{{ if eq . "es" }}Dos turrones, a ciegas. Tú eliges.{{ else }}Dos torrons, a cegues. Tu tries.{{ end }}</p>
-        <a class="content-rail-cta" href="/vota" hx-get="/vota" hx-target="#main-content">{{ if eq . "es" }}Vota{{ else }}Vota ara{{ end }}</a>
-    </div>
-    <nav class="content-rail-links" aria-label="{{ if eq . "es" }}Rankings{{ else }}Rànquings{{ end }}">
-        <h2 class="content-rail-heading">{{ if eq . "es" }}Rankings{{ else }}Rànquings{{ end }}</h2>
-        {{ if eq . "es" }}<a href="/es/ranking-turrones-navidad-2026" hx-get="/es/ranking-turrones-navidad-2026" hx-boost="true" hx-target="#main-content" hx-push-url="/es/ranking-turrones-navidad-2026">Ranking Navidad 2026</a>
-        <a href="/es/ranking-de-turrones" hx-get="/es/ranking-de-turrones" hx-boost="true" hx-target="#main-content" hx-push-url="/es/ranking-de-turrones">Ranking de turrones</a>{{ else }}<a href="/ranquing-torrons-nadal-2026" hx-get="/ranquing-torrons-nadal-2026" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-torrons-nadal-2026">Rànquing Nadal 2026</a>
-        <a href="/ranquing-de-torrons" hx-get="/ranquing-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/ranquing-de-torrons">Rànquing de torrons</a>{{ end }}
-        <a href="/marques" hx-get="/marques" hx-boost="true" hx-target="#main-content" hx-push-url="/marques">{{ if eq . "es" }}Marcas{{ else }}Marques{{ end }}</a>
-        <a href="/supermercats" hx-get="/supermercats" hx-boost="true" hx-target="#main-content" hx-push-url="/supermercats">{{ if eq . "es" }}Supermercados{{ else }}Supermercats{{ end }}</a>
-        <a href="/tipus-de-torrons" hx-get="/tipus-de-torrons" hx-boost="true" hx-target="#main-content" hx-push-url="/tipus-de-torrons">{{ if eq . "es" }}Tipos de turrón{{ else }}Tipus de torrons{{ end }}</a>
-    </nav>
-</aside>
+</section>
+<section class="wrap section">
+    <h2 class="display display--s">I tu, què en dius?</h2>
+    <p class="lead">Els duels continuen oberts i ja compten per al rànquing de tot l'any.</p>
+    <a class="button" href="/vota">Vota ara</a>
+</section>
 {{ end }}

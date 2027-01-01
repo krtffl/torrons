@@ -28,7 +28,6 @@ var templateFuncs = template.FuncMap{
 	"seasonYear":     seasonYear,
 	"lastSeasonYear": lastSeasonYear,
 	"flavours":       func() []flavour { return flavours },
-	"closedEdition":  func() *edition { return closedEditionAt(time.Now()) },
 	"eur":            eur,
 	"deref":          deref,
 	"lower":          strings.ToLower,
@@ -36,6 +35,10 @@ var templateFuncs = template.FuncMap{
 	"hasPrefix":      strings.HasPrefix,
 	"trimPrefix":     strings.TrimPrefix,
 	"hasSuffix":      strings.HasSuffix,
+	"slab":           slab,
+	"tenth":          tenth,
+	"ordinal":        ordinal,
+	"de":             de,
 }
 
 // queryComponent escapes s for a query-string value with spaces as %20:
@@ -103,33 +106,8 @@ func lastSeasonYearAt(now time.Time) int {
 const K = 42
 
 type Content struct {
-	Torrons  []*domain.Torro
-	Pairing  *domain.Pairing
-	Pairings []*domain.Pairing
-	Classes  []*domain.Class
-	HX       bool
-
-	// CurrentStreak/StreakAtRisk feed the small streak-indicator pill shown
-	// near the top of the vote screen (design prompt 13). Both are zero
-	// values for anonymous sessions or if the user lookup fails, which just
-	// hides the pill -- it's decorative and never blocks voting.
-	CurrentStreak int
-	StreakAtRisk  bool
-
-	// Vote-progress fields for the vote screen's "unlock the result" ring.
-	// VoteCount is the user's real vote count for this class (total votes for
-	// the Global class "5", matching stats/leaderboard); MinVotes is the
-	// per-class threshold; ProgressPercentage is the derived fill; Category is
-	// the class id for the "Veure resultats" link; ResultsUnlocked is whether
-	// the threshold is already met. Wired to the same numbers /stats uses so
-	// the ring reflects genuine progress and a real unlock, not a client-only
-	// animation that promised a result it never delivered.
-	VoteCount          int
-	MinVotes           int
-	ProgressPercentage int
-	ProgressDegrees    float64
-	ResultsUnlocked    bool
-	Category           string
+	Classes []*domain.Class
+	HX      bool
 }
 
 type Handler struct {
@@ -212,32 +190,6 @@ func NewHandler(
 	}
 }
 
-func (h *Handler) index(w http.ResponseWriter, r *http.Request) {
-	logger.Info("[Handler - Index] Incoming request")
-
-	buf := h.bpool.Get()
-	defer h.bpool.Put(buf)
-
-	if err := h.template.ExecuteTemplate(buf, "index.html", Content{
-		HX: isHX(r),
-	}); err != nil {
-		logger.Error("[Handler - Index] Couldn't execute template. %v", err)
-		h.renderErrorPage(w)
-		return
-	}
-
-	// Purely static (no DB dependency) - safe to cache. Same 1-hour TTL used
-	// for /public/* CSS/JS: short enough that a deploy propagates quickly,
-	// long enough to actually get cached. Vary on HX-Request because the
-	// template renders a full page shell vs. an htmx partial depending on it -
-	// without Vary a shared cache could serve the wrong variant to a client
-	// with a different HX-Request header than whoever populated the cache.
-	// Set only after a successful render so an error response is never
-	// cacheable.
-	setStaticPageCacheHeaders(w)
-	buf.WriteTo(w)
-}
-
 func (h *Handler) classes(w http.ResponseWriter, r *http.Request) {
 	logger.Info("[Handler - Classes] Incoming request")
 
@@ -259,123 +211,6 @@ func (h *Handler) classes(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		if execErr := h.template.ExecuteTemplate(w, "error.html", Content{}); execErr != nil {
 			logger.Error("[Handler - Classes] Failed to render error page. %v", execErr)
-			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		}
-		return
-	}
-
-	buf.WriteTo(w)
-}
-
-func (h *Handler) vote(w http.ResponseWriter, r *http.Request) {
-	logger.Info("[Handler - Vote] Incoming request")
-
-	classId := chi.URLParam(r, "id")
-
-	// ?torro=<id> asks for a duel with that product (the product page's
-	// call to action). If it has none, any duel of the class will do.
-	var p *domain.Pairing
-	var err error
-	if torroId := r.URL.Query().Get("torro"); torroId != "" {
-		if p, err = h.pairingRepo.GetRandomWith(r.Context(), classId, torroId, GetUserIDFromContext(r.Context())); err != nil {
-			logger.Warn("[Handler - Vote] No pairing in %s for the requested torró. %v", classId, err)
-			p = nil
-		}
-	}
-	if p == nil {
-		if p, err = h.pairingRepo.GetRandomForUser(r.Context(), classId, "", GetUserIDFromContext(r.Context())); err != nil {
-			logger.Error("[Handler - Vote] Couldn't get random pairing. %v", err)
-			// A nonexistent class (or one with no pairings) surfaces as a
-			// not-found repo error -> 404, not a 500.
-			render.Render(w, r, domain.ErrFromRepo(err))
-			return
-		}
-	}
-
-	t1, err := h.torroRepo.Get(r.Context(), p.Torro1)
-	if err != nil {
-		logger.Error("[Handler - Vote] Couldn't get torro. %v", err)
-		render.Render(w, r, domain.ErrInternal(err))
-		return
-	}
-
-	t2, err := h.torroRepo.Get(r.Context(), p.Torro2)
-	if err != nil {
-		logger.Error("[Handler - Vote] Couldn't get torro. %v", err)
-		render.Render(w, r, domain.ErrInternal(err))
-		return
-	}
-
-	t1.Pairing = p.Id
-	t2.Pairing = p.Id
-
-	// Look up the current user's voting streak for the small streak-indicator
-	// pill (design prompt 13). This is purely decorative engagement UI, so an
-	// anonymous session or a lookup failure just leaves it hidden rather than
-	// failing the vote screen.
-	var currentStreak int
-	var streakAtRisk bool
-	var voteCount int
-	if userId := GetUserIDFromContext(r.Context()); userId != "" {
-		if user, err := h.userRepo.Get(r.Context(), userId); err != nil {
-			logger.Warn("[Handler - Vote] Couldn't get user for streak indicator. %v", err)
-		} else {
-			currentStreak = user.CurrentStreak
-			today := time.Now().UTC().Format("2006-01-02")
-			// LastVoteDate comes back from the DATE column via database/sql's
-			// time.Time->string conversion, which yields an RFC3339 timestamp
-			// (e.g. "2026-07-06T00:00:00Z"), not a bare "2006-01-02" date --
-			// so compare by prefix rather than exact equality.
-			streakAtRisk = currentStreak > 0 &&
-				(user.LastVoteDate == nil || !strings.HasPrefix(*user.LastVoteDate, today))
-
-			// The Global class "5" unlocks on total votes (like stats/leaderboard);
-			// every other class unlocks on its own per-class count.
-			if classId == "5" {
-				voteCount = user.VoteCount
-			}
-		}
-		if classId != "5" {
-			if vc, err := h.userRepo.GetVoteCountForClass(r.Context(), userId, classId); err != nil {
-				logger.Warn("[Handler - Vote] Couldn't get class vote count for progress. %v", err)
-			} else {
-				voteCount = vc
-			}
-		}
-	}
-
-	// Real progress toward this class's results-unlock threshold (same source
-	// of truth as /stats and the leaderboard gate), so the vote-screen ring is
-	// honest rather than a decorative +5%-per-click animation.
-	minVotes := getMinVotesForClass(classId)
-	progressPct := 0
-	if minVotes > 0 {
-		progressPct = voteCount * 100 / minVotes
-		if progressPct > 100 {
-			progressPct = 100
-		}
-	}
-
-	buf := h.bpool.Get()
-	defer h.bpool.Put(buf)
-
-	if err := h.template.ExecuteTemplate(buf, "vote.html", Content{
-		Pairing:            p,
-		Torrons:            []*domain.Torro{t1, t2},
-		HX:                 isHX(r),
-		CurrentStreak:      currentStreak,
-		StreakAtRisk:       streakAtRisk,
-		VoteCount:          voteCount,
-		MinVotes:           minVotes,
-		ProgressPercentage: progressPct,
-		ProgressDegrees:    float64(progressPct) * 3.6,
-		ResultsUnlocked:    voteCount >= minVotes,
-		Category:           classId,
-	}); err != nil {
-		logger.Error("[Handler - Vote] Couldn't execute template. %v", err)
-		w.WriteHeader(http.StatusInternalServerError)
-		if execErr := h.template.ExecuteTemplate(w, "error.html", Content{}); execErr != nil {
-			logger.Error("[Handler - Vote] Failed to render error page. %v", execErr)
 			http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		}
 		return
@@ -617,51 +452,7 @@ func (h *Handler) result(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.renderNextDuel(w, r, p.Class, pairingId)
-}
-
-// renderNextDuel serves the next duel of a class as the pairing.html partial,
-// never repeating excludePairingId and skipping products the voter said they
-// haven't tried. Shared by the vote and "haven't tried it" paths.
-func (h *Handler) renderNextDuel(w http.ResponseWriter, r *http.Request, classId, excludePairingId string) {
-	newP, err := h.pairingRepo.GetRandomForUser(r.Context(), classId, excludePairingId, GetUserIDFromContext(r.Context()))
-	if err != nil {
-		logger.Error("[Handler - NextDuel] Couldn't get random pairing. %v", err)
-		render.Render(w, r, domain.ErrInternal(err))
-		return
-	}
-
-	newt1, err := h.torroRepo.Get(r.Context(), newP.Torro1)
-	if err != nil {
-		logger.Error("[Handler - NextDuel] Couldn't get torro. %v", err)
-		render.Render(w, r, domain.ErrInternal(err))
-		return
-	}
-
-	newt2, err := h.torroRepo.Get(r.Context(), newP.Torro2)
-	if err != nil {
-		logger.Error("[Handler - NextDuel] Couldn't get torro. %v", err)
-		render.Render(w, r, domain.ErrInternal(err))
-		return
-	}
-
-	newt1.Pairing = newP.Id
-	newt2.Pairing = newP.Id
-
-	buf := h.bpool.Get()
-	defer h.bpool.Put(buf)
-
-	if err := h.template.ExecuteTemplate(buf, "pairing.html", Content{
-		Pairing: newP,
-		Torrons: []*domain.Torro{newt1, newt2},
-		HX:      isHX(r),
-	}); err != nil {
-		logger.Error("[Handler - NextDuel] Couldn't execute template. %v", err)
-		h.renderErrorPage(w)
-		return
-	}
-
-	buf.WriteTo(w)
+	h.renderNextDuel(w, r, p.Class, pairingId, h.pickedStatus(r.Context(), winnerId, t1, t2))
 }
 
 // skip handles POST /pairings/{id}/skip?id={torroId}: the voter hasn't tried
@@ -681,16 +472,19 @@ func (h *Handler) skip(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	status := "Aquí en tens uns altres."
 	if userId := GetUserIDFromContext(r.Context()); userId != "" {
 		metrics.Skips.Inc()
 		if err := h.tastingRepo.Set(r.Context(), userId, torroId, false); err != nil {
 			// Not fatal: the voter still gets a new duel, the product may
 			// just come back later.
 			logger.Error("[Handler - Skip] Couldn't record tasting. %v", err)
+		} else {
+			status = "D'acord, l'apartem dels teus duels."
 		}
 	}
 
-	h.renderNextDuel(w, r, p.Class, pairingId)
+	h.renderNextDuel(w, r, p.Class, pairingId, status)
 }
 
 // renderErrorPage writes the branded 500 page. Shared by handlers whose

@@ -22,7 +22,7 @@ For a live view, Prometheus has `torro_arrivals_total{channel,visitor}`.
 | `search` | Google, Bing, DuckDuckGo... The words searched are never sent; Search Console has those. |
 | `ai` | ChatGPT, Perplexity, Gemini... |
 | `social` | Facebook, Instagram, X, Telegram web... |
-| `shared` | Our own share buttons (`?via=whatsapp`, `copy`, `leaderboard`...) and friend invites |
+| `shared` | Our own share buttons (`?via=whatsapp`, `copy`, `share-menu`...) and friend invites |
 | `email` | Gmail, Outlook, Yahoo on the web |
 | `link` | Any other site, by host. `hidden` = a site that doesn't say which it is. `widget` = our embed. |
 | `campaign` | Links we tag ourselves with `?utm_source=name` |

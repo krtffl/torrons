@@ -200,12 +200,17 @@ func newFriendsTestHandler(t *testing.T, circleRepo *fakeFriendCircleRepo, userR
 		t.Fatalf("failed to parse templates: %v", err)
 	}
 
+	resetLeagueCache(t)
+	league, brands, types := editionFixture()
 	return &Handler{
 		template:         tmpls,
 		bpool:            bpool.NewBufferPool(8),
 		friendCircleRepo: circleRepo,
 		userRepo:         userRepo,
 		classRepo:        classRepo,
+		leagueRepo:       league,
+		brandRepo:        brands,
+		productTypeRepo:  types,
 	}
 }
 

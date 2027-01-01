@@ -5,7 +5,7 @@ Needs Pillow and open network access (cloud sessions are blocked from the shops)
   python3 tools/catalogue/photos.py fetch [--target 300]   resumable; stops at the target
   python3 tools/catalogue/photos.py sheets                 contact sheets for the visual check
   python3 tools/catalogue/photos.py reject FILE [FILE...]  drop photos that failed that check
-  python3 tools/catalogue/photos.py migration NNNNNN       write migrations/NNNNNN_product_photos.*
+  python3 tools/catalogue/photos.py migration NNNNNN       write migrations/NNNNNN_product_photos.* for the photos no migration shows yet
 
 Pages come from data/photo-pages.psv, most widely sold brands first. Results, with
 the page and image each photo came from, go to data/photos.psv. robots.txt is
@@ -233,9 +233,26 @@ def sheets():
         print(i + 1, r['file'])
 
 
+def sql(s):
+    return "'" + s.replace("'", "''") + "'"
+
+
+def migrated(skip=''):
+    """The text of every migration but skip, to look up photos already set."""
+    folder, text = os.path.join(ROOT, 'migrations'), ''
+    for name in sorted(os.listdir(folder)):
+        if name.endswith('.up.sql') and name != skip:
+            with open(os.path.join(folder, name), encoding='utf-8') as f:
+                text += f.read()
+    return text
+
+
 def reject(files):
-    rows = read(RESULTS)
+    rows, set_already = read(RESULTS), migrated()
     for f in files:
+        if sql(f) in set_already:
+            # Deleting the file would leave its product pointing at nothing.
+            sys.exit(f'a migration already shows {f}: write one that resets its product to generic.svg')
         hit = [r for r in rows if r['file'] == f]
         if not hit:
             sys.exit(f'not in photos.psv: {f}')
@@ -246,9 +263,17 @@ def reject(files):
 def migration(number):
     if not re.fullmatch(r'\d{6}', number):
         sys.exit('the migration number has six digits')
-    q = lambda s: "'" + s.replace("'", "''") + "'"
-    ok = [r for r in read(RESULTS) if r['status'] == 'ok']
-    values = ',\n'.join(f"    ({q(r['brand_id'])}, {q(r['product_name'])}, {q(r['file'])})" for r in ok)
+    own = f'{number}_product_photos.up.sql'
+    taken = max(n[:6] for n in os.listdir(os.path.join(ROOT, 'migrations')) if not n.startswith(own[:-6]))
+    if number <= taken:
+        sys.exit(f'{taken} exists already: use a higher number')
+    # Photos an earlier migration already set stay out, so that undoing this
+    # one leaves them in place.
+    earlier = migrated(skip=own)
+    ok = [r for r in read(RESULTS) if r['status'] == 'ok' and sql(r['file']) not in earlier]
+    if not ok:
+        sys.exit('no photo is new since the earlier migrations')
+    values = ',\n'.join(f"    ({sql(r['brand_id'])}, {sql(r['product_name'])}, {sql(r['file'])})" for r in ok)
     base = os.path.join(ROOT, 'migrations', f'{number}_product_photos')
     with open(base + '.up.sql', 'w', encoding='utf-8') as f:
         f.write(f'''-- Product photos for {len(ok)} catalogue items that used generic.svg.
@@ -260,8 +285,13 @@ FROM (VALUES
 ) AS p (brand, name, image)
 WHERE t."Brand" = p.brand AND t."Name" = p.name AND t."Image" = 'generic.svg';
 ''')
+    files = ',\n'.join(f"    {sql(r['file'])}" for r in ok)
     with open(base + '.down.sql', 'w', encoding='utf-8') as f:
-        f.write(f'''UPDATE "Torrons" SET "Image" = 'generic.svg' WHERE "Image" LIKE '{SUBDIR}/%';\n''')
+        f.write(f'''-- Only the photos this migration set; earlier ones stay.
+UPDATE "Torrons" SET "Image" = 'generic.svg' WHERE "Image" IN (
+{files}
+);
+''')
     print(base + '.up.sql', len(ok))
 
 

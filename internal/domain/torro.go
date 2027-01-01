@@ -6,12 +6,11 @@ import (
 )
 
 type Torro struct {
-	Id      string  `db:"Id"     json:"id"`
-	Name    string  `db:"Name"   json:"name"`
-	Rating  float64 `db:"Rating" json:"rating"`
-	Image   string  `db:"Image"  json:"image"`
-	Class   string  `db:"Class"  json:"class"`
-	Pairing string  `db:"-"      json:"-"`
+	Id     string  `db:"Id"     json:"id"`
+	Name   string  `db:"Name"   json:"name"`
+	Rating float64 `db:"Rating" json:"rating"`
+	Image  string  `db:"Image"  json:"image"`
+	Class  string  `db:"Class"  json:"class"`
 
 	// Multi-brand catalogue (added in migration 000021). Brand is a slug into
 	// "Brands"; Type a slug into "ProductTypes" (nil only before backfill).

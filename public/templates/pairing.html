@@ -1,2 +1,4 @@
-{{ template "vote" . }}
-
+{{/* The answer to a vote or a skip: the next duel, plus the line that says what
+     the last answer did, swapped into the status region of the page. */}}
+{{ template "duel" .Duel }}
+<div id="duel-status" hx-swap-oob="innerHTML">{{ .Status }}</div>

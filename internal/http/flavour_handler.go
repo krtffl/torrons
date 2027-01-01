@@ -108,6 +108,7 @@ func (h *Handler) flavourPage(w http.ResponseWriter, r *http.Request) {
 		Note:     f.Note,
 		Lead:     flavourLead(*f, products),
 		Products: products,
+		Table:    unrankedTable(products),
 		Types:    h.typeLinks(s),
 	}, s)
 }

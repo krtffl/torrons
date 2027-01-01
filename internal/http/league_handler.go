@@ -45,15 +45,14 @@ func isArenaType(t string) bool {
 
 // TypeLink is a cross-link to one type ranking.
 type TypeLink struct {
-	Id     string
-	Name   string
-	Leader *domain.ProductStanding
-	Count  int
+	Id    string
+	Name  string
+	Count int
 }
 
 // LeagueContent is the payload for marques.html. Kind selects the block:
 // "league" (/marques), "supermarkets" (/supermercats), "brand"
-// (/marques/{id}) or "type" (/tipus/{id}).
+// (/marques/{id}), "type" (/tipus/{id}) or "flavour" (/sabors/{slug}).
 type LeagueContent struct {
 	HX        bool
 	Kind      string
@@ -71,6 +70,13 @@ type LeagueContent struct {
 	BrandRow *BrandRow
 	Type     *domain.ProductType
 	Types    []TypeLink
+
+	// Table is Brands or Products as drawn, after the filter.
+	Table   RankTable
+	Filters []Filter
+	// TypeId draws the slab next to the title of a type ranking.
+	TypeId   string
+	VoteText string
 
 	UpdatedAt    string
 	UpdatedAtISO string
@@ -122,12 +128,7 @@ func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
 		if t == nil {
 			continue
 		}
-		rows := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Type == id })
-		link := TypeLink{Id: id, Name: shortName(t.NameCa), Count: len(rows)}
-		if len(rows) > 0 {
-			link.Leader = rows[0].ProductStanding
-		}
-		links = append(links, link)
+		links = append(links, TypeLink{Id: id, Name: typeOf(id, t.NameCa).Label, Count: len(s.ofType(id))})
 	}
 	return links
 }
@@ -135,10 +136,13 @@ func (h *Handler) typeLinks(s *leagueSnapshot) []TypeLink {
 func (h *Handler) renderLeague(w http.ResponseWriter, r *http.Request, c LeagueContent, s *leagueSnapshot) {
 	c.HX = isHX(r)
 	if c.OGImage == "" {
-		c.OGImage = "/public/assets/og/marques.png?v=2"
+		c.OGImage = "/public/assets/og/marques.png?v=3"
 	}
 	if c.VoteURL == "" {
 		c.VoteURL = "/vota"
+	}
+	if c.VoteText == "" {
+		c.VoteText = "Vota"
 	}
 	c.Share.URL = siteBaseURL + c.Path
 	c.Share.Lang = "ca"
@@ -169,23 +173,25 @@ func (h *Handler) brandLeague(w http.ResponseWriter, r *http.Request) {
 	if len(league) > 0 && league[0].LowData() {
 		lead = notEnoughVotes
 	} else if len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1]) {
-		lead = fmt.Sprintf("Ara mateix %s i %s estan en empat tècnic al capdamunt de la lliga de marques: la diferència (%.0f contra %.0f) és dins del marge d'error.",
-			league[0].Brand.Name, league[1].Brand.Name, league[0].Score, league[1].Score)
+		lead = fmt.Sprintf("De moment hi ha empat tècnic entre %s i %s: la diferència és dins del marge d'error.",
+			league[0].Brand.Name, league[1].Brand.Name)
 	} else if len(league) > 0 {
 		top := league[0]
-		lead = fmt.Sprintf("Ara mateix la marca de torró més ben valorada és %s, amb una puntuació mitjana de %.0f en %d duels entre torrons del mateix tipus.",
-			top.Brand.Name, top.Score, top.Duels)
+		lead = fmt.Sprintf("De moment guanya %s: de cada deu duels, els seus torrons en guanyarien %s contra un torró mitjà.",
+			top.Brand.Name, tenth(top.WinsInTen()))
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "league",
-		Share:     ShareBar{Text: "Quina és la millor marca de torró? Totes les marques, a cegues i cara a cara"},
+		Share:     ShareBar{Text: "Quina és la millor marca de torró? Totes les marques, cara a cara"},
 		Path:      "/marques",
 		Eyebrow:   "Lliga de marques",
-		Title:     fmt.Sprintf("Rànquing de marques de torró %d", seasonYear()),
+		Title:     "La millor marca de torró",
 		PageTitle: fmt.Sprintf("Millors marques de torró %d: rànquing per vots", seasonYear()),
 		MetaDesc:  "Quina marca de torró és millor? Fabricants i marques de supermercat (Hacendado, Lidl, Carrefour, Vicens, El Almendro, 1880...) comparats en duels cara a cara entre torrons del mateix tipus.",
 		Lead:      lead,
 		Brands:    league,
+		Table:     brandTable(league, "ca"),
+		Filters:   leagueFilters("/marques"),
 		Types:     h.typeLinks(s),
 	}, s)
 }
@@ -203,24 +209,26 @@ func (h *Handler) supermarketLeague(w http.ResponseWriter, r *http.Request) {
 	if len(league) > 0 && league[0].LowData() {
 		lead = notEnoughVotes
 	} else if len(league) > 1 && !league[1].LowData() && brandsTooClose(league[0], league[1]) {
-		lead = fmt.Sprintf("Ara mateix és un empat tècnic entre %s i %s: la diferència és dins del marge d'error.",
+		lead = fmt.Sprintf("De moment hi ha empat tècnic entre %s i %s: la diferència és dins del marge d'error.",
 			superName(league[0].Brand), superName(league[1].Brand))
 	} else if len(league) > 0 {
 		top := league[0]
-		lead = fmt.Sprintf("Ara mateix el millor torró de supermercat és el de %s, amb una puntuació mitjana de %.0f en %d duels.",
-			superName(top.Brand), top.Score, top.Duels)
+		lead = fmt.Sprintf("De moment guanya %s: de cada deu duels, els seus torrons en guanyarien %s contra un torró mitjà.",
+			superName(top.Brand), tenth(top.WinsInTen()))
 	}
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "supermarkets",
-		OGImage:   "/public/assets/og/supermercats.png?v=2",
-		Share:     ShareBar{Text: "Quin és el millor torró de supermercat? Mercadona, Lidl, Carrefour, Dia... a cegues"},
+		OGImage:   "/public/assets/og/supermercats.png?v=3",
+		Share:     ShareBar{Text: "Quin és el millor torró de supermercat? Mercadona, Lidl, Carrefour, Dia... cara a cara"},
 		Path:      "/supermercats",
 		Eyebrow:   "Lliga dels supers",
-		Title:     fmt.Sprintf("El millor torró de supermercat %d", seasonYear()),
+		Title:     "El millor torró de supermercat",
 		PageTitle: fmt.Sprintf("Millor torró de supermercat %d: Mercadona, Lidl, Carrefour...", seasonYear()),
 		MetaDesc:  "Quin és el millor torró de supermercat? Hacendado (Mercadona), Favorina (Lidl), Carrefour, Dia, Aldi, Alcampo i El Corte Inglés, comparats per vots, amb el preu per quilo i qui els fabrica.",
 		Lead:      lead,
 		Brands:    league,
+		Table:     brandTable(league, "ca"),
+		Filters:   leagueFilters("/supermercats"),
 		Types:     h.typeLinks(s),
 	}, s)
 }
@@ -247,12 +255,12 @@ func (h *Handler) brandPage(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 	}
-	products := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Brand == b.Id })
+	products := brandProducts(s, b.Id)
 
 	lead := fmt.Sprintf("%s té %d torrons al Torrorèndum.", b.Name, len(products))
 	if row != nil && !row.LowData() {
-		lead = fmt.Sprintf("%s és la marca número %d de %d a la lliga de marques, amb una puntuació mitjana de %.0f. El seu torró més ben valorat és %s.",
-			b.Name, row.Rank, len(buildBrandLeague(s.Products, s.Brands, "")), row.Score, row.Best.Name)
+		lead = fmt.Sprintf("%s va la %s de %d marques: de cada deu duels, els seus torrons en guanyarien %s contra un torró mitjà.",
+			b.Name, feminineOrdinal(row.Rank), len(buildBrandLeague(s.Products, s.Brands, "")), tenth(row.WinsInTen()))
 	}
 	what := "Torrons"
 	if b.IsOwnBrand() {
@@ -263,13 +271,14 @@ func (h *Handler) brandPage(w http.ResponseWriter, r *http.Request) {
 		Share:     ShareBar{Text: fmt.Sprintf("Com queda %s contra les altres marques de torró?", b.Name)},
 		Path:      "/marques/" + b.Id,
 		Eyebrow:   "Marca",
-		Title:     fmt.Sprintf("%s: %s, per vots", b.Name, lowerFirst(what)),
+		Title:     b.Name,
 		PageTitle: fmt.Sprintf("%s %s: quin és el millor? Rànquing %d", what, b.Name, seasonYear()),
 		MetaDesc:  fmt.Sprintf("Tots els torrons de %s ordenats per vots de la comunitat, amb preu per quilo i com queden contra les altres marques.", b.Name),
 		Lead:      lead,
 		Brand:     b,
 		BrandRow:  row,
 		Products:  products,
+		Table:     brandProductTable(s, products),
 		Types:     h.typeLinks(s),
 	}, s)
 }
@@ -287,35 +296,54 @@ func (h *Handler) typePage(w http.ResponseWriter, r *http.Request) {
 		h.notFound(w, r)
 		return
 	}
-	products := filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Type == t.Id })
+	products := s.ofType(t.Id)
+	kind := typeOf(t.Id, t.NameCa)
+	one, many := lowerFirst(kind.Singular), lowerFirst(kind.Plural)
 
-	name := lowerFirst(shortName(t.NameCa))
-	lead := fmt.Sprintf("Encara no hi ha cap %s al catàleg.", name)
+	lead := fmt.Sprintf("Encara no hi ha cap %s al catàleg.", one)
 	switch {
 	case len(products) > 0 && products[0].LowData():
-		lead = fmt.Sprintf("Comparem %d productes de %d marques. %s", len(products), countBrands(products), notEnoughVotes)
+		lead = fmt.Sprintf("Comparem %d %s de %d marques. %s", len(products), many, countBrands(products), notEnoughVotes)
 	case len(products) > 1 && !products[1].LowData() && tooClose(products[0].ProductStanding, products[1].ProductStanding):
-		lead = fmt.Sprintf("Empat tècnic: el %s de %s i el %s de %s estan dins del marge d'error, d'entre %d productes de %d marques.",
-			products[0].Name, products[0].BrandName, products[1].Name, products[1].BrandName, len(products), countBrands(products))
+		lead = fmt.Sprintf("De moment hi ha empat tècnic entre %s, %s, i %s, %s: la diferència és dins del marge d'error.",
+			products[0].Name, de(products[0].BrandName), products[1].Name, de(products[1].BrandName))
 	case len(products) > 0:
 		top := products[0]
-		lead = fmt.Sprintf("Segons els vots, el millor %s és el %s de %s, d'entre %d productes de %d marques.",
-			name, top.Name, top.BrandName, len(products), countBrands(products))
+		lead = fmt.Sprintf("De moment guanya %s, %s: de cada deu duels, en guanyaria %s contra un %s mitjà.",
+			top.Name, de(top.BrandName), tenth(top.WinsInTen()), one)
 	}
+
+	path := "/tipus/" + t.Id
+	active := r.URL.Query().Get("nomes")
+	filters, shown := typeFilters(path, products, active)
 	h.renderLeague(w, r, LeagueContent{
 		Kind:      "type",
+		TypeId:    t.Id,
 		VoteURL:   voteURLForType(t.Id),
-		Share:     ShareBar{Text: fmt.Sprintf("Quin és el millor %s? Vota a cegues", name)},
-		Path:      "/tipus/" + t.Id,
-		Eyebrow:   shortName(t.NameCa),
-		Title:     fmt.Sprintf("El millor %s %d", name, seasonYear()),
-		PageTitle: fmt.Sprintf("Millor %s %d: rànquing de marques", name, seasonYear()),
-		MetaDesc:  fmt.Sprintf("Quin és el millor %s (%s)? Totes les marques, de supermercat i de fabricant, ordenades per vots de la comunitat, amb el preu per quilo.", name, lowerFirst(t.NameEs)),
+		VoteText:  "Vota " + many,
+		Share:     ShareBar{Text: fmt.Sprintf("Quin és el millor %s? Vota-hi", one)},
+		Path:      path,
+		Eyebrow:   kind.Singular,
+		Title:     "El millor " + one,
+		PageTitle: fmt.Sprintf("Millor %s %d: rànquing de marques", one, seasonYear()),
+		MetaDesc:  fmt.Sprintf("Quin és el millor %s (%s)? Totes les marques, de supermercat i de fabricant, ordenades per vots de la comunitat, amb el preu per quilo.", one, lowerFirst(t.NameEs)),
 		Lead:      lead,
 		Type:      t,
 		Products:  products,
+		Table:     productTable(shown),
+		Filters:   filters,
 		Types:     h.typeLinks(s),
 	}, s)
+}
+
+// typeRedirect handles GET /tipus?id=<type>, where the type select lands
+// without JavaScript.
+func typeRedirect(w http.ResponseWriter, r *http.Request) {
+	target := "/tipus-de-torrons"
+	if id := r.URL.Query().Get("id"); isArenaType(id) {
+		target = "/tipus/" + id
+	}
+	http.Redirect(w, r, target, http.StatusFound)
 }
 
 // notEnoughVotes is the lead while the leader has too few duels to name a

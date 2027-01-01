@@ -9,9 +9,9 @@ import (
 	"github.com/krtffl/torro/internal/domain"
 )
 
-// Brand arenas have ids like "arena-tou"; the eyebrow used to render them as
-// "ARENA 0arena-tou". Style guide v2 writes labels in sentence case.
-func TestClassesEyebrow(t *testing.T) {
+// Like-for-like arenas ("arena-tou") come first and drop the "Duel de
+// marques" prefix; the single-brand categories keep their own heading.
+func TestClassesGroups(t *testing.T) {
 	tmpls, err := template.New("").Funcs(templateFuncs).ParseFS(torrons.Public, "public/templates/*.html")
 	if err != nil {
 		t.Fatalf("failed to parse templates: %v", err)
@@ -24,12 +24,12 @@ func TestClassesEyebrow(t *testing.T) {
 		t.Fatalf("render: %v", err)
 	}
 	out := sb.String()
-	for _, want := range []string{"Arena 1<", "Arena 5, final", "Duel de marques<"} {
+	for _, want := range []string{"/classes/arena-tou/vote", "<strong>tou</strong>", "/classes/1/vote", "<strong>Àrbitres</strong>"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q", want)
 		}
 	}
-	if strings.Contains(out, "0arena-") {
-		t.Error(`still renders "0arena-..."`)
+	if strings.Index(out, "arena-tou") > strings.Index(out, "Clàssics") {
+		t.Error("the like-for-like arenas must come before the single-brand categories")
 	}
 }

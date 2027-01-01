@@ -1,29 +1,112 @@
 package http
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
-	"math"
 	"net/http"
 	"net/url"
 	"strings"
 
 	"github.com/krtffl/torro/internal/domain"
 	"github.com/krtffl/torro/internal/logger"
+	"github.com/krtffl/torro/internal/rating"
 )
 
 // LeaderboardEntry represents a single entry in the leaderboard display
 type LeaderboardEntry struct {
-	Rank             int     `json:"rank"`
-	TorronId         string  `json:"torron_id"`
-	TorronName       string  `json:"torron_name"`
-	TorronImage      string  `json:"torron_image"`
-	Rating           float64 `json:"rating"`
-	VoteCount        int     `json:"vote_count"`
-	RatingPercentage int     `json:"rating_percentage"` // For visual bar (0-100)
-	RankChange       int     // Positive = up, Negative = down, 0 = no change, 999 = new
-	RankChangeAbs    int     // Absolute value of rank change for display
-	RankChangeSymbol string  // "↑" or "↓" or "—" or "NEW"
+	Rank        int
+	TorronId    string
+	TorronName  string
+	BrandName   string
+	WinsInTen   float64
+	Duels       int
+	Provisional bool
+	RankChange  int // places gained (positive) or lost since the last visit
+}
+
+// Percent is the length of the bar.
+func (e LeaderboardEntry) Percent() int { return RankRow{Wins: e.WinsInTen}.Percent() }
+
+// movement says how the place changed since the visitor's last visit, or
+// nothing when it didn't.
+func (e LeaderboardEntry) movement() string {
+	switch {
+	case e.RankChange == 1:
+		return "Puja 1 lloc"
+	case e.RankChange > 1:
+		return fmt.Sprintf("Puja %d llocs", e.RankChange)
+	case e.RankChange == -1:
+		return "Baixa 1 lloc"
+	case e.RankChange < -1:
+		return fmt.Sprintf("Baixa %d llocs", -e.RankChange)
+	}
+	return ""
+}
+
+// entriesTable draws entries with the "rank-table" partial. The brand leads
+// when there is more than one, as in a duel.
+func entriesTable(entries []LeaderboardEntry, lang string) RankTable {
+	name := "Torró"
+	if lang == "es" {
+		name = "Turrón"
+	}
+	t := RankTable{Head: rankHead(lang, name)}
+	t.Head.Price = ""
+	mixed := severalBrands(entries)
+	for _, e := range entries {
+		row := RankRow{
+			Rank: e.Rank, Title: e.TorronName, Sub: e.movement(), Path: "/torro/" + e.TorronId,
+			Wins: e.WinsInTen, Provisional: e.Provisional, Duels: e.Duels,
+		}
+		if mixed && e.BrandName != "" {
+			row.Title, row.Sub = e.BrandName, e.TorronName
+			if m := e.movement(); m != "" {
+				row.Sub += ". " + m
+			}
+		}
+		t.Rows = append(t.Rows, row)
+	}
+	return t
+}
+
+// personalTable draws the ranking of one voter or one circle. It rests on
+// their duels alone, so it says so and shows how many instead of marking
+// every row as provisional.
+func personalTable(entries []LeaderboardEntry, wins string) RankTable {
+	t := entriesTable(entries, "ca")
+	t.Head.Wins = wins
+	return t
+}
+
+func severalBrands(entries []LeaderboardEntry) bool {
+	for _, e := range entries {
+		if e.BrandName != entries[0].BrandName {
+			return true
+		}
+	}
+	return false
+}
+
+// personalEntries turns stored personal ratings into entries. They start at
+// the average, so that is the opponent they are read against.
+func (h *Handler) personalEntries(ctx context.Context, stored []*domain.UserLeaderboardEntry) []LeaderboardEntry {
+	brands := map[string]string{}
+	if s, err := h.leagueData(ctx); err != nil {
+		logger.Warn("[Handler - Leaderboard] Couldn't load brand names. %v", err)
+	} else {
+		for _, p := range s.Products {
+			brands[p.Id] = p.BrandName
+		}
+	}
+	entries := make([]LeaderboardEntry, len(stored))
+	for i, e := range stored {
+		entries[i] = LeaderboardEntry{
+			Rank: e.Rank, TorronId: e.TorronId, TorronName: e.TorronName, BrandName: brands[e.TorronId],
+			WinsInTen: rating.WinsInTen(e.Rating, rating.Average), Duels: e.VoteCount,
+		}
+	}
+	return entries
 }
 
 // LeaderboardContent holds data for template rendering
@@ -37,8 +120,8 @@ type LeaderboardContent struct {
 	Entries            []LeaderboardEntry
 	Error              string
 	MinVotes           int
-	ShareText          string // Text for social sharing
-	ShareUrl           string // URL to share
+	Table              RankTable
+	Share              ShareBar
 
 	// Dietary/allergen filter chips state
 	FilterVegan       bool
@@ -109,18 +192,18 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 	if viewType == "personal" {
 		entries, errorMsg, minVotes = h.fetchPersonalLeaderboard(r, userId, category, filter)
 		if category == "global" {
-			title = "Els meus resultats - Global"
+			title = "Els meus resultats"
 		} else {
 			className := h.getClassName(classes, category)
-			title = fmt.Sprintf("Els meus resultats - %s", className)
+			title = fmt.Sprintf("Els meus resultats: %s", className)
 		}
 	} else {
 		entries, errorMsg = h.fetchGlobalLeaderboard(r, category, filter)
 		if category == "global" {
-			title = "Resultats globals - Millor torró absolut"
+			title = "Els resultats de tothom"
 		} else {
 			className := h.getClassName(classes, category)
-			title = fmt.Sprintf("Resultats globals - %s", className)
+			title = fmt.Sprintf("Els resultats de tothom: %s", className)
 		}
 	}
 
@@ -129,15 +212,16 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 		entries = h.calculateRankChanges(r, w, entries, category)
 	}
 
-	// Calculate rating percentages for visual bars
-	entries = calculateRatingPercentages(entries)
-
-	// Generate share content (for personal view with results)
-	shareText := ""
-	shareUrl := "https://torro.cat" // Default to homepage
+	// The link goes to the public ranking: a personal one shows each visitor
+	// their own.
+	var share ShareBar
 	if viewType == "personal" && len(entries) > 0 {
-		shareText = h.generateShareText(entries, category)
-		shareUrl = withVia(fmt.Sprintf("https://torro.cat/leaderboard?view=personal&category=%s", category), "leaderboard")
+		share = ShareBar{Text: shareText(entries), URL: siteBaseURL + "/ranquing-de-torrons", Lang: "ca"}
+	}
+
+	table := entriesTable(entries, "ca")
+	if viewType == "personal" {
+		table = personalTable(entries, "Duels que guanyaria segons tu, de cada 10")
 	}
 
 	content := LeaderboardContent{
@@ -150,8 +234,8 @@ func (h *Handler) leaderboard(w http.ResponseWriter, r *http.Request) {
 		Entries:            entries,
 		Error:              errorMsg,
 		MinVotes:           minVotes,
-		ShareText:          strings.ToLower(shareText),
-		ShareUrl:           shareUrl,
+		Table:              table,
+		Share:              share,
 		FilterVegan:        filter.IsVegan,
 		FilterGlutenFree:   filter.IsGlutenFree,
 		FilterLactoseFree:  filter.IsLactoseFree,
@@ -211,7 +295,7 @@ func (h *Handler) fetchPersonalLeaderboard(r *http.Request, userId, category str
 	}
 
 	if voteCount < minVotes {
-		return nil, fmt.Sprintf("No tens prou vots per veure els resultats personalitzats"), minVotes
+		return nil, "Encara no tens prou vots per veure els teus resultats", minVotes
 	}
 
 	// Fetch personalized leaderboard
@@ -227,90 +311,52 @@ func (h *Handler) fetchPersonalLeaderboard(r *http.Request, userId, category str
 		return nil, "Error al carregar els resultats", 0
 	}
 
-	// Convert to display format
-	entries := make([]LeaderboardEntry, len(apiEntries))
-	for i, entry := range apiEntries {
-		entries[i] = LeaderboardEntry{
-			Rank:        entry.Rank,
-			TorronId:    entry.TorronId,
-			TorronName:  entry.TorronName,
-			TorronImage: entry.TorronImage,
-			Rating:      entry.Rating,
-			VoteCount:   entry.VoteCount,
-		}
-	}
-
-	return entries, "", 0
+	return h.personalEntries(r.Context(), apiEntries), "", 0
 }
 
+// globalLeaderboardMax is how many places the public view lists.
+const globalLeaderboardMax = 100
+
 // fetchGlobalLeaderboard gets community-wide rankings, optionally narrowed
-// down by dietary filter flags
+// down by dietary filter flags.
 func (h *Handler) fetchGlobalLeaderboard(r *http.Request, category string, filter domain.TorroFilter) ([]LeaderboardEntry, string) {
-	// Fetch global leaderboard via torron repository. An empty classId
-	// means "all classes" (used for the "global" pseudo-category).
 	classId := category
 	if category == "global" {
 		classId = ""
 	}
-
-	torrons, err := h.torroRepo.ListFiltered(r.Context(), classId, filter)
+	entries, err := h.communityRanking(r.Context(), classId, filter, globalLeaderboardMax)
 	if err != nil {
-		logger.Error("[Handler - Leaderboard] Couldn't fetch torrons. %v", err)
+		logger.Error("[Handler - Leaderboard] Couldn't build the community ranking. %v", err)
 		return nil, "Error al carregar els resultats"
 	}
-
-	// Convert to display format
-	entries := make([]LeaderboardEntry, 0, len(torrons))
-	rank := 1
-	for _, torron := range torrons {
-		// Skip discontinued products
-		if torron.Discontinued {
-			continue
-		}
-
-		entries = append(entries, LeaderboardEntry{
-			Rank:        rank,
-			TorronId:    torron.Id,
-			TorronName:  torron.Name,
-			TorronImage: torron.Image,
-			Rating:      torron.Rating,
-			VoteCount:   0, // Global view doesn't show per-user vote counts
-		})
-		rank++
-
-		// Limit to top 100
-		if rank > 100 {
-			break
-		}
-	}
-
 	return entries, ""
 }
 
-// calculateRatingPercentages computes each entry's visual rating-bar
-// percentage (0-100), normalized against the min/max rating in the set.
-// Assumes entries are sorted by rating descending. Shared by the community/
-// personal leaderboard and the friend-circle leaderboard so both render the
-// same "entry-rating" bar consistently.
-func calculateRatingPercentages(entries []LeaderboardEntry) []LeaderboardEntry {
-	if len(entries) == 0 {
-		return entries
+// communityRanking ranks the products of a class ("" = all of them) by the
+// same figure every other page shows: duels won out of ten within their own
+// type. That is what lets a chocolate bar and a torró de Xixona share a list.
+func (h *Handler) communityRanking(ctx context.Context, classId string, filter domain.TorroFilter, limit int) ([]LeaderboardEntry, error) {
+	torrons, err := h.torroRepo.ListFiltered(ctx, classId, filter)
+	if err != nil {
+		return nil, err
 	}
-
-	maxRating := entries[0].Rating // Assuming sorted by rating desc
-	minRating := entries[len(entries)-1].Rating
-	ratingRange := maxRating - minRating
-
-	for i := range entries {
-		if ratingRange > 0 {
-			normalized := (entries[i].Rating - minRating) / ratingRange
-			entries[i].RatingPercentage = int(math.Max(10, normalized*100)) // Min 10% for visibility
-		} else {
-			entries[i].RatingPercentage = 100 // All same rating
-		}
+	s, err := h.leagueData(ctx)
+	if err != nil {
+		return nil, err
 	}
-
-	return entries
+	listed := make(map[string]bool, len(torrons))
+	for _, t := range torrons {
+		listed[t.Id] = true
+	}
+	rows := byWins(filterProducts(s.Products, func(p *domain.ProductStanding) bool { return listed[p.Id] }))
+	entries := make([]LeaderboardEntry, 0, min(limit, len(rows)))
+	for _, p := range rows[:min(limit, len(rows))] {
+		entries = append(entries, LeaderboardEntry{
+			Rank: p.Rank, TorronId: p.Id, TorronName: p.Name, BrandName: p.BrandName,
+			WinsInTen: p.WinsInTen(), Duels: p.Duels, Provisional: p.LowData(),
+		})
+	}
+	return entries, nil
 }
 
 // classExists reports whether classId matches a real class row, so callers can
@@ -334,26 +380,13 @@ func (h *Handler) getClassName(classes []*domain.Class, classId string) string {
 	return "Desconegut"
 }
 
-// generateShareText creates a shareable message with top torrons
-func (h *Handler) generateShareText(entries []LeaderboardEntry, category string) string {
-	if len(entries) == 0 {
-		return "He votat al Torrorèndum 2025! Descobreix quin és el millor torró de Torrons Vicens"
+// shareText names the visitor's first three torrons.
+func shareText(entries []LeaderboardEntry) string {
+	names := make([]string, 0, 3)
+	for _, e := range entries[:min(3, len(entries))] {
+		names = append(names, e.TorronName)
 	}
-
-	// Build message with top 3 torrons
-	message := "Els meus torrons favorits al Torrorèndum 2025:\n"
-	limit := 3
-	if len(entries) < 3 {
-		limit = len(entries)
-	}
-
-	medals := []string{"🥇", "🥈", "🥉"}
-	for i := 0; i < limit; i++ {
-		message += fmt.Sprintf("%s %s\n", medals[i], entries[i].TorronName)
-	}
-
-	message += "\nVota els teus favorits!"
-	return message
+	return fmt.Sprintf("Els meus torrons preferits al Torrorèndum %d: %s. I els teus?", lastSeasonYear(), strings.Join(names, ", "))
 }
 
 // calculateRankChanges compares current ranks with previous visit and updates entries
@@ -375,28 +408,7 @@ func (h *Handler) calculateRankChanges(r *http.Request, w http.ResponseWriter, e
 		currentRanks[entries[i].TorronId] = entries[i].Rank
 
 		if prevRank, exists := previousRanks[entries[i].TorronId]; exists {
-			change := prevRank - entries[i].Rank // Positive = moved up, negative = moved down
-			entries[i].RankChange = change
-
-			// Store absolute value for template display
-			if change < 0 {
-				entries[i].RankChangeAbs = -change
-			} else {
-				entries[i].RankChangeAbs = change
-			}
-
-			if change > 0 {
-				entries[i].RankChangeSymbol = "↑"
-			} else if change < 0 {
-				entries[i].RankChangeSymbol = "↓"
-			} else {
-				entries[i].RankChangeSymbol = "—"
-			}
-		} else {
-			// New entry (wasn't in previous rankings)
-			entries[i].RankChange = 999
-			entries[i].RankChangeAbs = 0
-			entries[i].RankChangeSymbol = "NOU"
+			entries[i].RankChange = prevRank - entries[i].Rank
 		}
 	}
 

@@ -28,6 +28,7 @@ type FriendsContent struct {
 	SelectedCategory string
 	Categories       []*domain.Class
 	Entries          []LeaderboardEntry
+	Table            RankTable
 	Error            string
 }
 
@@ -189,18 +190,7 @@ func (h *Handler) friendsLeaderboard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	entries := make([]LeaderboardEntry, len(apiEntries))
-	for i, e := range apiEntries {
-		entries[i] = LeaderboardEntry{
-			Rank:        e.Rank,
-			TorronId:    e.TorronId,
-			TorronName:  e.TorronName,
-			TorronImage: e.TorronImage,
-			Rating:      e.Rating,
-			VoteCount:   e.VoteCount,
-		}
-	}
-	entries = calculateRatingPercentages(entries)
+	entries := h.personalEntries(r.Context(), apiEntries)
 
 	errorMsg := ""
 	if len(entries) == 0 {
@@ -214,6 +204,7 @@ func (h *Handler) friendsLeaderboard(w http.ResponseWriter, r *http.Request) {
 		SelectedCategory: category,
 		Categories:       classes,
 		Entries:          entries,
+		Table:            personalTable(entries, "Duels que guanyaria segons el cercle, de cada 10"),
 		Error:            errorMsg,
 	})
 }

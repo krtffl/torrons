@@ -16,7 +16,7 @@
     <meta property="og:url" content="https://torro.cat/wrapped">
     <meta property="og:title" content="el teu torrorèndum wrapped - torrorèndum {{ lastSeasonYear }}">
     <meta property="og:description" content="el teu resum personal del torrorèndum {{ lastSeasonYear }}.">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -27,30 +27,16 @@
     <meta name="twitter:url" content="https://torro.cat/wrapped">
     <meta name="twitter:title" content="el teu torrorèndum wrapped - torrorèndum {{ lastSeasonYear }}">
     <meta name="twitter:description" content="el teu resum personal del torrorèndum {{ lastSeasonYear }}.">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>el teu torrorèndum wrapped - torrorèndum {{ lastSeasonYear }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "wrapped" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -59,106 +45,34 @@
 {{ end }}
 
 {{ define "wrapped" }}
-<div id="wrapped-container">
-    <div class="wrapped-stage">
-        <div class="wrapped-stage-glow" aria-hidden="true"></div>
-
-        <div class="wrapped-eyebrow">
-            <span class="wrapped-eyebrow-dot" aria-hidden="true"></span>
-            Resum de la temporada
-        </div>
-        <h1 class="wrapped-title">El teu Torrorèndum Wrapped</h1>
-        <p class="wrapped-subtitle">El teu resum personal de la campanya.</p>
-
-        {{ if not .HasEnoughVotes }}
-        <div class="wrapped-card">
-            <p class="wrapped-empty">Encara no has desbloquejat el teu Wrapped. Et falten {{ .VotesRemaining }} vots.</p>
-        </div>
-
-        <div class="wrapped-footer">
-            <a href="/classes" class="btn" hx-get="/classes" hx-boost="true" hx-target="#main-content" hx-push-url="/classes">
-                Continua votant
-            </a>
-        </div>
-        {{ else }}
-        <div class="wrapped-stat-hero">
-            <div class="wrapped-stat-number">{{ .TotalVotes }}</div>
-            <div class="wrapped-stat-label">Vots totals</div>
-        </div>
-
-        <div class="wrapped-grid">
-            <div class="wrapped-card">
-                <h2 class="wrapped-card-eyebrow">El duel més disputat</h2>
-                {{ if .HasContestedDuel }}
-                <div class="wrapped-duel">
-                    <div class="wrapped-duel-side">
-                        <div class="wrapped-duel-name">{{ .ContestedTorroAName }}</div>
-                        <div class="wrapped-duel-pct">{{ .ContestedPercentA }}%</div>
-                    </div>
-                    <div class="wrapped-duel-vs" aria-hidden="true">VS</div>
-                    <div class="wrapped-duel-side">
-                        <div class="wrapped-duel-name">{{ .ContestedTorroBName }}</div>
-                        <div class="wrapped-duel-pct">{{ .ContestedPercentB }}%</div>
-                    </div>
-                </div>
-                {{ else }}
-                <p class="wrapped-empty">Encara no hi ha prou dades per calcular el teu duel més disputat.</p>
-                {{ end }}
-            </div>
-
-            <div class="wrapped-card">
-                <h2 class="wrapped-card-eyebrow">La teva tria més atrevida</h2>
-                {{ if .HasUnpopularPick }}
-                <div class="wrapped-stat-body">
-                    <div class="wrapped-stat-name">{{ .UnpopularPickName }}</div>
-                    <div class="wrapped-bar-track">
-                        <div class="wrapped-bar-fill" style="width: {{ .UnpopularPercent }}%"></div>
-                    </div>
-                    <p class="wrapped-stat-caption">Només el {{ .UnpopularPercent }}% del públic hi va coincidir amb tu</p>
-                </div>
-                {{ else }}
-                <p class="wrapped-empty">Encara no hi ha prou dades per determinar la teva tria més atrevida.</p>
-                {{ end }}
-            </div>
-
-            <div class="wrapped-card">
-                <h2 class="wrapped-card-eyebrow">El teu camí a la Gran Final</h2>
-                {{ if not .HasBracketVotes }}
-                <p class="wrapped-empty">Encara no has votat a la fase de knockout.</p>
-                {{ else }}
-                <div class="wrapped-bracket-stats">
-                    <div class="wrapped-bracket-stat">
-                        <span class="wrapped-bracket-value">{{ .BracketRoundsVoted }}</span>
-                        <span class="wrapped-bracket-key">Rondes votades</span>
-                    </div>
-                    <div class="wrapped-bracket-stat">
-                        <span class="wrapped-bracket-value">{{ .BracketPicksCorrect }}/{{ .BracketMatchesDecided }}</span>
-                        <span class="wrapped-bracket-key">Encerts</span>
-                    </div>
-                </div>
-                {{ if .HasChampion }}
-                    {{ if .MatchedChampion }}
-                    <div class="wrapped-champion-badge">Vas encertar el campió: {{ .ChampionName }}</div>
-                    {{ else }}
-                    <p class="wrapped-stat-caption">El campió va ser {{ .ChampionName }}</p>
-                    {{ end }}
-                {{ else }}
-                <p class="wrapped-empty">La Gran Final encara no s'ha decidit.</p>
-                {{ end }}
-                {{ end }}
-            </div>
-        </div>
-
-        <div class="wrapped-share">
-            <p class="wrapped-share-text">Comparteix el teu resum amb els amics.</p>
-            <!-- Plain link on purpose: this serves a PNG, not an HTML fragment,
-                 so it must not be HTMX-boosted/swapped like the buttons above
-                 (see stats.html's /share/card.png link for the same convention). -->
-            <a href="/wrapped/card.png" class="wrapped-download-btn" download="torrorendum-wrapped.png">
-                Descarrega el teu Wrapped
-            </a>
-        </div>
-        {{ end }}
+<div class="wrap page" id="wrapped-container">
+    <p class="crumb"><a class="link" href="/stats">Les teves estadístiques</a></p>
+    <div class="page__head"><div>
+        <h1 class="display display--l">El teu resum de la temporada</h1>
+        <p class="lead">{{ if .HasEnoughVotes }}Has fet {{ thousands .TotalVotes }} duels.{{ else }}Encara no l'has desbloquejat. Et falten {{ .VotesRemaining }} duels.{{ end }}</p>
+    </div></div>
+    {{ if not .HasEnoughVotes }}
+    <a class="button" href="/vota">Vota</a>
+    {{ else }}
+    <div class="grid grid--3">
+        <section class="panel">
+            <h2 class="display display--xs">El duel més disputat</h2>
+            {{ if .HasContestedDuel }}<p>{{ .ContestedTorroAName }}, {{ .ContestedPercentA }}%. {{ .ContestedTorroBName }}, {{ .ContestedPercentB }}%.</p>
+            {{ else }}<p>Encara no hi ha prou dades per saber-ho.</p>{{ end }}
+        </section>
+        <section class="panel">
+            <h2 class="display display--xs">La teva tria més atrevida</h2>
+            {{ if .HasUnpopularPick }}<p>{{ .UnpopularPickName }}. Només el {{ .UnpopularPercent }}% de la gent hi va coincidir amb tu.</p>
+            {{ else }}<p>Encara no hi ha prou dades per saber-ho.</p>{{ end }}
+        </section>
+        <section class="panel">
+            <h2 class="display display--xs">La Gran Final</h2>
+            {{ if not .HasBracketVotes }}<p>Encara no has votat a la fase eliminatòria.</p>
+            {{ else }}<p>Has votat {{ .BracketRoundsVoted }} {{ if eq .BracketRoundsVoted 1 }}ronda{{ else }}rondes{{ end }} i n'has encertat {{ .BracketPicksCorrect }} de {{ .BracketMatchesDecided }}.</p>
+            <p>{{ if .HasChampion }}{{ if .MatchedChampion }}Vas encertar el campió: {{ .ChampionName }}.{{ else }}El campió va ser {{ .ChampionName }}.{{ end }}{{ else }}Encara no s'ha decidit.{{ end }}</p>{{ end }}
+        </section>
     </div>
+    <a class="button" href="/wrapped/card.png" download="torrorendum-wrapped.png">Descarrega el teu resum</a>
+    {{ end }}
 </div>
 {{ end }}

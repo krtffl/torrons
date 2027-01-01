@@ -1,11 +1,11 @@
 package http
 
 import (
+	"fmt"
 	"hash/fnv"
 	"net/http"
 	"time"
 
-	"github.com/krtffl/torro/internal/domain"
 	"github.com/krtffl/torro/internal/logger"
 )
 
@@ -22,7 +22,7 @@ type AdventContent struct {
 	CampaignActive bool
 	AlreadyVoted   bool
 	ClassName      string
-	Torrons        []*domain.Torro
+	Sides          [2]DuelSide
 }
 
 // advent handles the "advent daily duel" page: one featured, pre-selected
@@ -92,9 +92,11 @@ func (h *Handler) advent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	t1.Pairing = p.Id
-	t2.Pairing = p.Id
-	content.Torrons = []*domain.Torro{t1, t2}
+	content.Sides = newSides(t1, t2)
+	for i := range content.Sides {
+		content.Sides[i].VoteURL = fmt.Sprintf("/pairings/%s/vote?id=%s&advent=true", p.Id, content.Sides[i].Id)
+		content.Sides[i].Target = "#advent-container"
+	}
 
 	h.renderAdvent(w, content)
 }

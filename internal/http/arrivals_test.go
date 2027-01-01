@@ -165,28 +165,34 @@ func TestArrivalMiddleware(t *testing.T) {
 	}
 }
 
-// The share buttons' address was escaped twice, so the copy button copied
-// "https%3A%2F%2F..." instead of a link.
+// Every way of sharing carries its own tag, and the address is escaped once:
+// the copy button used to copy "https%3A%2F%2F..." instead of a link.
 func TestLeaderboardShareLinks(t *testing.T) {
 	tmpl := template.Must(template.New("").Funcs(templateFuncs).ParseFS(torrons.Public, "public/templates/*.html"))
 	var out strings.Builder
 	err := tmpl.ExecuteTemplate(&out, "leaderboard.html", LeaderboardContent{
-		ViewType:  "personal",
-		Entries:   []LeaderboardEntry{{Rank: 1, TorronName: "x"}},
-		ShareText: "a & b",
-		ShareUrl:  withVia("https://torro.cat/leaderboard?view=personal", "leaderboard"),
+		ViewType: "personal",
+		Entries:  []LeaderboardEntry{{Rank: 1, TorronName: "x"}},
+		Share:    ShareBar{Text: "a & b", URL: "https://torro.cat/ranquing-de-torrons", Lang: "ca"},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	const escaped = "https%3a%2f%2ftorro.cat%2fleaderboard%3fview%3dpersonal%26via%3dleaderboard"
+	const page = "https://torro.cat/ranquing-de-torrons?via="
+	const escaped = "https%3a%2f%2ftorro.cat%2franquing-de-torrons%3fvia%3d"
 	html := strings.ToLower(out.String())
-	for _, want := range []string{"sharer.php?u=" + escaped, "text=a%20%26%20b%20" + escaped} {
+	for _, want := range []string{
+		"text=a%20%26%20b%20" + escaped + "whatsapp",
+		"share/url?url=" + escaped + "telegram",
+		"&amp;url=" + escaped + "x",
+		`data-share-url="` + page + `share-menu"`,
+		`data-share-copy="` + page + `copy"`,
+	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("missing %q", want)
 		}
 	}
-	if strings.Contains(html, "%253a") || strings.Contains(html, "copytoclipboard('https%3a") {
+	if strings.Contains(html, "%253a") {
 		t.Error("share address is escaped twice")
 	}
 }

@@ -1,0 +1,52 @@
+{{ if not .HX }}
+<!DOCTYPE html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="els torrons que has deixat fora dels teus duels.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://torro.cat/no-provats">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://torro.cat/no-provats">
+    <meta property="og:title" content="torrons que no has provat">
+    <meta property="og:description" content="els torrons que has deixat fora dels teus duels.">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="ca_ES">
+    <meta property="og:site_name" content="torrorèndum {{ seasonYear }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {{ template "head-assets" }}
+    <title>torrons que no has provat - torrorèndum</title>
+  </head>
+  <body>
+    {{ template "header" . }}
+    <main id="main-content" tabindex="-1">
+        {{ template "untried" . }}
+    </main>
+    {{ template "footer" . }}
+  </body>
+</html>
+{{ else }}
+    {{ template "untried" . }}
+{{ end }}
+
+{{ define "untried" }}
+<div class="wrap page">
+    <p class="crumb"><a class="link" href="/el-meu-ranquing">El teu rànquing</a></p>
+    <div class="page__head"><div>
+        <h1 class="display display--l">Torrons que no has provat</h1>
+        <p class="lead">{{ if .Rows }}Mentre n'hi hagi d'altres, no et surten als duels. Si en tastes algun, digues-ho i hi tornarà.{{ else }}No n'has marcat cap. Quan un duel tingui un torró que no has tastat, digues-ho i quedarà apuntat aquí.{{ end }}</p>
+    </div></div>
+    {{ if .Rows }}
+    <ul class="rows">
+        {{ range .Rows }}
+        <li class="rows__item"><a href="{{ .Path }}"><strong>{{ .Title }}</strong><span class="muted">{{ .Sub }}</span></a>
+            <form method="post" action="/torro/{{ .Id }}/provat"><button class="chip" aria-label="Ja l'he provat: {{ .Sub }}, {{ .Title }}">Ja l'he provat</button></form></li>
+        {{ end }}
+    </ul>
+    {{ end }}
+    <a class="button" href="/vota">Vota</a>
+</div>
+{{ end }}

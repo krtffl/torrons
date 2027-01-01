@@ -12,9 +12,9 @@
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="dos torrons. tu tries. vota a cegues - torrorèndum {{ seasonYear }}">
+    <meta property="og:title" content="dos torrons. tu tries - torrorèndum {{ seasonYear }}">
     <meta property="og:description" content="totes les marques de torró, de súper i d'obrador, cara a cara. si no l'has tastat, passa al següent.">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/vota.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/vota.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -22,215 +22,31 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="dos torrons. tu tries. vota a cegues - torrorèndum {{ seasonYear }}">
+    <meta name="twitter:title" content="dos torrons. tu tries - torrorèndum {{ seasonYear }}">
     <meta name="twitter:description" content="totes les marques de torró, de súper i d'obrador, cara a cara. si no l'has tastat, passa al següent.">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/vota.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/vota.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>vota - torrorèndum {{ seasonYear }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
-      {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
-          <div id="vote-page">
-              {{ template "progress" . }}
-              <h1 class="vote-question">Quin t'agrada més?</h1>
-              <div class="vote-duel-row">
-                  {{ template "vote" . }}
-                  {{ template "vote-context-rail" . }}
-              </div>
-          </div>
-      </div>
-      {{ template "footer" . }}
+  <body>
+    {{ template "header" . }}
+    <main id="main-content" tabindex="-1">
+        {{ template "vote" . }}
+    </main>
+    {{ template "footer" . }}
   </body>
 </html>
 {{ else }}
-    <div id="vote-page">
-        {{ template "progress" . }}
-        <h1 class="vote-question">Quin t'agrada més?</h1>
-        <div class="vote-duel-row">
-            {{ template "vote" . }}
-            {{ template "vote-context-rail" . }}
-        </div>
-    </div>
+    {{ template "vote" . }}
 {{ end }}
 
 {{ define "vote" }}
-<!-- Hidden instructions for screen readers -->
-<div id="voting-instructions" class="sr-only">
-    Escull un dels dos torrons fent clic o prement Enter. També pots usar Tab per navegar entre opcions.
-</div>
-<div class="torron-comparison vote-duel" role="group" aria-label="Comparació de torrons">
-    {{ range .Torrons }}
-        {{ template "torro" . }}
-    {{ end }}
-    <div class="vote-vs-badge" aria-hidden="true">VS</div>
-</div>
-{{ end }}
-
-{{ define "vote-context-rail" }}
-<!-- Desktop-only (≥1280px): same streak/progress data as "progress" above,
-     shown again at a larger scale beside the duel. See
-     docs/design-prompts/21-desktop-wide-viewport-treatment.md. Hidden below
-     1280px via CSS (.vote-context-rail { display: none }) — the header
-     above remains the only progress UI on mobile. -->
-<div class="vote-context-rail">
-    <div class="vote-context-rail-eyebrow">Aquesta ronda</div>
-    {{ if gt .CurrentStreak 0 }}
-    <div class="vote-context-rail-streak">
-        <span class="streak-flame--lg" aria-hidden="true">
-            {{ if .StreakAtRisk }}<span class="streak-risk-dot"></span>{{ end }}
-        </span>
-        <div>
-            <div class="vote-context-rail-streak-number">{{ .CurrentStreak }}</div>
-            <div class="vote-context-rail-streak-label">{{ if .StreakAtRisk }}vota avui{{ else }}dies de ratxa{{ end }}</div>
-        </div>
+<section class="wrap page vote">
+    <div class="page__head">
+        <h1 class="display display--l">Quin t'agrada més?</h1>
+        {{ template "duel-type" .Duel }}
     </div>
-    <div class="vote-context-rail-divider"></div>
-    {{ end }}
-    <div class="vote-context-rail-progress">
-        <div id="progress-ring" role="progressbar" aria-valuenow="{{ .ProgressPercentage }}" aria-valuemin="0" aria-valuemax="100"
-             style="background: conic-gradient(var(--color-primary) {{ .ProgressDegrees }}deg, var(--color-surface) {{ .ProgressDegrees }}deg);"></div>
-        <div class="vote-context-rail-progress-text js-progress-label">{{ if .ResultsUnlocked }}Resultats desbloquejats!{{ else }}{{ .VoteCount }}/{{ .MinVotes }} vots per desbloquejar el resultat{{ end }}</div>
-    </div>
-    <a class="vote-context-rail-cta progress-unlock{{ if .ResultsUnlocked }} is-unlocked{{ end }}"
-       href="/leaderboard?view=personal&category={{ .Category }}"
-       hx-get="/leaderboard?view=personal&category={{ .Category }}" hx-boost="true"
-       hx-target="#main-content" hx-push-url="/leaderboard?view=personal&category={{ .Category }}">Veure resultats</a>
-    <div class="vote-context-rail-tip">Vota cada dia per mantenir la ratxa.</div>
-</div>
-{{ end }}
-
-{{ define "torro" }}
-<div class="torron-card vote-card"
-     onclick="updateProgress(event);"
-     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"
-     hx-post="/pairings/{{ .Pairing }}/vote?id={{ .Id }}"
-     hx-trigger="click delay:0.2s"
-     hx-target=".torron-comparison"
-     hx-swap="outerHTML"
-     tabindex="0"
-     role="button"
-     aria-label="Vota per {{ .Name }}, de {{ .BrandName }}"
-     aria-describedby="voting-instructions">
-    <div class="vote-card-media">
-        <img class="torron-image" src="/public/images/{{ .Image }}" alt="{{ .Name }} ({{ .BrandName }})">
-        {{ if .IsNew2025 }}<span class="vote-badge-new">NOU</span>{{ end }}
-    </div>
-    <div class="vote-card-body">
-        <div class="torron-brand">{{ .BrandName }}</div>
-        <div class="torron-name">
-           {{ .Name }}
-        </div>
-        {{ if or .IsVegan .IsGlutenFree .IsLactoseFree .IsOrganic }}
-        <div class="vote-diet-badges">
-            {{ if .IsVegan }}<span class="vote-diet-badge">Vegà</span>{{ end }}
-            {{ if .IsGlutenFree }}<span class="vote-diet-badge">Sense gluten</span>{{ end }}
-            {{ if .IsLactoseFree }}<span class="vote-diet-badge">Sense lactosa</span>{{ end }}
-            {{ if .IsOrganic }}<span class="vote-diet-badge">Ecològic</span>{{ end }}
-        </div>
-        {{ end }}
-        <a class="torron-info-link"
-           href="/torro/{{ .Id }}"
-           hx-get="/torro/{{ .Id }}"
-           hx-target="#main-content"
-           hx-push-url="/torro/{{ .Id }}"
-           aria-label="Més informació sobre {{ .Name }}"
-           onclick="event.stopPropagation();"
-           onkeydown="event.stopPropagation();">
-            <svg class="icon-info" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><line x1="8" y1="7.2" x2="8" y2="11.3"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor" stroke="none"/></svg>
-            més info
-        </a>
-        <button type="button" class="torron-skip"
-                hx-post="/pairings/{{ .Pairing }}/skip?id={{ .Id }}"
-                hx-target=".torron-comparison"
-                hx-swap="outerHTML"
-                aria-label="No he provat {{ .Name }} de {{ .BrandName }}: canvia de duel"
-                onclick="event.stopPropagation();"
-                onkeydown="event.stopPropagation();">
-            No l'he provat
-        </button>
-    </div>
-</div>
-{{ end }}
-
-{{ define "progress" }}
-<div id="progress" data-vote-count="{{ .VoteCount }}" data-min-votes="{{ .MinVotes }}">
-    <div class="vote-round-header">
-        <div class="vote-round-label">
-            <span class="vote-round-icon" aria-hidden="true"></span>
-            <span>Ronda oberta</span>
-        </div>
-        {{ if gt .CurrentStreak 0 }}
-        <div class="streak-pill{{ if .StreakAtRisk }} streak-pill--risk{{ end }}"
-             role="status"
-             aria-label="Ratxa de {{ .CurrentStreak }} {{ if eq .CurrentStreak 1 }}dia{{ else }}dies{{ end }} seguits votant{{ if .StreakAtRisk }}. Vota avui per no perdre-la{{ end }}">
-            <span class="streak-flame" aria-hidden="true">
-                {{ if .StreakAtRisk }}<span class="streak-risk-dot"></span>{{ end }}
-            </span>
-            <span class="streak-count">
-                <span class="streak-number">{{ .CurrentStreak }}</span>
-                <span class="streak-label">{{ if .StreakAtRisk }}vota avui{{ else }}dies{{ end }}</span>
-            </span>
-        </div>
-        {{ end }}
-    </div>
-    <div class="progress-container">
-        <div id="progress-bar" role="progressbar" aria-valuenow="{{ .ProgressPercentage }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ .ProgressPercentage }}%"></div>
-    </div>
-    <a class="progress-unlock-link progress-unlock{{ if .ResultsUnlocked }} is-unlocked{{ end }}"
-       href="/leaderboard?view=personal&category={{ .Category }}"
-       hx-get="/leaderboard?view=personal&category={{ .Category }}" hx-boost="true"
-       hx-target="#main-content" hx-push-url="/leaderboard?view=personal&category={{ .Category }}">Resultats desbloquejats — veure</a>
-</div>
-
-<script>
-    // Advance the results-unlock progress by one REAL vote. Seeded server-side
-    // from the user's actual class vote count vs the threshold (data-* on
-    // #progress); when the threshold is reached, reveal the real "Veure
-    // resultats" link — replacing the old fake +5%-per-click animation that
-    // filled up and then did nothing.
-    function updateProgress(event) {
-        var root = document.getElementById("progress");
-        if (!root) return;
-        var min = parseInt(root.getAttribute("data-min-votes"), 10) || 0;
-        var count = parseInt(root.getAttribute("data-vote-count"), 10) || 0;
-        if (min <= 0 || count >= min) return;
-
-        count = Math.min(count + 1, min);
-        root.setAttribute("data-vote-count", count);
-        var pct = Math.min(Math.round((count / min) * 100), 100);
-        var deg = (pct / 100) * 360;
-
-        var bar = document.getElementById("progress-bar");
-        if (bar) { bar.style.width = pct + "%"; bar.setAttribute("aria-valuenow", pct); }
-        var ring = document.getElementById("progress-ring");
-        if (ring) {
-            ring.style.background = "conic-gradient(var(--color-primary) " + deg + "deg, var(--color-surface) " + deg + "deg)";
-            ring.setAttribute("aria-valuenow", pct);
-        }
-
-        if (count < min) {
-            document.querySelectorAll(".js-progress-label").forEach(function (el) { el.textContent = count + "/" + min + " vots per desbloquejar el resultat"; });
-        }
-        if (count >= min) {
-            document.querySelectorAll(".progress-unlock").forEach(function (el) { el.classList.add("is-unlocked"); });
-            document.querySelectorAll(".js-progress-label").forEach(function (el) { el.textContent = "Resultats desbloquejats!"; });
-        }
-    }
-</script>
+    {{ template "duel-area" .Duel }}
+</section>
 {{ end }}

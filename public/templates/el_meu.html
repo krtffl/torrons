@@ -1,0 +1,71 @@
+{{ if not .HX }}
+<!DOCTYPE html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="els torrons que has votat, ordenats pels teus duels.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://torro.cat/el-meu-ranquing">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://torro.cat/el-meu-ranquing">
+    <meta property="og:title" content="el teu rànquing">
+    <meta property="og:description" content="els torrons que has votat, ordenats pels teus duels.">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="ca_ES">
+    <meta property="og:site_name" content="torrorèndum {{ seasonYear }}">
+    <meta name="twitter:card" content="summary_large_image">
+    {{ template "head-assets" }}
+    <title>el teu rànquing - torrorèndum</title>
+  </head>
+  <body>
+    {{ template "header" . }}
+    <main id="main-content" tabindex="-1">
+        {{ template "my-ranking" . }}
+    </main>
+    {{ template "footer" . }}
+  </body>
+</html>
+{{ else }}
+    {{ template "my-ranking" . }}
+{{ end }}
+
+{{ define "my-ranking" }}
+<div class="wrap page">
+    <div class="page__head"><div>
+        <h1 class="display display--l">El teu rànquing</h1>
+        {{ if .Duels }}<p class="lead">Surt {{ if eq .Duels 1 }}del teu primer duel{{ else }}dels teus {{ thousands .Duels }} duels{{ end }}. Com més en facis, més precís serà.</p>
+        {{ else }}<p class="lead">Encara no tens cap duel. Amb el primer ja comença el teu rànquing.</p>{{ end }}
+    </div></div>
+    {{ if .Groups }}
+    <p class="note">Duels guanyats per cada torró</p>
+    <div class="grid grid--3">
+        {{ range .Groups }}
+        <section class="card mine-card">
+            <div class="mine-card__head"><h2 class="display display--xs">{{ .Title }}</h2>{{ slab .TypeId }}</div>
+            <ol class="mine">
+                {{ range .Rows }}<li><span aria-hidden="true">{{ .Rank }}</span><a href="{{ .Path }}"><strong>{{ .Title }}</strong><span class="muted">{{ .Sub }}</span></a><span>{{ .Won }} de {{ .Of }}</span></li>{{ end }}
+            </ol>
+        </section>
+        {{ end }}
+    </div>
+    <a class="button" href="/share/card.png" download="torrorendum-targeta.png">Comparteix el teu rànquing</a>
+    {{ else }}
+    <a class="button" href="/vota">Vota</a>
+    {{ end }}
+    {{ if .Disagree }}
+    <section class="panel">
+        <h2 class="display display--xs">On no coincideixes</h2>
+        {{ range .Disagree }}<p>{{ . }}</p>{{ end }}
+    </section>
+    {{ end }}
+    <nav aria-label="Més del teu rànquing"><ul class="rows">
+        <li><a class="rows__item" href="/friends"><span>Compara't amb els amics</span><span aria-hidden="true">→</span></a></li>
+        <li><a class="rows__item" href="/history"><span>Els teus duels</span><span aria-hidden="true">→</span></a></li>
+        <li><a class="rows__item" href="/no-provats"><span>Torrons que no has provat{{ if .Untried }} ({{ .Untried }}){{ end }}</span><span aria-hidden="true">→</span></a></li>
+        <li><a class="rows__item" href="/stats"><span>Les teves estadístiques</span><span aria-hidden="true">→</span></a></li>
+    </ul></nav>
+</div>
+{{ end }}

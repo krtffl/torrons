@@ -32,6 +32,10 @@ type BrandRow struct {
 // LowData reports whether the brand's score rests on too few duels.
 func (b BrandRow) LowData() bool { return b.Duels < lowDataDuels }
 
+// WinsInTen reads the brand's score as duels won out of ten against an
+// average torró.
+func (b BrandRow) WinsInTen() float64 { return rating.WinsInTen(b.Score, rating.Average) }
+
 // ProductRow is one product in a type ranking or a brand's product list.
 type ProductRow struct {
 	Rank int
@@ -58,6 +62,7 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		rows = append(rows, row)
 	}
 
+	best := bestByBrand(products)
 	sums := map[string]float64{}
 	vars := map[string]float64{}
 	for _, p := range products {
@@ -71,9 +76,6 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		row.Duels += p.Duels
 		sums[p.Brand] += p.Rating
 		vars[p.Brand] += p.RatingSE * p.RatingSE
-		if row.Best == nil || p.Rating > row.Best.Rating {
-			row.Best = p
-		}
 		if e := p.EurPerKg(); e > 0 && (row.CheapestEurPerKg == 0 || e < row.CheapestEurPerKg) {
 			row.CheapestEurPerKg = e
 		}
@@ -84,6 +86,7 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		if r.Compared == 0 {
 			continue
 		}
+		r.Best = best[r.Brand.Id]
 		r.Score = sums[r.Brand.Id] / float64(r.Compared)
 		// Standard error of a mean of independent estimates.
 		r.Margin = 1.96 * math.Sqrt(vars[r.Brand.Id]) / float64(r.Compared)
@@ -99,6 +102,18 @@ func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand
 		out[i].Rank = i + 1
 	}
 	return out
+}
+
+// bestByBrand finds each brand's best product: the first of the brand's own
+// page, which lists every type.
+func bestByBrand(products []*domain.ProductStanding) map[string]*domain.ProductStanding {
+	best := map[string]*domain.ProductStanding{}
+	for _, p := range products {
+		if b := best[p.Brand]; b == nil || p.WinsInTen() > b.WinsInTen() {
+			best[p.Brand] = p
+		}
+	}
+	return best
 }
 
 // filterProducts returns the products matching keep, ranked in their
@@ -182,6 +197,7 @@ func (h *Handler) loadLeagueUntil(ctx context.Context, until *time.Time) (*leagu
 		return nil, err
 	}
 	applyFit(products, outcomes)
+	setTypeMeans(products)
 	brands, err := h.brandRepo.List(ctx)
 	if err != nil {
 		return nil, err
@@ -195,6 +211,56 @@ func (h *Handler) loadLeagueUntil(ctx context.Context, until *time.Time) (*leagu
 		duels += o.N
 	}
 	return &leagueSnapshot{Products: products, Brands: brands, Types: types, At: time.Now(), Duels: duels}, nil
+}
+
+// setTypeMeans records on each product the average rating of its type.
+func setTypeMeans(products []*domain.ProductStanding) {
+	sum, n := map[string]float64{}, map[string]float64{}
+	for _, p := range products {
+		sum[p.Type] += p.Rating
+		n[p.Type]++
+	}
+	for _, p := range products {
+		p.TypeMean = sum[p.Type] / n[p.Type]
+	}
+}
+
+// position is a product's place among those of its own type.
+type position struct {
+	Row  ProductRow
+	Of   int
+	rows []ProductRow
+}
+
+// position finds a product's place in its type's ranking. ok is false for
+// types without one (the author's specials) and unknown products.
+func (s *leagueSnapshot) position(id string) (position, bool) {
+	for _, p := range s.Products {
+		if p.Id != id {
+			continue
+		}
+		if !isArenaType(p.Type) {
+			return position{}, false
+		}
+		rows := s.ofType(p.Type)
+		for _, r := range rows {
+			if r.Id == id {
+				return position{Row: r, Of: len(rows), rows: rows}, true
+			}
+		}
+	}
+	return position{}, false
+}
+
+// neighbours returns the row itself with the ones just above and below it.
+func (p position) neighbours() []ProductRow {
+	from, to := max(p.Row.Rank-2, 0), min(p.Row.Rank+1, len(p.rows))
+	return p.rows[from:to]
+}
+
+// ofType ranks the products of one type.
+func (s *leagueSnapshot) ofType(id string) []ProductRow {
+	return filterProducts(s.Products, func(p *domain.ProductStanding) bool { return p.Type == id })
 }
 
 func (s *leagueSnapshot) brand(id string) *domain.Brand {

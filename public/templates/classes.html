@@ -23,7 +23,7 @@
     <meta property="og:url" content="https://torro.cat/classes">
     <meta property="og:title" content="categories - torrorèndum {{ seasonYear }}">
     <meta property="og:description" content="escull la teva categoria de torrons {{ seasonYear }}">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -34,30 +34,16 @@
     <meta name="twitter:url" content="https://torro.cat/classes">
     <meta name="twitter:title" content="categories - torrorèndum {{ seasonYear }}">
     <meta name="twitter:description" content="escull la teva categoria de torrons {{ seasonYear }}">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>categories - torrorèndum {{ seasonYear }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "classes" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -66,80 +52,20 @@
 {{ end }}
 
 {{ define "classes" }}
-<div id="classes">
-    <div class="arena-intro">
-        <h1 class="arena-heading">Tria la teva arena</h1>
-        <p class="arena-tagline">Cada categoria és el seu propi torneig.</p>
-    </div>
-    <div class="arena-list arena-list--main">
-    {{ range .Classes }}{{ if not (hasPrefix .Id "arena-") }}
-        {{ template "class" . }}
-    {{ end }}{{ end }}
-        {{ template "class-sinergia" }}
-    </div>
-    <div class="arena-section">
-        <h2 class="arena-section-heading">Duels de marques</h2>
-        <p class="arena-section-sub">El mateix tipus de torró, marques diferents, a cegues.</p>
-    </div>
-    <div class="arena-list arena-list--brands">
-    {{ range .Classes }}{{ if hasPrefix .Id "arena-" }}
-        {{ template "class" . }}
-    {{ end }}{{ end }}
-    </div>
-    <p class="arena-footnote">Pots canviar d'arena en qualsevol moment.</p>
-</div>
-{{ end }}
-
-
-{{ define "class" }}
-<div class="arena-card{{ if eq .Id "5" }} arena-card--final{{ end }}{{ if hasPrefix .Id "arena-" }} arena-card--brand{{ end }}">
-    <button class="arena-card-action" hx-get="/classes/{{ .Id }}/vote" hx-trigger="click" hx-target="#classes" hx-swap="outerHTML" hx-push-url="classes/{{ .Id }}/vote">
-        <span class="arena-icon arena-icon--{{ .Id }}" aria-hidden="true">
-            {{ if eq .Id "1" }}<span class="arena-icon-ring"><span class="arena-icon-dot"></span></span>
-            {{ else if eq .Id "2" }}<span class="arena-icon-diamond-lg"></span><span class="arena-icon-diamond-sm"></span>
-            {{ else if eq .Id "3" }}<span class="arena-icon-cacau-grid"></span>
-            {{ else if eq .Id "4" }}<span class="arena-icon-blend-a"></span><span class="arena-icon-blend-b"></span><span class="arena-icon-blend-c"></span>
-            {{ else if eq .Id "5" }}<span class="arena-icon-globe"></span>
-            {{ end }}
-        </span>
-        <span class="arena-card-body">
-            <span class="arena-eyebrow">{{ if hasPrefix .Id "arena-" }}Duel de marques{{ else }}Arena {{ .Id }}{{ if eq .Id "5" }}, final{{ end }}{{ end }}</span>
-            <span class="arena-heading-row">
-                <span class="arena-name">{{ if hasPrefix .Id "arena-" }}{{ trimPrefix .Name "Duel de marques: " }}{{ else }}{{ .Name }}{{ end }}</span>
-                <span class="arena-tag">{{ if eq .Id "1" }}L'ORIGINAL{{ else if eq .Id "2" }}EN TENDÈNCIA{{ else if eq .Id "3" }}PER ALS GOLAFRES{{ else if eq .Id "4" }}EDICIÓ LIMITADA{{ else if eq .Id "5" }}EL REPTE DEFINITIU{{ end }}</span>
-            </span>
-            <span class="arena-description">{{ .Description }}</span>
-        </span>
-    </button>
-</div>
-{{ end }}
-
-
-{{ define "class-sinergia" }}
-<!--
-  Visual-only placeholder. Not backed by a row in the Classes table, not
-  looped over with the other categories above, and deliberately unwired (no
-  hx-* attributes, no href): the Sinergia multi-chef line is real but its
-  products are held back pending a trademark-lawyer consult (real
-  Michelin-starred chef names are involved). This card is the reskin
-  agent's own extrapolation of the 5 delivered mockup cards — the design
-  team has not produced a mockup for it yet.
--->
-<div class="arena-card arena-card--soon">
-    <div class="arena-card-action">
-        <span class="arena-icon arena-icon--soon" aria-hidden="true">
-            <span class="arena-icon-sinergia"><span></span><span></span><span></span></span>
-        </span>
-        <span class="arena-card-body">
-            <span class="arena-eyebrow-row">
-                <span class="arena-eyebrow">Sinergia</span>
-                <span class="arena-soon-badge">Pròximament</span>
-            </span>
-            <span class="arena-heading-row">
-                <span class="arena-name">Sinergia</span>
-            </span>
-            <span class="arena-description">La col·lecció de xefs convidats de Torrons Vicens. Molt aviat.</span>
-        </span>
-    </div>
+<div class="wrap page">
+    <div class="page__head"><div>
+        <h1 class="display display--l">Tria què votes</h1>
+        <p class="lead">El mateix tipus de torró, marques diferents, cara a cara. Pots canviar quan vulguis.</p>
+    </div></div>
+    <ul class="tiles">
+        {{ range .Classes }}{{ if hasPrefix .Id "arena-" }}<li><a class="card tile" href="/classes/{{ .Id }}/vote">{{ slab (trimPrefix .Id "arena-") }}<span><strong>{{ trimPrefix .Name "Duel de marques: " }}</strong></span></a></li>{{ end }}{{ end }}
+    </ul>
+    <h2 class="display display--s">Només torrons Vicens</h2>
+    <ul class="tiles tiles--text">
+        {{ range .Classes }}{{ if not (hasPrefix .Id "arena-") }}<li><a class="card tile" href="/classes/{{ .Id }}/vote"><span><strong>{{ .Name }}</strong><span class="muted">{{ .Description }}</span></span></a></li>{{ end }}{{ end }}
+        {{/* Not a row in "Classes" and not a link: the line exists, its products
+             are held back until the use of the chefs' names is cleared. */}}
+        <li><div class="card tile tile--soon"><span><strong>Sinergia</strong><span class="muted">La col·lecció de xefs convidats de Torrons Vicens. Molt aviat.</span></span></div></li>
+    </ul>
 </div>
 {{ end }}

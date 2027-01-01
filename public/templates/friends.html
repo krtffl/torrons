@@ -16,7 +16,7 @@
     <meta property="og:url" content="https://torro.cat/friends">
     <meta property="og:title" content="cercles d'amics - torrorèndum {{ seasonYear }}">
     <meta property="og:description" content="cercles d'amics i classificacions compartides - torrorèndum {{ seasonYear }}">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -27,30 +27,16 @@
     <meta name="twitter:url" content="https://torro.cat/friends">
     <meta name="twitter:title" content="cercles d'amics - torrorèndum {{ seasonYear }}">
     <meta name="twitter:description" content="cercles d'amics i classificacions compartides - torrorèndum {{ seasonYear }}">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>cercles d'amics - torrorèndum {{ seasonYear }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "friends" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -59,223 +45,67 @@
 {{ end }}
 
 {{ define "friends" }}
-<div id="friends-container">
-    {{ if eq .View "index" }}
-        {{ template "friends-index" . }}
-    {{ else if eq .View "created" }}
-        {{ template "friends-created" . }}
-    {{ else if eq .View "not-member" }}
-        {{ template "friends-not-member" . }}
-    {{ else if eq .View "invalid-invite" }}
-        {{ template "friends-invalid-invite" . }}
-    {{ else if eq .View "leaderboard" }}
-        {{ template "friends-leaderboard" . }}
-    {{ end }}
+<div class="wrap page" id="friends-container">
+    {{ if eq .View "index" }}{{ template "friends-index" . }}
+    {{ else if eq .View "created" }}{{ template "friends-created" . }}
+    {{ else if eq .View "not-member" }}{{ template "friends-not-member" . }}
+    {{ else if eq .View "invalid-invite" }}{{ template "friends-invalid-invite" . }}
+    {{ else if eq .View "leaderboard" }}{{ template "friends-leaderboard" . }}{{ end }}
 </div>
 {{ end }}
 
 {{ define "friends-index" }}
-<div class="friends-eyebrow">Torrorèndum · Els teus cercles</div>
-<div class="stats-header">
-    <h1 class="stats-title">Els meus cercles d'amics</h1>
-    <p class="stats-subtitle">Crea un cercle i convida amics per comparar les vostres classificacions</p>
-</div>
-
+<p class="crumb"><a class="link" href="/el-meu-ranquing">El teu rànquing</a></p>
+<div class="page__head"><div>
+    <h1 class="display display--l">Els teus cercles d'amics</h1>
+    <p class="lead">{{ if .Circles }}Un rànquing amb els duels de tots els que hi sou.{{ else }}Encara no formes part de cap cercle. Crea'n un, passa l'enllaç i tindreu un rànquing amb els duels de tots.{{ end }}</p>
+</div></div>
 {{ if .Circles }}
-<div id="friends-classes-list">
-    {{ range .Circles }}
-    <div class="class-card friends-circle-card">
-        <div class="friends-circle-icon">👥</div>
-        <div class="class-description friends-circle-meta">Cercle creat el {{ .CreatedAt }}</div>
-        <button class="btn btn-with-icon" hx-get="/friends/{{ .Id }}" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/friends/{{ .Id }}">
-            <span class="btn-icon">🏆</span>
-            <span class="btn-text">Veure classificació</span>
-        </button>
-    </div>
-    {{ end }}
-</div>
-{{ else }}
-<div class="history-empty">
-    <div class="empty-icon">👥</div>
-    <div class="empty-message">Encara no formes part de cap cercle</div>
-    <div class="empty-hint">Crea'n un i convida els teus amics!</div>
-</div>
+<ul class="rows">
+    {{ range .Circles }}<li><a class="rows__item" href="/friends/{{ .Id }}"><span>Cercle creat el {{ .CreatedAt }}</span><span aria-hidden="true">→</span></a></li>{{ end }}
+</ul>
 {{ end }}
-
-<div class="stats-footer">
-    <button class="btn btn-large" hx-post="/friends/create" hx-trigger="click" hx-target="#friends-container" hx-swap="outerHTML">
-        Crea un cercle nou
-    </button>
-</div>
+<button type="button" class="button" hx-post="/friends/create" hx-target="#friends-container" hx-swap="outerHTML">Crea un cercle nou</button>
 {{ end }}
 
 {{ define "friends-created" }}
-<div class="friends-eyebrow">Torrorèndum · Cercle creat</div>
-<div class="history-empty">
-    <div class="empty-icon">🎉</div>
-    <div class="empty-message">Cercle creat!</div>
-    <div class="empty-hint">Comparteix aquest enllaç amb els teus amics perquè s'hi uneixin:</div>
-
-    <div class="friends-invite-box">
-        <span class="friends-invite-link-text">{{ .InviteURL }}</span>
-        <div class="share-buttons">
-            <button class="share-btn share-btn-copy friends-invite-copy-btn" onclick="copyFriendsLink('{{ .InviteURL }}', this)">
-                <span class="share-icon">🔗</span>
-                <span class="copy-text">Copiar enllaç</span>
-            </button>
-        </div>
-    </div>
-
-    <button class="friends-bridge-card" hx-get="/friends/{{ .CircleId }}" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/friends/{{ .CircleId }}">
-        <span class="friends-bridge-icon">🏆</span>
-        <span class="friends-bridge-text">
-            <span class="friends-bridge-title">Veure classificació del cercle</span>
-            <span class="friends-bridge-subtitle">Descobreix qui hi va guanyant fins ara</span>
-        </span>
-    </button>
+<div class="page__head"><div>
+    <h1 class="display display--l" tabindex="-1" autofocus>Cercle creat</h1>
+    <p class="lead" role="status">Passa aquest enllaç als teus amics perquè s'hi uneixin.</p>
+</div></div>
+<div class="panel">
+    <p class="invite">{{ .InviteURL }}</p>
+    <div class="chips"><button type="button" class="chip" data-share-copy="{{ .InviteURL }}" data-share-done="Copiat!" hidden>Copia l'enllaç</button></div>
 </div>
+<a class="button" href="/friends/{{ .CircleId }}">Mira el rànquing del cercle</a>
 {{ end }}
 
 {{ define "friends-not-member" }}
-<div class="leaderboard-error">
-    <div class="error-icon">🔒</div>
-    <div class="error-message">No formes part d'aquest cercle</div>
-    <div class="error-hint">Necessites un enllaç d'invitació d'un membre per unir-t'hi.</div>
-    <button class="btn mt-lg" hx-get="/friends" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/friends">
-        Torna als meus cercles
-    </button>
-</div>
+<div class="page__head"><div>
+    <h1 class="display display--l">No formes part d'aquest cercle</h1>
+    <p class="lead">Et cal un enllaç d'invitació d'algú que hi sigui.</p>
+</div></div>
+<a class="button" href="/friends">Els teus cercles</a>
 {{ end }}
 
 {{ define "friends-invalid-invite" }}
-<div class="leaderboard-error">
-    <div class="error-icon">⚠️</div>
-    <div class="error-message">Aquest enllaç d'invitació no és vàlid</div>
-    <div class="error-hint">Comprova l'enllaç o demana'n un de nou a qui te l'ha enviat.</div>
-    <button class="btn mt-lg" hx-get="/friends" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/friends">
-        Torna als meus cercles
-    </button>
-</div>
+<div class="page__head"><div>
+    <h1 class="display display--l">Aquest enllaç d'invitació no és vàlid</h1>
+    <p class="lead">Comprova l'enllaç o demana'n un de nou a qui te l'ha enviat.</p>
+</div></div>
+<a class="button" href="/friends">Els teus cercles</a>
 {{ end }}
 
 {{ define "friends-leaderboard" }}
-<div class="friends-eyebrow">Torrorèndum · El teu cercle</div>
-<div class="leaderboard-header">
-    <h1 class="leaderboard-title">Classificació del cercle</h1>
-    <div class="category-selector">
-        <button class="category-btn {{ if eq .SelectedCategory "global" }}active{{ end }}"
-                hx-get="/friends/{{ .CircleId }}?category=global"
-                hx-trigger="click"
-                hx-target="#friends-container"
-                hx-swap="outerHTML"
-                hx-push-url="/friends/{{ .CircleId }}?category=global">
-            Global
-        </button>
-        {{ range .Categories }}
-        <button class="category-btn {{ if eq $.SelectedCategory .Id }}active{{ end }}"
-                hx-get="/friends/{{ $.CircleId }}?category={{ .Id }}"
-                hx-trigger="click"
-                hx-target="#friends-container"
-                hx-swap="outerHTML"
-                hx-push-url="/friends/{{ $.CircleId }}?category={{ .Id }}">
-            {{ .Name }}
-        </button>
-        {{ end }}
-    </div>
-</div>
-
-{{ if .Error }}
-<div class="leaderboard-error">
-    <div class="error-icon">⚠️</div>
-    <div class="error-message">{{ .Error }}</div>
-</div>
-{{ else }}
-    {{ if ge (len .Entries) 3 }}
-    <!-- Audit fix: a hero podium is only honest once the circle actually has
-         3+ ranked torrons — otherwise we'd be inventing 2nd/3rd place slots
-         that don't exist. -->
-    <div class="friends-podium">
-        <div class="friends-podium-label">Rànquing destacat del cercle</div>
-        {{ range $i, $e := .Entries }}
-        {{ if lt $i 3 }}
-        <div class="podium-card podium-rank-{{ $e.Rank }}">
-            <div class="podium-badge">{{ $e.Rank }}</div>
-            <div class="podium-photo">
-                <img src="/public/images/{{ $e.TorronImage }}" alt="{{ $e.TorronName }}">
-            </div>
-            <div class="podium-info">
-                <div class="podium-name">{{ $e.TorronName }}</div>
-                <div class="podium-meta">{{ $e.VoteCount }} vots</div>
-                <a class="torron-info-link"
-                   href="/torro/{{ $e.TorronId }}"
-                   hx-get="/torro/{{ $e.TorronId }}"
-                   hx-target="#main-content"
-                   hx-push-url="/torro/{{ $e.TorronId }}"
-                   aria-label="Més informació sobre {{ $e.TorronName }}">
-                    <svg class="icon-info" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><line x1="8" y1="7.2" x2="8" y2="11.3"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor" stroke="none"/></svg>
-                    més info
-                </a>
-            </div>
-            <div class="podium-score">
-                <div class="podium-elo">{{ printf "%.0f" $e.Rating }}</div>
-                <div class="podium-elo-label">ELO</div>
-            </div>
-        </div>
-        {{ end }}
-        {{ end }}
-    </div>
-
-    {{ if gt (len .Entries) 3 }}
-    <div class="leaderboard-list friends-rest-list">
-        {{ range $i, $e := .Entries }}
-        {{ if ge $i 3 }}
-        {{ template "leaderboard-entry" $e }}
-        {{ end }}
-        {{ end }}
-    </div>
-    {{ end }}
-    {{ else }}
-    <!-- Honest non-podium state: 1-2 ranked torrons is real data, just not
-         enough of it for a 1st/2nd/3rd display, so show it plainly instead. -->
-    <div class="friends-honest-state">
-        <div class="leaderboard-list">
-            {{ range .Entries }}
-            {{ template "leaderboard-entry" . }}
-            {{ end }}
-        </div>
-        <div class="friends-honest-hint">
-            <div class="friends-honest-hint-title">Encara no hi ha prou rànquing per veure un podi</div>
-            <div class="friends-honest-hint-text">Quan el cercle tingui vots repartits entre almenys 3 torrons diferents, aquí apareixerà el podi amb medalles.</div>
-        </div>
-    </div>
-    {{ end }}
+<p class="crumb"><a class="link" href="/friends">Els teus cercles</a></p>
+<div class="page__head"><div>
+    <h1 class="display display--l">El rànquing del cercle</h1>
+    {{ if .Error }}<p class="lead">{{ .Error }}</p>{{ else if not .Entries }}<p class="lead">Encara no hi ha duels en aquesta categoria.</p>{{ end }}
+</div></div>
+<nav class="chips chips--row" aria-label="Categoria">
+    <a class="chip" href="/friends/{{ .CircleId }}?category=global"{{ if eq .SelectedCategory "global" }} aria-current="page"{{ end }}>Totes</a>
+    {{ range .Categories }}<a class="chip" href="/friends/{{ $.CircleId }}?category={{ .Id }}"{{ if eq $.SelectedCategory .Id }} aria-current="page"{{ end }}>{{ trimPrefix .Name "Duel de marques: " }}</a>{{ end }}
+</nav>
+{{ if .Entries }}{{ template "rank-table" .Table }}{{ end }}
+<a class="button" href="/vota">Vota</a>
 {{ end }}
-
-<div class="leaderboard-footer">
-    <a class="friends-global-link" hx-get="/leaderboard" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/leaderboard" href="/leaderboard">
-        ← Veure la classificació global
-    </a>
-    <button class="btn" hx-get="/friends" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/friends">
-        Els meus cercles
-    </button>
-</div>
-{{ end }}
-
-<script>
-function copyFriendsLink(text, button) {
-    navigator.clipboard.writeText(text).then(function() {
-        const textSpan = button.querySelector('.copy-text');
-        const originalText = textSpan.textContent;
-        textSpan.textContent = '✓ Copiat!';
-        button.classList.add('copied');
-
-        setTimeout(function() {
-            textSpan.textContent = originalText;
-            button.classList.remove('copied');
-        }, 2000);
-    }).catch(function(err) {
-        console.error('Error copying to clipboard:', err);
-        alert('No s\'ha pogut copiar l\'enllaç');
-    });
-}
-</script>

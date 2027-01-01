@@ -79,10 +79,10 @@ func (h *Handler) history(w http.ResponseWriter, r *http.Request) {
 	baseQuery := `
 		SELECT
 			t1."Id" as torron1_id,
-			t1."Name" as torron1_name,
+			b1."Name" || ', ' || t1."Name" as torron1_name,
 			t1."Image" as torron1_image,
 			t2."Id" as torron2_id,
-			t2."Name" as torron2_name,
+			b2."Name" || ', ' || t2."Name" as torron2_name,
 			t2."Image" as torron2_image,
 			r."Winner",
 			r."Timestamp",
@@ -91,7 +91,9 @@ func (h *Handler) history(w http.ResponseWriter, r *http.Request) {
 		FROM "Results" r
 		INNER JOIN "Pairings" p ON r."Pairing" = p."Id"
 		INNER JOIN "Torrons" t1 ON p."Torro1" = t1."Id"
+		INNER JOIN "Brands" b1 ON b1."Id" = t1."Brand"
 		INNER JOIN "Torrons" t2 ON p."Torro2" = t2."Id"
+		INNER JOIN "Brands" b2 ON b2."Id" = t2."Brand"
 		INNER JOIN "Classes" c ON p."Class" = c."Id"
 		WHERE r."UserId" = $1
 	`

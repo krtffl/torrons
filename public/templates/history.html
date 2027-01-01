@@ -13,7 +13,7 @@
     <meta property="og:url" content="https://torro.cat/history">
     <meta property="og:title" content="historial de votacions - torrorèndum {{ lastSeasonYear }}">
     <meta property="og:description" content="el teu historial de votacions - torrorèndum {{ lastSeasonYear }}">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -24,30 +24,16 @@
     <meta name="twitter:url" content="https://torro.cat/history">
     <meta name="twitter:title" content="historial de votacions - torrorèndum {{ lastSeasonYear }}">
     <meta name="twitter:description" content="el teu historial de votacions - torrorèndum {{ lastSeasonYear }}">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>historial de votacions - torrorèndum {{ lastSeasonYear }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "history" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -56,120 +42,34 @@
 {{ end }}
 
 {{ define "history" }}
-<div id="history-container">
-    <div class="history-eyebrow-row">
-        <div class="history-eyebrow">
-            <span class="history-eyebrow-chevron" aria-hidden="true"></span>
-            <span>Torrorèndum · Historial</span>
-        </div>
-        {{ if .Votes }}<div class="history-count">{{ len .Votes }} vots carregats</div>{{ end }}
-    </div>
-
-    <div class="history-header">
-        <h1 class="history-title">Historial de vots</h1>
-        <p class="history-subtitle">Un registre tranquil de cada tria que has fet.</p>
-    </div>
-
+<div class="wrap page" id="history-container">
+    <p class="crumb"><a class="link" href="/el-meu-ranquing">El teu rànquing</a></p>
+    <div class="page__head"><div>
+        <h1 class="display display--l">Els teus duels</h1>
+        {{ if not .Votes }}<p class="lead">{{ if eq .FilterCategory "all" }}Encara no has votat cap duel.{{ else }}Encara no has votat cap duel d'aquesta categoria.{{ end }}</p>{{ end }}
+    </div></div>
+    {{ if or .Votes (ne .FilterCategory "all") }}
+    <nav class="chips chips--row" aria-label="Filtra per categoria">
+        <a class="chip" href="/history"{{ if eq .FilterCategory "all" }} aria-current="page"{{ end }}>Tots</a>
+        {{ range .Categories }}<a class="chip" href="/history?category={{ .Id }}"{{ if eq $.FilterCategory .Id }} aria-current="page"{{ end }}>{{ trimPrefix .Name "Duel de marques: " }}</a>{{ end }}
+    </nav>
+    {{ end }}
     {{ if .Votes }}
-    <!-- Filter by category -->
-    <div class="history-filters">
-        <button class="filter-btn {{ if eq .FilterCategory "all" }}active{{ end }}"
-                hx-get="/history?category=all"
-                hx-trigger="click"
-                hx-target="#history-container"
-                hx-swap="outerHTML"
-                hx-push-url="/history?category=all">
-            Totes
-        </button>
-        {{ range .Categories }}
-        <button class="filter-btn {{ if eq $.FilterCategory .Id }}active{{ end }}"
-                hx-get="/history?category={{ .Id }}"
-                hx-trigger="click"
-                hx-target="#history-container"
-                hx-swap="outerHTML"
-                hx-push-url="/history?category={{ .Id }}">
-            {{ .Icon }} {{ .Name }}
-        </button>
-        {{ end }}
-    </div>
-
-    <!-- Vote history list: a quiet log of every duel, grouped by day -->
-    <div class="history-list">
-        {{ $lastDay := "" }}
+    <ul class="rows history-list">
         {{ range .Votes }}
-        {{ $day := .Timestamp.Format "02/01/2006" }}
-        {{ if ne $day $lastDay }}
-        <div class="history-day-header">{{ $day }}</div>
-        {{ $lastDay = $day }}
+        <li class="rows__item history-item"><span><strong>{{ if .IsWinner2 }}{{ .Torron2Name }}{{ else }}{{ .Torron1Name }}{{ end }}</strong><span class="muted">contra {{ if .IsWinner2 }}{{ .Torron1Name }}{{ else }}{{ .Torron2Name }}{{ end }}. {{ trimPrefix .CategoryName "Duel de marques: " }}</span></span><time class="muted" datetime="{{ .Timestamp.Format "2006-01-02T15:04:05Z07:00" }}">{{ .TimeAgo }}</time></li>
         {{ end }}
-        <div class="history-item">
-            {{ if .IsWinner1 }}
-            <img src="/public/images/{{ .Torron1Image }}" alt="" class="history-item-icon">
-            <div class="history-item-main">
-                <div class="history-item-names">
-                    <span class="history-item-winner">{{ .Torron1Name }}</span>
-                    <span class="history-item-sep">vs</span>
-                    <span class="history-item-loser">{{ .Torron2Name }}</span>
-                </div>
-                <div class="history-item-meta">{{ .CategoryIcon }} {{ .CategoryName }}</div>
-            </div>
-            {{ else if .IsWinner2 }}
-            <img src="/public/images/{{ .Torron2Image }}" alt="" class="history-item-icon">
-            <div class="history-item-main">
-                <div class="history-item-names">
-                    <span class="history-item-winner">{{ .Torron2Name }}</span>
-                    <span class="history-item-sep">vs</span>
-                    <span class="history-item-loser">{{ .Torron1Name }}</span>
-                </div>
-                <div class="history-item-meta">{{ .CategoryIcon }} {{ .CategoryName }}</div>
-            </div>
-            {{ else }}
-            <img src="/public/images/{{ .Torron1Image }}" alt="" class="history-item-icon">
-            <div class="history-item-main">
-                <div class="history-item-names">
-                    <span class="history-item-winner">{{ .Torron1Name }}</span>
-                    <span class="history-item-sep">vs</span>
-                    <span class="history-item-loser">{{ .Torron2Name }}</span>
-                </div>
-                <div class="history-item-meta">{{ .CategoryIcon }} {{ .CategoryName }}</div>
-            </div>
-            {{ end }}
-            <div class="history-item-time">{{ .TimeAgo }}</div>
-        </div>
-        {{ end }}
-    </div>
-
-    <!-- Load more -->
-    {{ if .HasMore }}
-    <div class="history-load-more">
-        <button class="btn"
+    </ul>
+    <div class="history-more" id="history-more">
+        {{ if .HasMore }}
+        <button type="button" class="button button--line"
                 hx-get="/history?category={{ .FilterCategory }}&offset={{ .NextOffset }}"
-                hx-trigger="click"
-                hx-target=".history-list"
-                hx-swap="beforeend"
-                hx-select=".history-item">
-            Carregar més
-        </button>
+                hx-target=".history-list" hx-swap="beforeend" hx-select=".history-item"
+                hx-select-oob="#history-more">Carrega'n més</button>
+        {{ end }}
     </div>
-    {{ end }}
-
     {{ else }}
-    <!-- Empty state -->
-    <div class="history-empty">
-        <div class="empty-icon">🗳️</div>
-        <div class="empty-message">Encara no has votat</div>
-        <div class="empty-hint">Comença a votar per veure el teu historial</div>
-        <button class="btn mt-lg" hx-get="/classes" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/classes">
-            Comença a votar
-        </button>
-    </div>
+    <a class="button" href="/vota">Vota</a>
     {{ end }}
-
-    <!-- Back button -->
-    <div class="history-footer">
-        <button class="btn" hx-get="/stats" hx-trigger="click" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="/stats">
-            Torna a estadístiques
-        </button>
-    </div>
 </div>
 {{ end }}

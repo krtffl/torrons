@@ -25,3 +25,24 @@ func (r *postgresTastingRepo) Set(ctx context.Context, userId, torroId string, t
 	)
 	return handleErrors(err)
 }
+
+func (r *postgresTastingRepo) Untried(ctx context.Context, userId string) ([]string, error) {
+	rows, err := r.db.QueryContext(ctx, `
+        SELECT "Torro" FROM "Tastings"
+        WHERE "UserId" = $1 AND NOT "Tried"
+        ORDER BY "UpdatedAt" DESC, "Torro"`, userId)
+	if err != nil {
+		return nil, handleErrors(err)
+	}
+	defer rows.Close()
+
+	var out []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, handleErrors(err)
+		}
+		out = append(out, id)
+	}
+	return out, handleErrors(rows.Err())
+}

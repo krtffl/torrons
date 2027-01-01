@@ -182,3 +182,13 @@ func Fit(ids []string, outcomes []Outcome) map[string]Estimate {
 func TooCloseToCall(a, b Estimate) bool {
 	return math.Abs(a.Rating-b.Rating) < 1.96*math.Hypot(a.SE, b.SE)
 }
+
+// Average is the middle of the scale: the fixed reference every fit is tied
+// to.
+const Average = 1500.0
+
+// WinsInTen is how many of ten duels a product rated r is expected to win
+// against an opponent rated opponent.
+func WinsInTen(r, opponent float64) float64 {
+	return 10 / (1 + math.Exp((opponent-r)/eloPerNat))
+}

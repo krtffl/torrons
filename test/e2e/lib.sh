@@ -6,11 +6,18 @@
 : "${PASS:=0}" "${FAIL:=0}" "${XFAIL:=0}" "${XPASS:=0}"
 FAILED_CASES=()
 
-# Rotating X-Forwarded-For so the 100/min-per-IP global limiter never masks a
+# Rotating X-Forwarded-For so the per-IP global limiter never masks a
 # functional assertion. (That the limiter *can* be bypassed this way is itself
 # a tested finding — see test_security.sh — but for functional checks we want
 # to exercise handlers, not the limiter.)
 _xff() { printf 'X-Forwarded-For: 198.51.%d.%d' $((RANDOM % 255)) $((RANDOM % 255)); }
+
+# Every request goes out as a browser. The server treats curl's own user agent as
+# a monitoring probe and gives it no user (probeUserAgent in
+# internal/http/middleware.go), so pages that need one would answer 401. A later
+# -A in the arguments wins.
+BROWSER_UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+curl() { command curl -A "$BROWSER_UA" "$@"; }
 
 # curl_code METHOD PATH [curl-args...] -> prints numeric HTTP status
 curl_code() {

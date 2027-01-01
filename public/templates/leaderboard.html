@@ -15,7 +15,7 @@
     <meta property="og:url" content="https://torro.cat/leaderboard">
     <meta property="og:title" content="classificació - torrorèndum {{ seasonYear }}">
     <meta property="og:description" content="classificació dels millors torrons {{ seasonYear }}">
-    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta property="og:image" content="https://torro.cat/public/assets/og/site.png?v=3">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="ca_ES">
@@ -26,30 +26,16 @@
     <meta name="twitter:url" content="https://torro.cat/leaderboard">
     <meta name="twitter:title" content="classificació - torrorèndum {{ seasonYear }}">
     <meta name="twitter:description" content="classificació dels millors torrons {{ seasonYear }}">
-    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=2">
+    <meta name="twitter:image" content="https://torro.cat/public/assets/og/site.png?v=3">
 
-    <link rel="icon" href="/public/icons/favicon.ico" type="image/x-icon">
-    <link rel="icon" type="image/png" sizes="32x32" href="/public/icons/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/public/icons/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="/public/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/public/icons/site.webmanifest">
-    <link rel="stylesheet" href="/public/css/main.css?v=guia-3">
-    <link rel="preload" href="/public/fonts/instrument-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/public/fonts/young-serif-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/public/fonts/fonts.css?v=guia-3">
-    <script src="/public/js/htmx.min.js" defer></script>
-    <script src="/public/js/json-enc.js" defer></script>
+    {{ template "head-assets" }}
     <title>classificació - torrorèndum {{ seasonYear }}</title>
   </head>
-  <body hx-indicator="#loading-indicator">
-      <!-- Global loading indicator -->
-      <div id="loading-indicator"></div>
-
+  <body>
       {{ template "header" . }}
-      {{ template "topbar" . }}
-      <div id="main-content">
+      <main id="main-content" tabindex="-1">
           {{ template "leaderboard" . }}
-      </div>
+      </main>
       {{ template "footer" . }}
   </body>
 </html>
@@ -58,300 +44,33 @@
 {{ end }}
 
 {{ define "leaderboard" }}
-<div id="leaderboard-container">
-    {{ if .Error }}
-    <div class="leaderboard-error">
-        <div class="error-icon">⚠️</div>
-        <div class="error-message">{{ .Error }}</div>
-        {{ if .MinVotes }}
-        <div class="error-hint">Necessites almenys {{ .MinVotes }} vots en aquesta categoria per veure els resultats.</div>
-        <button class="btn mt-lg" hx-get="/classes" hx-trigger="click" hx-target="#leaderboard-container" hx-swap="outerHTML" hx-push-url="/classes">
-            Torna a votar
-        </button>
-        {{ end }}
-    </div>
-    {{ else }}
+<div class="wrap page" id="leaderboard-container">
+    <div class="page__head"><div>
+        <h1 class="display display--l">{{ .Title }}</h1>
+        {{ if .Error }}<p class="lead">{{ .Error }}.{{ if .MinVotes }} Et cal haver fet {{ .MinVotes }} duels en aquesta categoria.{{ end }}{{ if eq .ViewType "personal" }} Mentrestant, pots mirar <a href="/el-meu-ranquing">el teu rànquing</a> amb els duels que portes.{{ end }}</p>
+        {{ else }}<p class="lead">Contra un torró mitjà, quants duels de cada deu guanyaria cada un.</p>{{ end }}
+    </div></div>
 
-    <div class="leaderboard-header">
-        <!-- Eyebrow: current category + live indicator -->
-        <div class="leaderboard-eyebrow">
-            <div class="eyebrow-kicker">
-                <span class="eyebrow-mark" aria-hidden="true"></span>
-                <span class="eyebrow-text">{{ if eq .SelectedCategory "global" }}Global{{ else }}{{ range .Categories }}{{ if eq $.SelectedCategory .Id }}{{ .Name }}{{ end }}{{ end }}{{ end }} · Classificació</span>
-            </div>
-            <div class="leaderboard-live-badge">
-                <span class="live-dot" aria-hidden="true"></span>En viu
-            </div>
-        </div>
-
-        <h1 class="leaderboard-title">{{ .Title }}</h1>
-        <p class="leaderboard-subtitle">Es recalcula amb cada vot, en directe.</p>
-
-        <!-- View toggle -->
-        <div class="view-toggle">
-            <button class="toggle-btn {{ if eq .ViewType "personal" }}active{{ end }}"
-                    hx-get="/leaderboard?view=personal&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"
-                    hx-trigger="click"
-                    hx-target="#leaderboard-container"
-                    hx-swap="outerHTML"
-                    hx-push-url="/leaderboard?view=personal&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}">
-                Els meus resultats
-            </button>
-            <button class="toggle-btn {{ if eq .ViewType "global" }}active{{ end }}"
-                    hx-get="/leaderboard?view=global&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"
-                    hx-trigger="click"
-                    hx-target="#leaderboard-container"
-                    hx-swap="outerHTML"
-                    hx-push-url="/leaderboard?view=global&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}">
-                Resultats globals
-            </button>
-        </div>
-
-        <!-- Category selector -->
-        {{ if .ShowCategoryFilter }}
-        <div class="category-selector">
-            <button class="category-btn {{ if eq .SelectedCategory "global" }}active{{ end }}"
-                    hx-get="/leaderboard?view={{ .ViewType }}&category=global&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"
-                    hx-trigger="click"
-                    hx-target="#leaderboard-container"
-                    hx-swap="outerHTML"
-                    hx-push-url="/leaderboard?view={{ .ViewType }}&category=global&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}">
-                Global
-            </button>
-            {{ range .Categories }}
-            <button class="category-btn {{ if eq $.SelectedCategory .Id }}active{{ end }}"
-                    hx-get="/leaderboard?view={{ $.ViewType }}&category={{ .Id }}&vegan={{ $.FilterVegan }}&gluten_free={{ $.FilterGlutenFree }}&lactose_free={{ $.FilterLactoseFree }}&organic={{ $.FilterOrganic }}"
-                    hx-trigger="click"
-                    hx-target="#leaderboard-container"
-                    hx-swap="outerHTML"
-                    hx-push-url="/leaderboard?view={{ $.ViewType }}&category={{ .Id }}&vegan={{ $.FilterVegan }}&gluten_free={{ $.FilterGlutenFree }}&lactose_free={{ $.FilterLactoseFree }}&organic={{ $.FilterOrganic }}">
-                {{ .Name }}
-            </button>
-            {{ end }}
-        </div>
-        {{ end }}
-
-        <!-- Dietary/allergen filter chips -->
-        <div class="filter-chips" role="group" aria-label="Filtres dietètics">
-            <button class="category-btn {{ if .FilterVegan }}active{{ end }}"
-                    hx-get="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ if .FilterVegan }}false{{ else }}true{{ end }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"
-                    hx-trigger="click"
-                    hx-target="#leaderboard-container"
-                    hx-swap="outerHTML"
-                    hx-push-url="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ if .FilterVegan }}false{{ else }}true{{ end }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"
-                    aria-pressed="{{ .FilterVegan }}">
-                Vegà
-            </button>
-            <button class="category-btn {{ if .FilterGlutenFree }}active{{ end }}"
-                    hx-get="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ if .FilterGlutenFree }}false{{ else }}true{{ end }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"
-                    hx-trigger="click"
-                    hx-target="#leaderboard-container"
-                    hx-swap="outerHTML"
-                    hx-push-url="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ if .FilterGlutenFree }}false{{ else }}true{{ end }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"
-                    aria-pressed="{{ .FilterGlutenFree }}">
-                Sense gluten
-            </button>
-            <button class="category-btn {{ if .FilterLactoseFree }}active{{ end }}"
-                    hx-get="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ if .FilterLactoseFree }}false{{ else }}true{{ end }}&organic={{ .FilterOrganic }}"
-                    hx-trigger="click"
-                    hx-target="#leaderboard-container"
-                    hx-swap="outerHTML"
-                    hx-push-url="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ if .FilterLactoseFree }}false{{ else }}true{{ end }}&organic={{ .FilterOrganic }}"
-                    aria-pressed="{{ .FilterLactoseFree }}">
-                Sense lactosa
-            </button>
-            <button class="category-btn {{ if .FilterOrganic }}active{{ end }}"
-                    hx-get="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ if .FilterOrganic }}false{{ else }}true{{ end }}"
-                    hx-trigger="click"
-                    hx-target="#leaderboard-container"
-                    hx-swap="outerHTML"
-                    hx-push-url="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ if .FilterOrganic }}false{{ else }}true{{ end }}"
-                    aria-pressed="{{ .FilterOrganic }}">
-                Ecològic
-            </button>
-        </div>
-    </div>
-
-    <!-- Leaderboard entries -->
-    <div class="leaderboard-list">
-        {{ range .Entries }}
-        {{ template "leaderboard-entry" . }}
-        {{ else }}
-        <div class="history-empty">
-            <div class="empty-icon">🔍</div>
-            <div class="empty-message">Cap torró coincideix</div>
-            <div class="empty-hint">Cap torró coincideix amb aquests filtres. Prova de treure'n algun per veure més resultats.</div>
-        </div>
-        {{ end }}
-    </div>
-
-    <!-- Share section (only for personal view with results) -->
-    {{ if and (eq .ViewType "personal") (gt (len .Entries) 0) }}
-    <div class="share-section">
-        <h2 class="share-title">Comparteix els teus resultats</h2>
-        <p class="share-description">Mostra als teus amics els teus torrons favorits!</p>
-
-        <div class="share-buttons">
-            <a href="https://twitter.com/intent/tweet?text={{ .ShareText }}&url={{ .ShareUrl }}"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="share-btn share-btn-twitter">
-                <span class="share-icon">🐦</span>
-                <span>Twitter</span>
-            </a>
-
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ .ShareUrl }}&quote={{ .ShareText }}"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="share-btn share-btn-facebook">
-                <span class="share-icon">📘</span>
-                <span>Facebook</span>
-            </a>
-
-            <a href="https://api.whatsapp.com/send?text={{ .ShareText }}%20{{ .ShareUrl }}"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="share-btn share-btn-whatsapp">
-                <span class="share-icon">💬</span>
-                <span>WhatsApp</span>
-            </a>
-
-            <button class="share-btn share-btn-copy" onclick="copyToClipboard('{{ .ShareUrl }}', this)">
-                <span class="share-icon">🔗</span>
-                <span class="copy-text">Copia enllaç</span>
-            </button>
-        </div>
-    </div>
+    <nav class="chips" aria-label="De qui són els resultats">
+        <a class="chip" href="/leaderboard?view=personal&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"{{ if eq .ViewType "personal" }} aria-current="page"{{ end }}>Els meus</a>
+        <a class="chip" href="/leaderboard?view=global&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"{{ if eq .ViewType "global" }} aria-current="page"{{ end }}>De tothom</a>
+    </nav>
+    {{ if .ShowCategoryFilter }}
+    <nav class="chips chips--row" aria-label="Categoria">
+        <a class="chip" href="/leaderboard?view={{ .ViewType }}&category=global&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"{{ if eq .SelectedCategory "global" }} aria-current="page"{{ end }}>Totes</a>
+        {{ range .Categories }}<a class="chip" href="/leaderboard?view={{ $.ViewType }}&category={{ .Id }}&vegan={{ $.FilterVegan }}&gluten_free={{ $.FilterGlutenFree }}&lactose_free={{ $.FilterLactoseFree }}&organic={{ $.FilterOrganic }}"{{ if eq $.SelectedCategory .Id }} aria-current="page"{{ end }}>{{ trimPrefix .Name "Duel de marques: " }}</a>{{ end }}
+    </nav>
     {{ end }}
-
-    <!-- Back to voting -->
-    <div class="leaderboard-footer">
-        <button class="btn" hx-get="/classes" hx-trigger="click" hx-target="#leaderboard-container" hx-swap="outerHTML" hx-push-url="/classes">
-            Continua votant
-        </button>
-    </div>
-
+    {{ if not .Error }}
+    <nav class="chips" aria-label="Filtres dietètics">
+        <a class="chip" href="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ not .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"{{ if .FilterVegan }} aria-current="true"{{ end }}>Vegà</a>
+        <a class="chip" href="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ not .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ .FilterOrganic }}"{{ if .FilterGlutenFree }} aria-current="true"{{ end }}>Sense gluten</a>
+        <a class="chip" href="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ not .FilterLactoseFree }}&organic={{ .FilterOrganic }}"{{ if .FilterLactoseFree }} aria-current="true"{{ end }}>Sense lactosa</a>
+        <a class="chip" href="/leaderboard?view={{ .ViewType }}&category={{ .SelectedCategory }}&vegan={{ .FilterVegan }}&gluten_free={{ .FilterGlutenFree }}&lactose_free={{ .FilterLactoseFree }}&organic={{ not .FilterOrganic }}"{{ if .FilterOrganic }} aria-current="true"{{ end }}>Ecològic</a>
+    </nav>
+    {{ if .Entries }}{{ template "rank-table" .Table }}{{ else }}<p class="lead">Cap torró coincideix amb aquests filtres. Prova de treure'n algun.</p>{{ end }}
+    {{ template "share-bar" .Share }}
     {{ end }}
+    <a class="button" href="/vota">Vota</a>
 </div>
 {{ end }}
-
-{{/* Shared rank-change indicator: a decorative up/down triangle + delta,
-     a "NOU" pill, or a flat dash. Used by both the hero (top-3) and the
-     compact row entry layouts below. */}}
-{{ define "rank-change-badge" }}
-{{ if .RankChangeSymbol }}
-<span class="rank-change {{ if eq .RankChangeSymbol "↑" }}rank-up{{ else if eq .RankChangeSymbol "↓" }}rank-down{{ else if eq .RankChangeSymbol "NOU" }}rank-new{{ else }}rank-same{{ end }}">
-    {{ if eq .RankChangeSymbol "↑" }}
-    <span class="rank-change-arrow rank-change-arrow-up" aria-hidden="true"></span><span class="rank-change-value">{{ if gt .RankChangeAbs 0 }}+{{ .RankChangeAbs }}{{ end }}</span>
-    {{ else if eq .RankChangeSymbol "↓" }}
-    <span class="rank-change-arrow rank-change-arrow-down" aria-hidden="true"></span><span class="rank-change-value">{{ if gt .RankChangeAbs 0 }}−{{ .RankChangeAbs }}{{ end }}</span>
-    {{ else if eq .RankChangeSymbol "NOU" }}
-    <span class="rank-change-value rank-change-badge-pill">NOU</span>
-    {{ else }}
-    <span class="rank-change-value rank-change-dash">{{ .RankChangeSymbol }}</span>
-    {{ end }}
-</span>
-{{ end }}
-{{ end }}
-
-{{ define "leaderboard-entry" }}
-{{ if le .Rank 3 }}
-<!-- Top-3 "hero" treatment: rank 1 burgundy (competition accent), 2 & 3 caramel-badged cream cards -->
-<div class="leaderboard-entry leaderboard-entry-hero rank-{{ .Rank }}">
-    <div class="hero-rank-badge" aria-hidden="true">{{ .Rank }}</div>
-
-    <div class="hero-entry-image">
-        <img src="/public/images/{{ .TorronImage }}" alt="{{ .TorronName }}" loading="lazy">
-    </div>
-
-    <div class="entry-details">
-        <div class="entry-name">{{ .TorronName }}</div>
-        <div class="entry-stats">
-            <span class="stat-item">
-                <span class="stat-label">Vots:</span>
-                <span class="stat-value">{{ .VoteCount }}</span>
-            </span>
-        </div>
-        <a class="torron-info-link"
-           href="/torro/{{ .TorronId }}"
-           hx-get="/torro/{{ .TorronId }}"
-           hx-target="#main-content"
-           hx-push-url="/torro/{{ .TorronId }}"
-           aria-label="Més informació sobre {{ .TorronName }}">
-            <svg class="icon-info" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><line x1="8" y1="7.2" x2="8" y2="11.3"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor" stroke="none"/></svg>
-            més info
-        </a>
-    </div>
-
-    <div class="hero-entry-rating">
-        <div class="hero-entry-elo">{{ printf "%.0f" .Rating }}</div>
-        <div class="hero-entry-elo-label">ELO</div>
-        <div class="rating-bar">
-            <div class="rating-fill" style="width: {{ .RatingPercentage }}%"></div>
-        </div>
-        <div class="rank-change-slot rank-change-slot--hero">{{ template "rank-change-badge" . }}</div>
-    </div>
-</div>
-{{ else }}
-<!-- Compact row treatment for rank 4+ -->
-<div class="leaderboard-entry leaderboard-entry-row">
-    <div class="row-rank-number">{{ .Rank }}</div>
-
-    <div class="row-entry-image">
-        <img src="/public/images/{{ .TorronImage }}" alt="{{ .TorronName }}" loading="lazy">
-    </div>
-
-    <div class="entry-details">
-        <div class="entry-name">{{ .TorronName }}</div>
-        <div class="entry-stats">
-            <span class="stat-item">
-                <span class="stat-label">Vots:</span>
-                <span class="stat-value">{{ .VoteCount }}</span>
-            </span>
-        </div>
-        <div class="row-entry-rating">
-            <div class="rating-bar">
-                <div class="rating-fill" style="width: {{ .RatingPercentage }}%"></div>
-            </div>
-        </div>
-        <a class="torron-info-link"
-           href="/torro/{{ .TorronId }}"
-           hx-get="/torro/{{ .TorronId }}"
-           hx-target="#main-content"
-           hx-push-url="/torro/{{ .TorronId }}"
-           aria-label="Més informació sobre {{ .TorronName }}">
-            <svg class="icon-info" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><line x1="8" y1="7.2" x2="8" y2="11.3"/><circle cx="8" cy="4.9" r="0.9" fill="currentColor" stroke="none"/></svg>
-            més info
-        </a>
-    </div>
-
-    <div class="row-entry-elo">
-        <div class="row-elo-value">{{ printf "%.0f" .Rating }}</div>
-        <div class="row-elo-label">ELO</div>
-    </div>
-
-    <div class="rank-change-slot rank-change-slot--row">{{ template "rank-change-badge" . }}</div>
-</div>
-{{ end }}
-{{ end }}
-
-<script>
-function copyToClipboard(text, button) {
-    navigator.clipboard.writeText(text).then(function() {
-        // Change button text temporarily
-        const textSpan = button.querySelector('.copy-text');
-        const originalText = textSpan.textContent;
-        textSpan.textContent = '✓ Copiat!';
-        button.classList.add('copied');
-
-        // Reset after 2 seconds
-        setTimeout(function() {
-            textSpan.textContent = originalText;
-            button.classList.remove('copied');
-        }, 2000);
-    }).catch(function(err) {
-        console.error('Error copying to clipboard:', err);
-        alert('No s\'ha pogut copiar l\'enllaç');
-    });
-}
-</script>

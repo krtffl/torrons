@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"encoding/json"
 	"io/fs"
 	"reflect"
 	"strings"
@@ -27,6 +28,10 @@ func (f *fakeLeagueRepo) ProductStandings(context.Context) ([]*domain.ProductSta
 
 func (f *fakeLeagueRepo) Outcomes(_ context.Context, until *time.Time) ([]rating.Outcome, error) {
 	f.until = append(f.until, until)
+	return f.outcomes, nil
+}
+
+func (f *fakeLeagueRepo) UserOutcomes(context.Context, string) ([]rating.Outcome, error) {
 	return f.outcomes, nil
 }
 
@@ -158,6 +163,35 @@ func TestEditionLiveThenFrozen(t *testing.T) {
 		t.Fatalf("closed brand tables must not be recomputed")
 	}
 
+	// Standings saved by a release without type means still read as duels
+	// won against an average torró of the type.
+	old := &leagueSnapshot{}
+	if err := json.Unmarshal(repo.saved, old); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range old.Products {
+		p.TypeMean = 0
+	}
+	for _, rows := range [][]BrandRow{old.Tables.Brands, old.Tables.Supers} {
+		for i := range rows {
+			rows[i].Best = nil
+		}
+	}
+	old.Tables.BrandTie, old.Tables.SuperTie = !old.Tables.BrandTie, !old.Tables.SuperTie
+	savedNow := repo.saved
+	if repo.saved, err = json.Marshal(old); err != nil {
+		t.Fatal(err)
+	}
+	frozenEditions.snaps = nil
+	older, _, err := h.editionData(context.Background(), ed, ed.Cutoff.Add(96*time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(buildEdition(ed, "ca", false, older), want) {
+		t.Fatalf("standings saved by an older release read differently")
+	}
+	repo.saved = savedNow
+
 	// Nor do its sections follow later changes to the list of types.
 	defer func(ids []string) { arenaTypes = ids }(arenaTypes)
 	arenaTypes = []string{"dur"}
@@ -265,6 +299,10 @@ func (f *failingLeagueRepo) SaveEditionSnapshot(context.Context, int, []byte) er
 func (f *failingLeagueRepo) ProductStandings(context.Context) ([]*domain.ProductStanding, error) {
 	f.calls++
 	return nil, context.DeadlineExceeded
+}
+
+func (f *failingLeagueRepo) UserOutcomes(context.Context, string) ([]rating.Outcome, error) {
+	return nil, nil
 }
 
 func (f *failingLeagueRepo) Outcomes(context.Context, *time.Time) ([]rating.Outcome, error) {
