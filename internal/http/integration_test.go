@@ -714,6 +714,99 @@ func TestIntegration_DuelAroundOneTorro(t *testing.T) {
 	}
 }
 
+// TestIntegration_ShortListFirst covers which duels a class serves: a brand
+// arena, those between short-listed products while the voter has enough left;
+// any other class, all of them, even if it holds listed products.
+func TestIntegration_ShortListFirst(t *testing.T) {
+	db := setupIntegrationDB(t)
+	ctx := context.Background()
+	pairings := repository.NewPairingRepo(db)
+	exec := func(query string, args ...any) {
+		t.Helper()
+		if _, err := db.ExecContext(ctx, query, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	arena := insertTestClass(t, db, "Short List Arena")
+	plain := insertTestClass(t, db, "Short List Plain Class")
+	typeId := "test-" + uuid.NewString()[:8]
+	exec(`INSERT INTO "ProductTypes" ("Id", "NameCa", "NameEs", "Family") VALUES ($1, $1, $1, 'crema')`, typeId)
+	exec(`UPDATE "Classes" SET "ProductType" = $1 WHERE "Id" = $2`, typeId, arena)
+	// Leave no arena behind: the server would serve it.
+	t.Cleanup(func() {
+		exec(`UPDATE "Classes" SET "ProductType" = NULL WHERE "Id" = $1`, arena)
+		exec(`DELETE FROM "ProductTypes" WHERE "Id" = $1`, typeId)
+	})
+
+	// Six listed products make 15 duels among themselves; two are unlisted.
+	// Test products share a brand and have no type of their own, so the
+	// one-seat-per-brand-and-type index doesn't apply to them.
+	listed := map[string]bool{}
+	var ids []string
+	for i := range 8 {
+		id := insertTestTorro(t, db, plain, fmt.Sprintf("Llista %d", i), 1500)
+		ids = append(ids, id)
+		if i < 6 {
+			listed[id] = true
+			exec(`UPDATE "Torrons" SET "ShortList" = true WHERE "Id" = $1`, id)
+		}
+	}
+	for _, class := range []string{arena, plain} {
+		for i, a := range ids {
+			for _, b := range ids[i+1:] {
+				if _, err := pairings.Create(ctx, &domain.Pairing{Torro1: a, Torro2: b, Class: class}); err != nil {
+					t.Fatalf("failed to create pairing: %v", err)
+				}
+			}
+		}
+	}
+	user, err := repository.NewUserRepo(db).Create(ctx, &domain.User{Id: uuid.NewString()})
+	if err != nil {
+		t.Fatalf("failed to create test user: %v", err)
+	}
+	// unlisted counts the draws with a product outside the list.
+	unlisted := func(class, userId string) int {
+		t.Helper()
+		n, last := 0, ""
+		for range 60 {
+			p, err := pairings.GetRandomForUser(ctx, class, last, userId)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p.Id == last {
+				t.Fatal("the same duel twice in a row")
+			}
+			last = p.Id
+			if !listed[p.Torro1] || !listed[p.Torro2] {
+				n++
+			}
+		}
+		return n
+	}
+
+	for _, userId := range []string{user.Id, ""} {
+		if n := unlisted(arena, userId); n != 0 {
+			t.Errorf("user %q: %d of 60 arena duels left the short list", userId, n)
+		}
+	}
+	// 13 of its 28 duels have an unlisted product.
+	if n := unlisted(plain, user.Id); n == 0 {
+		t.Error("a class that isn't an arena must ignore the short list")
+	}
+
+	// Two untried leave 6 short-list duels: too few to stay on it.
+	tastings := repository.NewTastingRepo(db)
+	for _, id := range ids[:2] {
+		if err := tastings.Set(ctx, user.Id, id, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if n := unlisted(arena, user.Id); n == 0 {
+		t.Error("a voter with few short-list duels left must get the whole arena")
+	}
+}
+
 // TestIntegration_ClosedEditionSurvivesCatalogueChanges saves a closed
 // edition through the real table and reloads it as a restarted server would.
 func TestIntegration_ClosedEditionSurvivesCatalogueChanges(t *testing.T) {
