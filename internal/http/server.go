@@ -491,6 +491,7 @@ func (srv *Server) Run() error {
 	if srv.handler.arrivalRepo != nil {
 		go srv.handler.runArrivalCleanup(srv.ctx)
 	}
+	go srv.handler.runEditionFreezer(srv.ctx)
 	if srv.indexNowKey != "" {
 		go srv.handler.runIndexNowPinger(srv.ctx, srv.indexNowKey)
 	}

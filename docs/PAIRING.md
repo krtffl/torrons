@@ -86,7 +86,8 @@ What else was tried:
   and 0.77.
 - **Targeted votes move a big brand more.** A fan club voting for one torró
   raises its rating and its weight. Average place of the brand with the longest
-  range, before and after 50 extra wins for its listed tou (300 seasons):
+  range, before and after 50 extra wins for its listed tou, spread over its
+  rivals (300 seasons, short-list draw, run outside the committed tool):
 
   | Votes before | Before | Plain mean | No cap | Cap of 10 (what ships) |
   |---|---|---|---|---|

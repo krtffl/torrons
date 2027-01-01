@@ -49,10 +49,10 @@ func (p ProductRow) LowData() bool { return p.Duels < lowDataDuels }
 // buildBrandLeague ranks brands by the mean rating of their products in
 // like-for-like types. Creative one-offs ("especialitat") are left out of the
 // score so a brand isn't rewarded or punished for flavours nobody else makes.
-// Each product weighs as much as its duels, up to maxScoreWeight: most duels are between short-listed
-// products (docs/PAIRING.md), and the rest, still near the 1500 start or up
-// there on one lucky vote, would otherwise decide the score of a brand with a
-// long range. A brand with no duels at all scores 1500.
+// Each product weighs as much as its duels, up to maxScoreWeight: most duels
+// are between short-listed products (docs/PAIRING.md), and the rest, still near
+// the 1500 start or up there on one lucky vote, would otherwise decide the
+// score of a brand with a long range. A brand with no duels at all scores 1500.
 // kind filters the league ("" = every brand). Brands with no comparable
 // product are left out.
 func buildBrandLeague(products []*domain.ProductStanding, brands []*domain.Brand, kind domain.BrandKind) []BrandRow {
@@ -146,6 +146,9 @@ type leagueSnapshot struct {
 	At       time.Time
 	// Duels is the number of results the fit used.
 	Duels int
+	// Tables is set on a closed edition only: its brand tables as they
+	// were, saved so that later changes to brand scoring don't move them.
+	Tables *editionTables
 }
 
 const leagueCacheTTL = 60 * time.Second
@@ -203,18 +206,6 @@ func (h *Handler) loadLeagueUntil(ctx context.Context, until *time.Time) (*leagu
 		return nil, err
 	}
 	applyFit(products, outcomes)
-	if until != nil {
-		// A frozen edition shows what was voted on before the cutoff, not
-		// products added since (they would sit at the 1500 prior and skew
-		// their brand's average).
-		kept := products[:0]
-		for _, p := range products {
-			if p.Duels > 0 {
-				kept = append(kept, p)
-			}
-		}
-		products = kept
-	}
 	brands, err := h.brandRepo.List(ctx)
 	if err != nil {
 		return nil, err

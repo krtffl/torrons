@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"time"
 
 	"github.com/krtffl/torro/internal/domain"
@@ -84,4 +85,22 @@ func (r *postgresLeagueRepo) Outcomes(ctx context.Context, until *time.Time) ([]
 		out = append(out, o)
 	}
 	return out, handleErrors(rows.Err())
+}
+
+func (r *postgresLeagueRepo) EditionSnapshot(ctx context.Context, year int) ([]byte, error) {
+	var data []byte
+	err := r.db.QueryRowContext(ctx,
+		`SELECT "Data" FROM "EditionSnapshots" WHERE "Year" = $1`, year).Scan(&data)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	return data, handleErrors(err)
+}
+
+func (r *postgresLeagueRepo) SaveEditionSnapshot(ctx context.Context, year int, data []byte) error {
+	// As text: lib/pq sends []byte as bytea, which jsonb rejects.
+	_, err := r.db.ExecContext(ctx, `
+        INSERT INTO "EditionSnapshots" ("Year", "Data") VALUES ($1, $2)
+        ON CONFLICT ("Year") DO NOTHING`, year, string(data))
+	return handleErrors(err)
 }
